@@ -58,6 +58,27 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .plist-head{display:flex;gap:8px;font-size:12px;font-weight:700;color:var(--sub);padding:0 9px 6px}
 .plist-head span:nth-child(1){width:30px}.plist-head span:nth-child(2){flex:1}.plist-head span:nth-child(3){width:64px;text-align:center}.plist-head span:nth-child(4){width:auto;min-width:190px}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
+.memform .mf-ph{grid-column:1/-1}
+.mr .ph-in{width:150px;flex-shrink:0;padding:7px 8px;font-size:16px}
+.notice-banner{display:flex;align-items:center;gap:10px;background:#facc15;color:#422006;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:800;box-shadow:var(--shadow)}
+.notice-banner .nb-ic{font-size:22px}.notice-banner .nb-tx{flex:1;font-size:17px}.notice-banner .nb-at{font-size:12px;opacity:.7;white-space:nowrap}
+.notice-banner.big{padding:20px 22px;border-radius:18px}.notice-banner.big .nb-tx{font-size:clamp(20px,3.4vw,32px)}.notice-banner.big .nb-ic{font-size:clamp(26px,4vw,40px)}
+@keyframes nbIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.nbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.nbtns button{font-size:15px;padding:13px 8px}
+.live-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--cream)}
+.lh-title{font-size:22px;font-weight:900}.lh-sub{font-size:13px;opacity:.8;font-weight:700}
+.me-chip{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12);color:var(--cream);font-weight:800;font-size:14px}
+.mystatus{border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:18px;background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.mystatus.play{border-left:6px solid #22c55e}.mystatus.rest{border-left:6px solid #facc15}
+.live-box{background:#3a0a1d;border-radius:18px;padding:16px;box-shadow:var(--shadow);color:#fdf6ea;--court-line:rgba(255,255,255,.92)}
+.live-round{display:flex;align-items:center;gap:10px;font-size:clamp(22px,3vw,34px);font-weight:900;margin-bottom:12px}
+.live-box .bd-rest{margin-bottom:14px}.live-box .bd-rest small{font-size:.6em;opacity:.75}
+.live-courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.live-courts .bcourt-wrap{--court-w:min(560px,calc(100vw - 72px));width:100%}
+@media(min-width:900px){.live-courts .bcourt-wrap{--court-w:min(560px,calc(50vw - 80px))}}
+.live-empty{text-align:center;padding:60px 10px;font-size:20px;color:#d1b3b9;line-height:1.6}
+.bslot span.me{outline:3px solid #fde047;outline-offset:2px}
 .login-wrap{display:flex;justify-content:center;padding-top:4vh}
 .login-card{width:100%;max-width:420px}
 .login-logo{display:flex;justify-content:center;margin-bottom:8px}.login-logo img{width:84px;height:84px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -262,12 +283,12 @@ if(S.courts==null)S.courts=0;
 if(!S.mode)S.mode='level';
 if(S.fOffset==null)S.fOffset=1;
 // 화면 전용 상태 (저장하지 않음)
-const UI={admin:false,setupTab:'attend',q:'',view:'main',histIdx:null,editIdx:null,editScores:null,manage:false,board:false,boardView:'court'};
+const UI={mpass:false,admin:false,setupTab:'attend',q:'',view:'main',histIdx:null,editIdx:null,editScores:null,manage:false,board:false,boardView:'court'};
 
 function newId(){return Date.now().toString(36)+randInt(1e6).toString(36);}
 function newState(){return{phase:'setup',players:[],info:{},courts:0,mode:'level',fOffset:1,exempt:[1,2],feeLow:4000,feeHigh:5000,rounds:[],current:null,left:{},id:newId(),date:Date.now()};}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof publishSoon==='function')publishSoon();}
 function loadHistory(){try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
 function saveHistory(h){try{localStorage.setItem(HKEY,JSON.stringify(h));}catch(e){alert('기록 저장 공간이 부족해요. 백업 파일을 저장한 뒤 오래된 기록을 지워 주세요.');}}
 const $=id=>document.getElementById(id);
@@ -298,7 +319,7 @@ const fmtRanks=arr=>arr.length?arr.join(', '):'없음';
 const LEVELS=[{v:'N',label:'초심',short:'초심'},{v:'D',label:'D조',short:'D'},{v:'C',label:'C조',short:'C'},{v:'B',label:'B조',short:'B'},{v:'A',label:'A조',short:'A'},{v:'S',label:'자강',short:'자강'}];
 const DEFAULT_INFO={g:'M',lv:'D'};
 function loadRoster(){try{const r=JSON.parse(localStorage.getItem(RKEY)||'{}');return r&&typeof r==='object'?r:{};}catch(e){return {};}}
-function saveRoster(r){try{localStorage.setItem(RKEY,JSON.stringify(r));}catch(e){}}
+function saveRoster(r){try{localStorage.setItem(RKEY,JSON.stringify(r));}catch(e){}if(typeof publishSoon==='function')publishSoon();}
 let ROSTER=loadRoster();
 const validInfo=x=>!!(x&&(x.g==='M'||x.g==='F')&&LEVELS.some(l=>l.v===x.lv));
 const knownInfo=p=>validInfo(S.info[p])||validInfo(ROSTER[p]);
@@ -311,6 +332,193 @@ function setInfo(p,patch){
   else{ROSTER[p]={...(old||{}),...x,fixed:false};saveRoster(ROSTER);}
   save();
 }
+/* ---------- 휴대폰 번호 · 회원 로그인 ---------- */
+const normPhone=v=>String(v||'').replace(/\D/g,'').slice(0,11);
+const fmtPhone=v=>{const d=normPhone(v);return d.length===11?`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`:d.length===10?`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`:d;};
+const MEKEY='badminton-me-v1';
+function loadMe(){try{const x=JSON.parse(localStorage.getItem(MEKEY)||'null');return x&&x.n?x:null;}catch(e){return null;}}
+let ME=loadMe();
+async function sha256(t){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  catch(e){return pinHash(t);}
+}
+// 서버에는 전화번호 원본 대신 (모임 이름 + 이름 + 번호)의 해시만 올라가요
+const memberKey=(n,ph)=>sha256('ad-crew|'+n+'|'+normPhone(ph));
+async function memberLogin(){
+  const n=cleanName($('mName').value),ph=normPhone($('mPhone').value),msg=$('mMsg');
+  if(!n||ph.length<10){msg.textContent='이름과 휴대폰 번호를 정확히 입력해 주세요.';return;}
+  let ok=!!(ROSTER[n]&&ROSTER[n].ph&&ROSTER[n].ph===ph);
+  if(!ok&&REMOTE&&Array.isArray(REMOTE.members)){const h=await memberKey(n,ph);ok=REMOTE.members.some(m=>m.h===h);}
+  if(!ok){msg.textContent=REMOTE||!CLOUD_URL?'등록된 이름/번호가 아니에요. 관리자에게 번호 등록을 부탁해 주세요.':'서버에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.';return;}
+  ME={n,at:Date.now()};try{localStorage.setItem(MEKEY,JSON.stringify(ME));}catch(e){}
+  UI.view='live';render();window.scrollTo(0,0);
+}
+function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
+function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
+const loggedIn=()=>!!ME||UI.mpass;
+function renderMLogin(){
+  return `<div class="login-wrap"><div class="card login-card">
+  <div class="login-logo"><img src="${LOGO}" alt=""></div>
+  <h2 style="text-align:center">ADDICTION CREW 로그인</h2>
+  <p class="sub" style="text-align:center;margin-top:-6px">관리자에게 등록한 이름과 휴대폰 번호로 들어와요</p>
+  <label>이름</label><input id="mName" type="text" autocomplete="name" placeholder="예) 김철수" onkeydown="mKey(event)">
+  <label>휴대폰 번호</label><input id="mPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" onkeydown="mKey(event)">
+  <div class="msg" id="mMsg"></div>
+  <div class="btns"><button class="primary" onclick="memberLogin()">로그인</button></div>
+  <div class="btns"><button class="ghost full" onclick="openAdmin()">⚙️ 관리자로 로그인</button></div>
+  <p class="sub" style="text-align:center">한 번 로그인하면 이 기기에서는 다시 묻지 않아요.</p>
+  </div></div>`;
+}
+
+/* ---------- 공지 (쉬는 시간 등) ---------- */
+const NKEY='badminton-notice-v1';
+function loadNotice(){try{return JSON.parse(localStorage.getItem(NKEY)||'null');}catch(e){return null;}}
+let NOTICE=loadNotice();
+function setNotice(text){
+  if(!UI.admin)return;
+  NOTICE=text?{text:String(text).slice(0,120),at:Date.now()}:null;
+  try{if(NOTICE)localStorage.setItem(NKEY,JSON.stringify(NOTICE));else localStorage.removeItem(NKEY);}catch(e){}
+  publishSoon(true);render();
+}
+function customNotice(){const el=$('noticeText');const t=(el&&el.value||'').trim();if(!t){alert('공지 내용을 입력해 주세요.');return;}setNotice(t);}
+function currentNotice(){return isHost()||!REMOTE?NOTICE:(REMOTE.notice||null);}
+function noticeBanner(big){
+  const n=currentNotice();if(!n||!n.text)return '';
+  return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">📢</span><span class="nb-tx">${esc(n.text)}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
+}
+function noticeCardHtml(){
+  const n=NOTICE;
+  return `<div class="card"><h2>공지 띄우기</h2>
+  <p class="sub">누르면 로그인한 모든 사람의 화면 맨 위에 크게 표시돼요.</p>
+  <div class="nbtns"><button onclick="setNotice('☕ 쉬는 시간이에요! 잠시 쉬었다가 다시 시작해요')">☕ 쉬는 시간</button><button onclick="setNotice('🏸 다음 게임 곧 시작해요. 코트로 모여 주세요')">🏸 곧 시작</button><button onclick="setNotice('💧 물 마시고 오세요 (5분)')">💧 5분 휴식</button><button onclick="setNotice('🏁 오늘 운동 끝! 수고하셨어요')">🏁 운동 끝</button></div>
+  <div class="addrow"><input id="noticeText" type="text" maxlength="120" placeholder="직접 입력 (예: 9시에 마무리해요)"><button class="small navy" onclick="customNotice()">띄우기</button></div>
+  ${n?`<div class="hint">지금 공지: <b>${esc(n.text)}</b> <button class="ghost small" onclick="setNotice(null)">공지 내리기</button></div>`:'<p class="sub">지금 떠 있는 공지가 없어요.</p>'}
+  </div>`;
+}
+
+/* ---------- 실시간 서버 (Firebase Realtime Database, REST 방식) ---------- */
+// 설정값을 받으면 CLOUD_URL에 databaseURL을 넣어요. 비어 있으면 이 기기 안에서만 동작해요.
+const CLOUD_URL='https://ad-badminton-cfc3b-default-rtdb.asia-southeast1.firebasedatabase.app';
+const ROOM='addiction-crew';
+const HOSTKEY='badminton-host-v1';
+const isHost=()=>{try{return localStorage.getItem(HOSTKEY)==='1';}catch(e){return false;}};
+function setHost(on){
+  if(!UI.admin)return;
+  try{if(on)localStorage.setItem(HOSTKEY,'1');else localStorage.removeItem(HOSTKEY);}catch(e){}
+  if(on)publishSoon(true);render();
+}
+let REMOTE=null,CLOUD_STATE=CLOUD_URL?'connecting':'off',pubTimer=null;
+function lvOf(n){const x=info(n);return {n,lv:x.lv,g:x.g};}
+async function buildSnapshot(){
+  const d=S.phase!=='setup'?displayRound():null;
+  let courts=[],rest=[],no=0,live=false;
+  if(d){
+    const r=d.r,T=teamCount(r);no=d.no;live=d.live;
+    for(let k=0;k<T/2;k++){
+      const t1=2*k+1,t2=2*k+2,team=t=>S.players.filter(p=>r.assign[p]===t).map(lvOf);
+      courts.push({name:courtName(k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2]});
+    }
+    rest=(r.rest||[]).map(lvOf);
+  }
+  const members=[];
+  for(const n of members_()){const x=ROSTER[n];if(x.ph)members.push({h:await memberKey(n,x.ph)});}
+  const rank=S.rounds.length?ranking().slice(0,30).map(x=>({rank:x.rank,n:x.name,v:uneven()?+x.avg.toFixed(1):x.total,g:x.games})):[];
+  return {v:1,at:Date.now(),phase:S.phase,no,live,courts,rest,notice:NOTICE,members,rank,uneven:uneven(),attend:S.phase==='setup'?attendList().length:S.players.filter(p=>!isLeft(p)).length};
+}
+const members_=()=>Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n]));
+function publishSoon(now){
+  if(!isHost())return;
+  clearTimeout(pubTimer);pubTimer=setTimeout(publish,now?50:600);
+}
+async function publish(){
+  const snap=await buildSnapshot();
+  if(!CLOUD_URL)return;
+  try{
+    const res=await fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(snap)});
+    CLOUD_STATE=res.ok?'ok':'error';
+  }catch(e){CLOUD_STATE='error';}
+  const el=$('cloudState');if(el)el.innerHTML=cloudStateText();
+}
+function cloudStateText(){
+  if(!CLOUD_URL)return '⚪ 서버 미연결 (이 기기 안에서만 동작)';
+  return {ok:'🟢 실시간 연결됨',connecting:'🟡 연결 중…',error:'🔴 연결 끊김 · 자동으로 다시 연결해요'}[CLOUD_STATE]||'';
+}
+function subscribe(){
+  if(!CLOUD_URL||typeof EventSource==='undefined')return;
+  const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
+  let es;
+  const refetch=()=>fetch(url).then(r=>r.json()).then(d=>{REMOTE=d;onRemote();}).catch(()=>{});
+  const open=()=>{
+    try{es=new EventSource(url);}catch(e){return;}
+    es.addEventListener('put',ev=>{try{const m=JSON.parse(ev.data);if(m.path==='/'){REMOTE=m.data;onRemote();}else refetch();}catch(e){}});
+    es.addEventListener('patch',()=>refetch());
+    es.onopen=()=>{CLOUD_STATE='ok';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
+    es.onerror=()=>{CLOUD_STATE='error';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
+  };
+  open();
+}
+function onRemote(){
+  CLOUD_STATE='ok';
+  if(isHost())return;
+  if(UI.view==='live'||UI.view==='mlogin'){if(UI.view==='live')render();}
+  else{const el=$('noticeSlot');if(el)el.innerHTML=noticeBanner(false);}
+}
+
+/* ---------- 게임 진행 현황 (실시간) ---------- */
+function liveData(){
+  if(isHost()||!REMOTE){
+    // 이 기기에서 진행 중인 모임 기준
+    const d=S.phase!=='setup'?displayRound():null;
+    if(!d)return {phase:S.phase,no:0,courts:[],rest:[],rank:[],notice:NOTICE,local:true};
+    const r=d.r,T=teamCount(r),courts=[];
+    for(let k=0;k<T/2;k++){const t1=2*k+1,t2=2*k+2,team=t=>S.players.filter(p=>r.assign[p]===t).map(lvOf);
+      courts.push({name:courtName(k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2]});}
+    const rank=S.rounds.length?ranking().map(x=>({rank:x.rank,n:x.name,v:uneven()?+x.avg.toFixed(1):x.total,g:x.games})):[];
+    return {phase:S.phase,no:d.no,live:d.live,courts,rest:(r.rest||[]).map(lvOf),rank,uneven:uneven(),notice:NOTICE,local:true};
+  }
+  return REMOTE;
+}
+function lvLabel(m){const l=LEVELS.find(x=>x.v===m.lv);return (m.g==='F'?'여':'남')+(l?l.short:'');}
+function liveHalf(team,tn,side,score,win,meName){
+  return `<div class="bhalf ${side}" style="--team:${COLORS[(tn-1)%COLORS.length]}">
+    <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
+    <span class="bteam">${tn}번</span>
+    ${[0,1].map(i=>{const m=team[i];return `<div class="bslot ${i?'bottom':'top'}"><span class="${m&&m.n===meName?'me':''}">${m?esc(m.n)+`<small>${lvLabel(m)}</small>`:''}</span></div>`;}).join('')}
+    <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
+  </div>`;
+}
+function myStatus(d,me){
+  if(!me||!d||!d.courts||!d.courts.length)return '';
+  for(const c of d.courts)for(let i=0;i<2;i++)if((c.teams[i]||[]).some(m=>m.n===me))return `<div class="mystatus play">🏸 <b>${esc(me)}</b> 님은 <b>${c.name} ${c.tn[i]}번 팀</b>이에요</div>`;
+  if((d.rest||[]).some(m=>m.n===me))return `<div class="mystatus rest">😴 <b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
+  return '';
+}
+function renderLive(){
+  const d=liveData()||{},me=ME&&ME.n;
+  const head=`<div class="live-head"><div><div class="lh-title">🏸 게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
+    <div class="ab-btns">${ME?`<span class="me-chip">👤 ${esc(ME.n)}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
+  let body;
+  if(!d.courts||!d.courts.length){
+    body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
+  }else{
+    const courts=d.courts.map(c=>{const [a,b]=c.scores,win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
+      return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me)}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me)}</div></div>`;}).join('');
+    body=`<div class="live-round"><span>${d.no}라운드</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
+      ${(d.rest||[]).length?`<div class="bd-rest">😴 휴식 · ${d.rest.map(m=>`${esc(m.n)} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
+      <div class="live-courts">${courts}</div>`;
+  }
+  const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${d.uneven?'평균':'합계'}</th><th>경기</th></tr>${d.rank.map(x=>`<tr class="${x.n===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.n)}</td><td class="total">${x.v}</td><td>${x.g}</td></tr>`).join('')}</table></div></div>`:'';
+  return head+noticeBanner(true)+myStatus(d,me)+`<div class="live-box">${body}</div>`+rank;
+}
+function openLive(){UI.view='live';render();window.scrollTo(0,0);}
+function hostCardHtml(){
+  return `<div class="card"><h2>실시간 공유</h2>
+  <p class="sub" id="cloudState">${cloudStateText()}</p>
+  ${isHost()?`<div class="hint">✅ 이 기기가 <b>진행용 기기</b>예요. 여기서 추첨·점수·공지를 하면 로그인한 모든 사람에게 실시간으로 보여요.</div><div class="btns"><button class="ghost small" onclick="setHost(false)">진행용 기기 해제</button></div>`
+    :`<p class="sub">모임을 진행하는 패드에서 아래 버튼을 한 번 눌러 주세요. 그 기기의 진행 상황이 모두에게 공유돼요.</p><div class="btns"><button class="primary" onclick="setHost(true)">이 기기를 진행용 기기로 설정</button></div>`}
+  </div>`;
+}
+
 /* ---------- 관리자 ---------- */
 // 이 기기 안에서만 쓰는 간단한 잠금이에요 (서버 없음). 비밀번호는 해시로만 저장해요.
 const AKEY='badminton-admin-v1';
@@ -326,8 +534,8 @@ function openAdmin(){
   UI.view='login';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);
   const el=$('loginId');if(el)el.focus();
 }
-function closeAdmin(){UI.admin=false;UI.view='main';render();window.scrollTo(0,0);}
-function adminOK(){UI.admin=true;UI.view='admin';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
+function closeAdmin(){UI.admin=false;UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
+function adminOK(){UI.mpass=true;UI.admin=true;UI.view='admin';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
 function adminToggle(){if(UI.admin)closeAdmin();else openAdmin();}
 function doLogin(){
   const id=($('loginId').value||'').trim().toUpperCase(),pw=($('loginPw').value||'').trim(),msg=$('loginMsg');
@@ -345,7 +553,7 @@ function renderLogin(){
   <label>비밀번호</label><input id="loginPw" type="password" autocomplete="current-password" placeholder="비밀번호" onkeydown="loginKey(event)">
   <div class="msg" id="loginMsg"></div>
   <div class="btns"><button class="primary" onclick="doLogin()">로그인</button></div>
-  <div class="btns"><button class="ghost full" onclick="UI.view='main';render()">취소</button></div>
+  <div class="btns"><button class="ghost full" onclick="UI.view=loggedIn()?'main':'mlogin';render()">취소</button></div>
   </div></div>`;
 }
 function changePin(){
@@ -1017,8 +1225,8 @@ function attendRemove(i){attendList().splice(i,1);save();refreshSetup();}
 function attendClear(){if(!attendList().length||!confirm('오늘 참석자 명단을 비울까요? (등록된 선수는 그대로 있어요)'))return;S.attend=[];save();refreshSetup();}
 function setQuery(v){UI.q=v;const el=$('pickChips');if(el)el.innerHTML=pickChipsHtml();}
 // 선수 등록
-function setNewMemG(g){NEWM.g=g;const keep={n:$('memName').value,a:$('memAge').value,lv:$('memLv').value,att:$('memAttend').checked};refreshSetup();
-  $('memName').value=keep.n;$('memAge').value=keep.a;$('memLv').value=keep.lv;$('memAttend').checked=keep.att;}
+function setNewMemG(g){NEWM.g=g;const keep={n:$('memName').value,a:$('memAge').value,lv:$('memLv').value,att:$('memAttend').checked,ph:$('memPh')?$('memPh').value:''};refreshSetup();
+  $('memName').value=keep.n;$('memAge').value=keep.a;$('memLv').value=keep.lv;$('memAttend').checked=keep.att;if($('memPh'))$('memPh').value=keep.ph;}
 function addMember(){
   const msg=$('memMsg');msg.className='msg';
   const n=cleanName($('memName').value);
@@ -1027,7 +1235,9 @@ function addMember(){
   const existed=validInfo(ROSTER[n]);
   if(existed&&isFixed(n)&&!UI.admin){msg.textContent=`${n} 님은 고정 멤버라 관리자만 수정할 수 있어요.`;return;}
   const fixed=UI.admin?!!($('memFixed')&&$('memFixed').checked):false;
-  ROSTER[n]={g:NEWM.g,lv:$('memLv').value,a,fixed};saveRoster(ROSTER);
+  const phIn=normPhone($('memPh')?$('memPh').value:'');
+  if(phIn&&phIn.length<10){msg.textContent='휴대폰 번호를 다시 확인해 주세요.';return;}
+  ROSTER[n]={g:NEWM.g,lv:$('memLv').value,a,fixed,ph:phIn||(existed&&ROSTER[n].ph)||''};saveRoster(ROSTER);
   const att=$('memAttend').checked;
   if(att&&!attendList().includes(n))attendList().push(n);
   save();
@@ -1045,7 +1255,9 @@ function memKey(e){if(e.key==='Enter'){e.preventDefault();addMember();}}
 function memSet(n,k,v){
   const x=ROSTER[n];if(!x)return;
   if(!canEdit(n)){alert('고정 멤버 정보는 관리자만 바꿀 수 있어요.');refreshSetup();return;}
-  if(k==='a'){const av=parseInt(v,10);x.a=Number.isFinite(av)&&av>0&&av<130?av:'';}else x[k]=v;
+  if(k==='a'){const av=parseInt(v,10);x.a=Number.isFinite(av)&&av>0&&av<130?av:'';}
+  else if(k==='ph'){const ph=normPhone(v);if(ph&&ph.length<10){alert('휴대폰 번호를 다시 확인해 주세요.');refreshSetup();return;}x.ph=ph;}
+  else x[k]=v;
   saveRoster(ROSTER);if(S.info[n])S.info[n]={...S.info[n],[k]:x[k]};save();refreshSetup();
 }
 function memRename(n){
@@ -1131,6 +1343,7 @@ function membersHtml(){
     return `<div class="mr"><span class="no">${i+1}</span>
     <span class="mn">${esc(n)}${fixedBadge(n)}</span>
     <input class="age-in" type="number" inputmode="numeric" min="1" max="129" placeholder="나이" value="${x.a??''}" onchange='memSet(${esc(JSON.stringify(n))},"a",this.value)'>
+    ${UI.admin?`<input class="ph-in" type="tel" inputmode="tel" placeholder="휴대폰 번호" value="${esc(fmtPhone(x.ph||''))}" onchange='memSet(${esc(JSON.stringify(n))},"ph",this.value)'>`:''}
     <span class="pctl">${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`memSet(${esc(JSON.stringify(n))},'g','$1')`)}
     <select onchange='memSet(${esc(JSON.stringify(n))},"lv",this.value)'>${levelOptions(x.lv)}</select>
     <span class="rbtns">${UI.admin?(isFixed(n)?`<button type="button" class="ghost small wide" title="게스트로 바꾸기" onclick='memFix(${q},false)'>고정 해제</button>`:`<button type="button" class="small navy wide" title="고정 멤버로" onclick='memFix(${q},true)'>고정</button>`):''}<button type="button" class="ghost small" title="이름 수정" onclick='memRename(${esc(JSON.stringify(n))})'>✎</button><button type="button" class="small danger" title="삭제" onclick='memDelete(${esc(JSON.stringify(n))})'>✕</button></span></span></div>`;}).join('')
@@ -1145,6 +1358,7 @@ function membersHtml(){
     <div class="mf-age"><label>나이</label><input id="memAge" type="number" inputmode="numeric" placeholder="나이" onkeydown="memKey(event)"></div>
     <div class="mf-g"><label>성별</label>${genderSeg(NEWM.g,'setNewMemG')}</div>
     <div class="mf-lv"><label>급수</label><select id="memLv">${levelOptions(NEWM.lv)}</select></div>
+    <div class="mf-ph"><label>휴대폰 번호 (로그인용)</label><input id="memPh" type="tel" inputmode="tel" autocomplete="off" placeholder="010-1234-5678" onkeydown="memKey(event)"></div>
   </div>
   ${UI.admin?'<label class="chk"><input type="checkbox" id="memFixed" checked> 고정 멤버로 등록 (계속 남아요)</label>':''}
   <label class="chk"><input type="checkbox" id="memAttend" checked> 오늘 참석자 명단에도 바로 추가</label>
@@ -1348,6 +1562,7 @@ function renderAdmin(){
     <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="closeAdmin()">🔒 잠그고 나가기</button></div></div>
   <div class="cols"><div class="col">${today.length?payCardHtml(today,S.phase==='setup'?'입금 관리 · 오늘 참석자':'입금 관리 · 오늘 모임'):'<div class="card"><h2>입금 관리</h2><p class="sub">오늘 참석자 명단이 비어 있어요. 아래 고정 멤버 입금은 바로 체크할 수 있어요.</p></div>'}
   ${others.length?payCardHtml(others,'그 외 고정 멤버 입금',true):''}
+  ${noticeCardHtml()}${hostCardHtml()}
   <div class="card"><h2>데이터 백업</h2>
   <p class="sub">고정 멤버와 지난 기록은 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</p>
   <div class="btns"><button class="ghost" onclick="exportBackup()">백업 파일 저장</button><button class="ghost" onclick="$('importFile').click()">백업 불러오기</button></div>
@@ -1360,7 +1575,10 @@ function render(){
   if(UI.view==='admin'&&!UI.admin)UI.view='login';
   if(UI.board&&(S.phase==='setup'||UI.view!=='main')){UI.board=false;document.body.style.overflow='';keepAwake(false);}
   let h;
-  if(UI.view==='login')h=renderLogin();
+  if(!loggedIn()&&UI.view!=='login')UI.view='mlogin';
+  if(UI.view==='mlogin')h=renderMLogin();
+  else if(UI.view==='live')h=renderLive();
+  else if(UI.view==='login')h=renderLogin();
   else if(UI.view==='admin')h=renderAdmin();
   else if(UI.view==='history')h=renderHistory();
   else if(S.phase==='setup')h=renderSetup();
@@ -1371,14 +1589,19 @@ function render(){
   }
   else h=cols(renderResult(),payCardHtml(S.players,'입금 확인')+renderBoard());
   if(UI.board)h+=renderDisplay();
+  if(UI.view==='main'||UI.view==='history')h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
   $('app').innerHTML=h;
-  $('topActions').innerHTML=(S.phase!=='setup'&&UI.view==='main'?'<button class="small navy" onclick="openBoard()">📺<span class="lbl"> 전광판</span></button>':'')
+  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='live'?'<button class="small navy" onclick="UI.view=\'main\';render()">🏠<span class="lbl"> 메인</span></button>':'<button class="small navy" onclick="openLive()">🏸<span class="lbl"> 진행 현황</span></button>')
+    +(S.phase!=='setup'&&UI.view==='main'?'<button class="small navy" onclick="openBoard()">📺<span class="lbl"> 전광판</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">📁<span class="lbl"> 지난 기록</span></button>'
     +(UI.view==='admin'?'<button class="small admin-on" onclick="closeAdmin()">✕<span class="lbl"> 관리자 나가기</span></button>':'<button class="ghost small" onclick="openAdmin()">⚙️<span class="lbl"> 관리자</span></button>');
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
 }
+if(!loggedIn())UI.view='mlogin';
 render();
+subscribe();
+if(isHost())publishSoon(true);
 
 /* ---------- 앱 설치 (오프라인 지원) ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
