@@ -519,6 +519,7 @@ function normRemote(d){
 }
 function onRemote(){
   REMOTE=normRemote(REMOTE);
+  try{handleSwapReq();}catch(e){}
   CLOUD_STATE='ok';
   const rn=REMOTE&&REMOTE.notice;
   if(rn&&rn.at>((NOTICE&&NOTICE.at)||0)){NOTICE=rn;try{localStorage.setItem(NKEY,JSON.stringify(NOTICE));}catch(e){}if(shouldPublish()){const el=$('noticeSlot');render();return;}}
@@ -553,18 +554,42 @@ function liveHalf(team,tn,side,score,win,meName){
   </div>`;
 }
 /* ---------- 추첨 후 선수 자리 바꾸기 ---------- */
-let SWAP_ON=false;
+let SWAP_ON=false,SWAP_LOCAL=false;
 const rawName=n=>S.players.find(p=>p===n||dn(p)===n)||n;
-function pickSwap(n){
-  if(!S.current)return;
-  if(n==null||UI.swapSel===n){UI.swapSel=null;render();return;}
-  if(!UI.swapSel){UI.swapSel=n;render();return;}
-  const a=rawName(UI.swapSel),b=rawName(n),c=S.current;UI.swapSel=null;
+function doSwap(a,b){
+  const c=S.current;if(!c||a===b)return false;
   const ta=c.assign[a],tb=c.assign[b];c.rest=c.rest||[];
-  if(ta&&tb){if(ta!==tb){c.assign[a]=tb;c.assign[b]=ta;}}
+  if(ta&&tb){if(ta===tb)return false;c.assign[a]=tb;c.assign[b]=ta;}
   else if(ta&&!tb&&c.rest.includes(b)){c.assign[b]=ta;delete c.assign[a];c.rest=c.rest.map(x=>x===b?a:x);}
   else if(!ta&&tb&&c.rest.includes(a)){c.assign[a]=tb;delete c.assign[b];c.rest=c.rest.map(x=>x===a?b:x);}
-  save();render();
+  else return false;
+  return true;
+}
+// 진행 기기가 아닌 관리자 휴대폰: 서버에 '자리 바꾸기 요청'을 올리면 진행 기기가 받아서 바꿔요
+function remoteSwap(a,b){
+  const d=REMOTE;if(!d)return;
+  const find=n=>{for(const c of d.courts)for(const t of c.teams)for(let i=0;i<t.length;i++)if(t[i].n===n)return {arr:t,i};const i=d.rest.findIndex(m=>m.n===n);return i>=0?{arr:d.rest,i,rest:true}:null;};
+  const A=find(a),B=find(b);if(!A||!B||(A.rest&&B.rest))return;
+  const x=A.arr[A.i];A.arr[A.i]=B.arr[B.i];B.arr[B.i]=x;
+  const req={a,b,no:d.no,id:Date.now()+'-'+Math.random().toString(36).slice(2,7)};
+  fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live/swapReq.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)}).catch(()=>alert('자리 바꾸기를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+function pickSwap(n){
+  if(n==null||UI.swapSel===n){UI.swapSel=null;render();return;}
+  if(!UI.swapSel){UI.swapSel=n;render();return;}
+  const a=UI.swapSel;UI.swapSel=null;
+  if(SWAP_LOCAL&&S.current){if(doSwap(rawName(a),rawName(n)))save();}
+  else if(UI.admin)remoteSwap(a,n);
+  render();
+}
+const SWKEY='badminton-swapdone-v1';
+function handleSwapReq(){
+  const q=REMOTE&&REMOTE.swapReq;if(!q||!q.id||!shouldPublish()||!S.current)return;
+  let done='';try{done=localStorage.getItem(SWKEY)||'';}catch(e){}
+  if(done===q.id)return;
+  try{localStorage.setItem(SWKEY,q.id);}catch(e){}
+  if(q.no!==S.rounds.length+1)return;
+  if(doSwap(rawName(q.a),rawName(q.b))){save();render();}
 }
 function myStatus(d,me){
   if(!me||!d||!d.courts||!d.courts.length)return '';
@@ -574,7 +599,8 @@ function myStatus(d,me){
 }
 function liveSection(d,withRank){try{return liveSection_(d,withRank);}catch(e){console.error(e);return '<div class="live-box"><div class="live-empty">진행 상황을 불러오는 중이에요…</div></div>';}}
 function liveSection_(d,withRank){
-  SWAP_ON=!!(d&&d.local&&d.live&&S.phase==='play'&&S.current&&UI.view==='main'&&UI.editIdx==null);
+  SWAP_LOCAL=!!(d&&d.local&&d.live&&S.phase==='play'&&S.current&&UI.view==='main'&&UI.editIdx==null);
+  SWAP_ON=SWAP_LOCAL||!!(d&&!d.local&&d.live&&UI.admin&&UI.view==='main'&&CLOUD_URL);
   d=d||{};const me=ME&&ME.n;
   const head=`<div class="live-head"><div><div class="lh-title">🏸 게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
     <div class="ab-btns">${loggedIn()?`<span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
