@@ -673,7 +673,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v55';
+const APP_VER='v56';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -715,7 +715,7 @@ function loadNotice(){try{return JSON.parse(localStorage.getItem(NKEY)||'null');
 let NOTICE=loadNotice();
 function setNotice(text){
   if(!UI.admin)return;
-  NOTICE={text:text?String(text).slice(0,120):'',at:Date.now()};
+  NOTICE={text:text?String(text):'',at:Date.now()};
   try{localStorage.setItem(NKEY,JSON.stringify(NOTICE));}catch(e){}
   if(shouldPublish())publishSoon(true);
   else if(CLOUD_URL){
@@ -725,19 +725,21 @@ function setNotice(text){
   }
   render();
 }
+// 입력칸이 내용에 맞게 늘어나요
+function autoGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight+2,window.innerHeight*0.7)+'px';}
 function customNotice(){const el=$('noticeText');const t=(el&&el.value||'').trim();if(!t){alert('공지 내용을 입력해 주세요.');return;}setNotice(t);}
 function currentNotice(){return shouldPublish()||!REMOTE?NOTICE:(REMOTE.notice||null);}
 function noticeBanner(big){
   const n=currentNotice();if(!n||!n.text)return '';
-  return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">공지</span><span class="nb-tx">${esc(n.text)}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
+  return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">공지</span><span class="nb-tx">${esc(n.text).replace(/\n/g,'<br>')}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
 }
 function noticeCardHtml(){
   const n=NOTICE;
   return `<div class="card"><h2>공지 띄우기</h2>
   <p class="sub">누르면 로그인한 모든 사람의 화면 맨 위에 크게 표시돼요.</p>
   <div class="nbtns"><button onclick="setNotice('쉬는 시간이에요! 잠시 쉬었다가 다시 시작해요')">쉬는 시간</button><button onclick="setNotice('다음 게임 곧 시작해요. 코트로 모여 주세요')">곧 시작</button><button onclick="setNotice('물 마시고 오세요 (5분)')">5분 휴식</button><button onclick="setNotice('오늘 운동 끝! 수고하셨어요')">운동 끝</button></div>
-  <div class="addrow"><input id="noticeText" type="text" maxlength="120" placeholder="직접 입력 (예: 9시에 마무리해요)"><button class="small navy" onclick="customNotice()">띄우기</button></div>
-  ${n&&n.text?`<div class="hint">지금 공지: <b>${esc(n.text)}</b> <button class="ghost small" onclick="setNotice(null)">공지 내리기</button></div>`:'<p class="sub">지금 떠 있는 공지가 없어요.</p>'}
+  <textarea id="noticeText" rows="4" class="grow" oninput="autoGrow(this)" placeholder="직접 입력 (예: 9시에 마무리해요) · 줄바꿈도 그대로 보여요"></textarea><div class="btns"><button class="navy" onclick="customNotice()">공지 띄우기</button></div>
+  ${n&&n.text?`<div class="hint">지금 공지: <b>${esc(n.text).replace(/\n/g,'<br>')}</b> <button class="ghost small" onclick="setNotice(null)">공지 내리기</button></div>`:'<p class="sub">지금 떠 있는 공지가 없어요.</p>'}
   </div>`;
 }
 
@@ -888,20 +890,20 @@ function markPostsSeen(){try{localStorage.setItem(POSEEN,String(Date.now()));}ca
 function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;markPostsSeen();render();window.scrollTo(0,0);}
 function savePost(){
   if(!UI.admin)return;
-  const t=($('postT').value||'').trim().slice(0,80),b=($('postB').value||'').trim().slice(0,2000),pin=$('postPin').checked;
+  const t=($('postT').value||'').trim(),b=($('postB').value||'').trim(),pin=$('postPin').checked;
   if(!t&&!b){alert('제목이나 내용을 입력해 주세요.');return;}
   const id=UI.postEdit||(Date.now()+'-'+Math.random().toString(36).slice(2,6));
   const old=POSTS.find(x=>x.id===id);
   const list=POSTS.filter(x=>x.id!==id);list.push({id,t,b,pin,at:old?old.at:Date.now(),ed:old?Date.now():0});
   UI.postEdit=null;setPosts(list,true);markPostsSeen();render();
 }
-function editPost(id){UI.postEdit=id;render();const el=$('postT');if(el)el.focus();}
+function editPost(id){UI.postEdit=id;render();const b=$('postB');if(b)autoGrow(b);const el=$('postT');if(el)el.focus();}
 function deletePost(id){if(!UI.admin||!confirm('이 공지사항을 지울까요?'))return;setPosts(POSTS.filter(x=>x.id!==id),true);render();}
 function renderPosts(){
   const ed=UI.postEdit?POSTS.find(x=>x.id===UI.postEdit):null;
   const form=UI.admin?`<div class="card"><h2>${ed?'공지사항 수정':'공지사항 쓰기'}</h2>
-    <input id="postT" type="text" maxlength="80" placeholder="제목" value="${esc(ed?ed.t:'')}">
-    <textarea id="postB" rows="5" maxlength="2000" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px">${esc(ed?ed.b:'')}</textarea>
+    <input id="postT" type="text" placeholder="제목" value="${esc(ed?ed.t:'')}">
+    <textarea id="postB" rows="10" class="grow" oninput="autoGrow(this)" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px;min-height:240px">${esc(ed?ed.b:'')}</textarea>
     <label class="chk"><input type="checkbox" id="postPin"${ed&&ed.pin?' checked':''}> 맨 위에 고정</label>
     <div class="btns"><button class="primary" onclick="savePost()">${ed?'수정 저장':'올리기'}</button>${ed?'<button class="ghost" onclick="UI.postEdit=null;render()">취소</button>':''}</div></div>`:'';
   const list=POSTS.length?POSTS.map(x=>`<article class="post${x.pin?' pinned':''}">
