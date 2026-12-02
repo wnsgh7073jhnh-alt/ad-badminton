@@ -1209,6 +1209,57 @@ document.addEventListener('webkitfullscreenchange',()=>{if(UI.board)render();});
 // ROSTER = 등록된 선수 전체 {이름:{g,lv,a}} (이 기기에 저장) / S.attend = 오늘 참석자 이름 순서
 const NEWM={g:'M',lv:'D'};
 function cleanName(v){return String(v||'').replace(/[,，]/g,' ').replace(/\s+/g,' ').trim();}
+// "- 김재훈 / 010-1234-5678 / C / 남 / 34" 같은 줄에서 이름·번호·급수·성별·나이를 나눠요
+const LV_ALIAS={'초심':'N','N':'N','D':'D','C':'C','B':'B','A':'A','S':'S','자강':'S'};
+function parseMemberLine(t){
+  let x=String(t||'').replace(/^[\s\-–—•*·]+/,'').replace(/^\d{1,3}[.)]\s*/,'');
+  const out={name:'',ph:'',lv:'',g:'',a:''};
+  const pm=x.match(/01[016789][\s.\-]?\d{3,4}[\s.\-]?\d{4}/);
+  if(pm){out.ph=normPhone(pm[0]);x=x.replace(pm[0],' ');}
+  const rest=[];
+  x.split(/[\/|\t\s]+/).map(k=>k.trim()).filter(Boolean).forEach(k=>{
+    const lk=k.replace(/[()\[\]]/g,'');
+    const lm=lk.match(/^(초심|자강|[NDCBASndcbas])(조)?$/);
+    if(!out.lv&&lm){out.lv=LV_ALIAS[lm[1].toUpperCase()]||LV_ALIAS[lm[1]];return;}
+    if(!out.g&&/^(남|남자|M|m)$/.test(lk)){out.g='M';return;}
+    if(!out.g&&/^(여|여자|F|f)$/.test(lk)){out.g='F';return;}
+    const am=lk.match(/^(\d{1,3})(세|살)?$/);
+    if(!out.a&&am&&+am[1]>0&&+am[1]<130){out.a=+am[1];return;}
+    if(/^[-–—•·*]+$/.test(lk))return;
+    rest.push(k);
+  });
+  out.name=cleanName(rest.join(' '));
+  return out;
+}
+// 예전에 이름 칸에 번호·급수까지 통째로 들어간 경우, 이름만 남기고 번호·급수는 제자리로 옮겨요
+function fixMessyNames(){
+  const names=new Set([...Object.keys(ROSTER),...(S.players||[]),...(S.attend||[]),...Object.keys(PAID.names||{})]);
+  let changed=false,sj=JSON.stringify(S);
+  names.forEach(old=>{
+    if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(old))return;
+    const P=parseMemberLine(old),nn=P.name;
+    if(!nn||nn===old)return;
+    const src=ROSTER[old],dst=ROSTER[nn];
+    const base=validInfo(dst)?dst:(validInfo(src)?src:{g:'M',lv:'D',a:'',fixed:false});
+    const merged={...base};
+    if(P.lv&&!validInfo(dst))merged.lv=P.lv;
+    if(P.g&&!validInfo(dst))merged.g=P.g;
+    if(P.a&&!merged.a)merged.a=P.a;
+    if(P.ph&&!merged.ph)merged.ph=P.ph;
+    if(src&&src.fixed)merged.fixed=true;
+    ROSTER[nn]=merged;if(old in ROSTER)delete ROSTER[old];
+    if(PAID.names&&PAID.names[old]){PAID.names[nn]=PAID.names[nn]||PAID.names[old];delete PAID.names[old];}
+    if(!(S.players||[]).includes(nn)&&!(S.attend||[]).includes(nn)){
+      sj=sj.split(JSON.stringify(old)).join(JSON.stringify(nn));
+    }
+    changed=true;
+  });
+  if(!changed)return;
+  S=JSON.parse(sj);
+  Object.keys(S.info||{}).forEach(n=>{const R=ROSTER[n];if(R&&S.info[n]){S.info[n].lv=R.lv;S.info[n].g=R.g;}});
+  try{localStorage.setItem(RKEY,JSON.stringify(ROSTER));localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  savePaid();
+}
 function members(){return Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n])).sort((a,b)=>(isFixed(b)-isFixed(a))||a.localeCompare(b,'ko'));}
 function attendList(){
   if(!Array.isArray(S.attend)){
@@ -1238,7 +1289,8 @@ function setNewMemG(g){NEWM.g=g;const keep={n:$('memName').value,a:$('memAge').v
   $('memName').value=keep.n;$('memAge').value=keep.a;$('memLv').value=keep.lv;$('memAttend').checked=keep.att;if($('memPh'))$('memPh').value=keep.ph;}
 function addMember(){
   const msg=$('memMsg');msg.className='msg';
-  const n=cleanName($('memName').value);
+  const P0=parseMemberLine($('memName').value),n=P0.name;
+  if(P0.ph&&$('memPh')&&!$('memPh').value)$('memPh').value=P0.ph;
   if(!n){msg.textContent='이름을 입력해 주세요.';$('memName').focus();return;}
   const av=parseInt($('memAge').value,10),a=Number.isFinite(av)&&av>0&&av<130?av:'';
   const existed=validInfo(ROSTER[n]);
@@ -1288,13 +1340,13 @@ function memDelete(n){
 function bulkAdd(){
   const ta=$('bulk');if(!ta)return;let c=0;
   // 한 줄에 한 명: "이름 나이" 또는 "이름"
-  ta.value.split(/[\n\r,，]+/).map(t=>t.trim()).filter(Boolean).forEach(t=>{
-    const m=t.match(/^(.*?)\s+(\d{1,3})(?:세|살)?$/);
-    const n=cleanName(m?m[1]:t),a=m?parseInt(m[2],10):'';
+  ta.value.split(/[\n\r]+|[,，](?=\s*[-–•]?\s*[가-힣])/).map(t=>t.trim()).filter(Boolean).forEach(t=>{
+    const P=parseMemberLine(t),n=P.name,a=P.a||'';
     if(!n)return;
     const old=ROSTER[n];
     if(validInfo(old)&&old.fixed&&!UI.admin)return;
-    ROSTER[n]=validInfo(old)?{...old,a:a||old.a||''}:{g:'M',lv:'D',a,fixed:UI.admin};c++;
+    const ph=UI.admin?P.ph:'';
+    ROSTER[n]=validInfo(old)?{...old,a:a||old.a||'',lv:P.lv||old.lv,g:P.g||old.g,ph:ph||old.ph||''}:{g:P.g||'M',lv:P.lv||'D',a,ph,fixed:UI.admin};c++;
   });
   saveRoster(ROSTER);ta.value='';refreshSetup();
   const m=$('memMsg');if(m){m.className='msg ok';m.textContent=`${c}명을 등록했어요. 성별·급수를 확인해 주세요.`;}
@@ -1309,7 +1361,7 @@ function setupStatsHtml(){
   return `<div class="preview-stats">${n>=4?`<span class="stat"><strong>${courtsFor(n)}</strong>코트 운영</span><span class="stat"><strong>${r?`${r}명 휴식`:'전원 경기'}</strong></span>`:''}`
     +`<span class="stat">남 <strong>${n-fem}</strong> · 여 <strong>${fem}</strong></span>`
     +lvCount.map(x=>`<span class="stat">${x.l.label} <strong>${x.n}</strong></span>`).join('')
-    +(ages.length?`<span class="stat">평균 <strong>${Math.round(ages.reduce((s,a)=>s+a,0)/ages.length)}</strong>세</span>`:'')+'</div>';
+    +'</div>';
 }
 function infoText(){
   const n=attendList().length;
@@ -1328,7 +1380,7 @@ function pickChipsHtml(){
 }
 function attendHtml(){
   const L=attendList();
-  const rows=L.length?L.map((n,i)=>`<div class="ar"><span class="no">${i+1}</span><span class="an">${esc(n)}${isFixed(n)?'':'<span class="gx">게스트</span>'}</span><span class="aage">${ageText(n)}</span>${lvBadge(n)}
+  const rows=L.length?L.map((n,i)=>`<div class="ar"><span class="no">${i+1}</span><span class="an">${esc(n)}${isFixed(n)?'':'<span class="gx">게스트</span>'}</span>${lvBadge(n)}
     ${payBtn(n)}<span class="rbtns"><button type="button" class="ghost small" title="위로" onclick="attendMove(${i},-1)">▲</button><button type="button" class="ghost small" title="아래로" onclick="attendMove(${i},1)">▼</button><button type="button" class="small danger" title="빼기" onclick="attendRemove(${i})">✕</button></span></div>`).join('')
     :'<div class="preview-empty">아래 선수 목록에서 오늘 온 사람을 누르면 1번부터 순서대로 들어가요.</div>';
   return `<div class="card">
@@ -1348,7 +1400,7 @@ function attendHtml(){
 function membersHtml(){
   const M=members();
   const rows=M.length?M.map((n,i)=>{const x=ROSTER[n],q=esc(JSON.stringify(n));
-    if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span><span class="aage">${ageText(n)}</span>${lvBadge(n)}<span class="lock">🔒</span></div>`;
+    if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">🔒</span></div>`;
     return `<div class="mr"><span class="no">${i+1}</span>
     <span class="mn">${esc(n)}${fixedBadge(n)}</span>
     <input class="age-in" type="number" inputmode="numeric" min="1" max="129" placeholder="나이" value="${x.a??''}" onchange='memSet(${esc(JSON.stringify(n))},"a",this.value)'>
@@ -1374,7 +1426,7 @@ function membersHtml(){
   <div class="msg" id="memMsg"></div>
   <div class="btns"><button class="primary" onclick="addMember()">${UI.admin?'선수 등록':'게스트 등록'}</button></div>
   <details class="bulk"><summary>여러 명 한 번에 등록</summary>
-    <textarea id="bulk" rows="4" placeholder="한 줄에 한 명씩 (나이는 이름 뒤에)&#10;김철수 34&#10;이영희 29&#10;박민수"></textarea>
+    <textarea id="bulk" rows="4" placeholder="한 줄에 한 명씩. / 로 나눠도 돼요&#10;김철수 / 010-1234-5678 / C / 남&#10;이영희 / 010-2345-6789 / B / 여&#10;박민수 34"></textarea>
     <div class="btns"><button class="small navy" onclick="bulkAdd()">등록</button></div>
   </details>
   </div>
@@ -1607,6 +1659,7 @@ function render(){
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
 }
+fixMessyNames();
 if(!loggedIn())UI.view='mlogin';
 render();
 subscribe();
