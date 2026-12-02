@@ -391,6 +391,7 @@ table th{font-weight:600}
 .ck-none{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ck-none p{margin:0;flex:1;min-width:200px}
 .total.short{color:var(--sub);font-weight:600}
 td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
+.member-foot{display:flex;justify-content:center;margin:22px 0 8px}.member-foot button{background:transparent;color:rgba(243,234,219,.6);border-color:rgba(243,234,219,.25);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -642,9 +643,18 @@ function subscribeCheckin(){
 }
 const ckDot=(n,clickable)=>{const at=arrivedAt(n);return `<span class="ckdot ${at?'on':'off'}${clickable?' tap':''}" title="${at?'도착 '+fmtClock(at):'아직 도착 전'}"${clickable?` onclick='event.stopPropagation();adminArrive(${esc(JSON.stringify(n))})'`:''}></span>`;};
 const fmtClock=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+// 오늘 명단: 서버의 참석 명단, 없으면 진행 중인 게임(코트·휴식)에 있는 사람들
+function todayNames(){
+  if((CHECKIN.today||[]).length)return CHECKIN.today;
+  const d=REMOTE;if(!d||d.phase==='setup')return [];
+  const out=[];const add=m=>{const n=dn(m&&m.n);if(n&&!out.includes(n))out.push(n);};
+  (d.courts||[]).forEach(c=>(c.teams||[]).forEach(t=>(t||[]).forEach(add)));(d.rest||[]).forEach(add);
+  return out;
+}
+function memberFoot(){return `<div class="member-foot"><button class="ghost small" onclick="openAdmin()">관리자 로그인</button></div>`;}
 function checkinCardHtml(){
   if(!loggedIn())return '';
-  const me=ME?ME.n:'',today=CHECKIN.today||[],inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
+  const me=ME?ME.n:'',today=todayNames(),inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
   const arrivedN=today.filter(n=>arrivedAt(n)).length;
   const btn=!ME?`<div class="ck-none"><p class="sub">내 "체육관 도착했어요" 버튼은 회원 로그인(이름 + 휴대폰 번호)을 해야 나와요.${UI.admin?' 관리자는 아래 이름 옆 점을 눌러 대신 켜고 끌 수 있어요.':''}</p><button class="ghost small" onclick="UI.view='mlogin';render();window.scrollTo(0,0)">회원 로그인</button></div>`
     :!today.length?`<p class="sub">관리자가 오늘 참석자 명단을 올리면 여기에 도착 버튼이 나와요.</p>`
@@ -2072,7 +2082,7 @@ function render(){
   else if(UI.view==='posts')h=renderPosts();
   else if(S.phase==='setup'){
     const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin));
-    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(loggedIn()?liveHeadOnly():''))+checkinCardHtml()+renderSetup();
+    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(loggedIn()?liveHeadOnly():''))+checkinCardHtml()+(UI.admin?renderSetup():memberFoot());
   }
   else if(S.phase==='play'){
     let left=(UI.editIdx!=null&&S.rounds[UI.editIdx])?renderEdit():(S.current?renderRound():renderBetween());
@@ -2085,7 +2095,7 @@ function render(){
   $('app').innerHTML=h;
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>')
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
-    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자 메뉴</span></button>':'<button class="ghost small" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자</span></button>'));
+    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자 메뉴</span></button>':''));
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
