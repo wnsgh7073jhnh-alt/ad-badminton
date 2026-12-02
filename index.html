@@ -385,7 +385,7 @@ input,select,textarea{border-radius:6px!important}
 table th{font-weight:600}
 .ckdot{display:inline-block;width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-right:6px;vertical-align:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .ckdot.off{background:#d64545}.ckdot.on{background:#22a35a}
-.ckdot.tap{cursor:pointer;width:14px;height:14px}
+.ckdot.tap{cursor:pointer;width:18px;height:18px;margin:-3px 6px -3px -2px;border:3px solid transparent;background-clip:padding-box}
 .ck-btn{font-size:18px;padding:16px}
 .ck-me{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid #bfdcc8;background:#f2f8f3;border-radius:6px;font-size:17px}
 .ck-me .ck-t{color:var(--sub);font-size:14px;margin-right:auto}
@@ -455,6 +455,11 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .mo-f .seg button{height:42px}
 @media(max-width:700px){.mo-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.mo-grid{grid-template-columns:1fr 1fr}.mo-ph{grid-column:1/-1}.mo-btns{justify-content:stretch}.mo-btns button{flex:1}}
+.ck-list.admin{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ck-chip{display:inline-flex;align-items:center;gap:2px;padding:7px 11px;font-size:14px;font-weight:600;border:1.5px solid;background:#fff}
+.ck-chip.off{border-color:#eab3b3;color:#8a2a1f}.ck-chip.on{border-color:#9fd3b2;background:#f0f9f3;color:#1f6b3d}
+.ck-chip small{font-size:11px;opacity:.75;margin-left:5px;font-weight:600}.ck-chip.me{font-weight:800}
+.ck-admin-hint{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -662,7 +667,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v50';
+const APP_VER='v51';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -804,6 +809,12 @@ function setArrive(n,on){
 }
 function myArrive(on){if(!ME)return;if(!on&&!confirm('도착 표시를 취소할까요?'))return;setArrive(ME.n,on);}
 function adminArrive(n){if(!UI.admin)return;setArrive(n,!arrivedAt(n));}
+function adminArriveAll(on){
+  if(!UI.admin)return;const L=todayNames().filter(n=>!!arrivedAt(n)!==on);
+  if(!L.length)return;
+  if(!confirm(on?`아직 도착 안 한 ${L.length}명을 모두 도착으로 바꿀까요?`:`도착한 ${L.length}명을 모두 미도착으로 바꿀까요?`))return;
+  L.forEach(n=>setArrive(n,on));
+}
 // 관리자 기기의 오늘 명단을 서버에 올려요
 let ckTimer=null,ckLast='';
 function publishToday(){
@@ -831,6 +842,7 @@ const fmtClock=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getM
 // 오늘 명단: 서버의 참석 명단, 없으면 진행 중인 게임(코트·휴식)에 있는 사람들
 function todayNames(){
   if((CHECKIN.today||[]).length)return CHECKIN.today;
+  if(UI.admin){const L=S.phase==='setup'?attendList():S.players.filter(p=>!isLeft(p));if(L.length)return L.map(dn);}
   const d=REMOTE;if(!d||d.phase==='setup')return [];
   const out=[];const add=m=>{const n=dn(m&&m.n);if(n&&!out.includes(n))out.push(n);};
   (d.courts||[]).forEach(c=>(c.teams||[]).forEach(t=>(t||[]).forEach(add)));(d.rest||[]).forEach(add);
@@ -843,12 +855,16 @@ function checkinCardHtml(){
   if(!loggedIn())return '';
   const me=ME?ME.n:'',today=todayNames(),inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
   const arrivedN=today.filter(n=>arrivedAt(n)).length;
-  const btn=!ME?`<div class="ck-none"><p class="sub">내 "체육관 도착했어요" 버튼은 회원 로그인(이름 + 휴대폰 번호)을 해야 나와요.${UI.admin?' 관리자는 아래 이름 옆 점을 눌러 대신 켜고 끌 수 있어요.':''}</p><button class="ghost small" onclick="UI.view='mlogin';render();window.scrollTo(0,0)">회원 로그인</button></div>`
+  const btn=!ME?(UI.admin?'':`<div class="ck-none"><p class="sub">내 "체육관 도착했어요" 버튼은 회원 로그인(이름 + 휴대폰 번호)을 해야 나와요.</p><button class="ghost small" onclick="UI.view='mlogin';render();window.scrollTo(0,0)">회원 로그인</button></div>`)
     :!today.length?`<p class="sub">관리자가 오늘 참석자 명단을 올리면 여기에 도착 버튼이 나와요.</p>`
     :!inList?`<p class="sub">아직 오늘 참석자 명단에 없어요. 참석하려면 단톡방에 알려 주세요.</p>`
     :at?`<div class="ck-me on"><span class="ckdot on"></span><b>도착 완료</b><span class="ck-t">${fmtClock(at)}</span><button class="ghost small" onclick="myArrive(false)">취소</button></div>`
     :`<button class="primary ck-btn" onclick="myArrive(true)">체육관 도착했어요</button>`;
-  const list=today.length?`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,!!UI.admin)}${esc(n)}</span>`).join('')}</div>`:'';
+  // 관리자는 이름을 눌러서 누구든 도착/미도착을 바로 바꿔요
+  const list=today.length?(UI.admin
+    ?`<p class="sub ck-admin-hint">관리자: 이름을 누르면 도착(초록) ↔ 미도착(빨강)이 바로 바뀌어요.</p><div class="ck-list admin">${today.map(n=>`<button type="button" class="ck-chip ${arrivedAt(n)?'on':'off'}${n===me?' me':''}" onclick='adminArrive(${esc(JSON.stringify(n))})'><span class="ckdot ${arrivedAt(n)?'on':'off'}"></span>${esc(n)}${arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>`:''}</button>`).join('')}</div>
+      <div class="btns"><button class="ghost small" onclick="adminArriveAll(true)">모두 도착 처리</button><button class="ghost small" onclick="adminArriveAll(false)">모두 해제</button></div>`
+    :`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,false)}${esc(n)}</span>`).join('')}</div>`):(UI.admin?'<p class="sub">오늘 참석자 명단이 비어 있어요. 참석자를 먼저 넣어 주세요.</p>':'');
   const pay=ME&&inList?(isPaid(me)?`<div class="ck-me on pay-me"><span class="pay ok">✔ 입금</span><b>회비 입금 완료</b><span class="ck-t">${fmtClock(paidAt(me))}</span></div>`
     :`<button class="ghost ck-pay" onclick="myPaid()">회비 입금했어요</button>`):'';
   return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}</span>`:''}</div>${btn}${pay}${list}</div>`;
