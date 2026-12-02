@@ -435,6 +435,19 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .paycell .pn{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mr.open .rbtns button{white-space:nowrap}
 .warn-hint{background:#fdf0ef!important;color:#8a2a1f!important}
+.mr.open{display:block;padding:12px}
+.mo-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mo-grid{display:grid;grid-template-columns:1.2fr 1fr .8fr 1.3fr 1.6fr;gap:10px;align-items:end}
+.mo-f{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}
+.mo-f>span{font-size:12px;color:var(--sub);font-weight:600}
+.mo-f input,.mo-f select{width:100%;min-width:0;box-sizing:border-box;margin:0;height:42px;padding-top:0;padding-bottom:0}
+.mo-f .seg{height:42px;box-sizing:border-box}.mo-f .seg button{height:100%!important}
+.mo-f .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.mo-f .seg button{padding:9px 0}
+.mo-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:flex-end}
+.mo-btns button{white-space:nowrap}.mo-done{min-width:72px}
+.mo-f .seg button{height:42px}
+@media(max-width:700px){.mo-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.mo-grid{grid-template-columns:1fr 1fr}.mo-ph{grid-column:1/-1}.mo-btns{justify-content:stretch}.mo-btns button{flex:1}}
 </style>
 </head>
 <body>
@@ -536,7 +549,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v44';
+const APP_VER='v45';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1924,14 +1937,16 @@ function membersHtml(){
     if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">잠김</span></div>`;
     // 평소에는 한 줄로 짧게, 누르면 펼쳐서 수정
     if(UI.memOpen!==n)return `<div class="mr compact" onclick='memOpen(${q})'><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}${x.role?`<span class="role-tag">${roleEmoji(x.role)} ${esc(x.role)}</span>`:''}${UI.admin&&!x.ph?'<span class="no-ph">번호 없음</span>':''}<span class="mr-edit">수정</span></div>`;
-    return `<div class="mr open"><span class="no">${i+1}</span>
-    <span class="mn">${esc(n)}${fixedBadge(n)}</span>
-    <input class="age-in" type="number" inputmode="numeric" min="1" max="129" placeholder="나이" value="${x.a??''}" onchange='memSet(${esc(JSON.stringify(n))},"a",this.value)'>
-    ${UI.admin?`<input class="ph-in" type="tel" inputmode="tel" placeholder="휴대폰 번호" value="${esc(fmtPhone(x.ph||''))}" onchange='memSet(${esc(JSON.stringify(n))},"ph",this.value)'>`:''}
-    ${UI.admin?`<input class="role-in" list="roleList" placeholder="역할" maxlength="10" value="${esc(x.role||'')}" onchange='memSet(${esc(JSON.stringify(n))},"role",this.value.trim())'>`:(x.role?`<span class="role-tag">${roleEmoji(x.role)} ${esc(x.role)}</span>`:'')}
-    <span class="pctl">${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`memSet(${esc(JSON.stringify(n))},'g','$1')`)}
-    <select onchange='memSet(${esc(JSON.stringify(n))},"lv",this.value)'>${levelOptions(x.lv)}</select>
-    <span class="rbtns">${UI.admin?(isFixed(n)?`<button type="button" class="ghost small wide" title="게스트로 바꾸기" onclick='memFix(${q},false)'>고정 해제</button>`:`<button type="button" class="small navy wide" title="고정 멤버로" onclick='memFix(${q},true)'>고정</button>`):''}<button type="button" class="ghost small" title="이름 수정" onclick='memRename(${esc(JSON.stringify(n))})'>✎</button><button type="button" class="small danger" title="삭제" onclick='memDelete(${esc(JSON.stringify(n))})'>✕</button><button type="button" class="small navy" onclick='memOpen(null)'>완료</button></span></span></div>`;}).join('')
+    const N=esc(JSON.stringify(n));
+    return `<div class="mr open"><div class="mo-head"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span></div>
+    <div class="mo-grid">
+      <div class="mo-f"><span>성별</span>${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`memSet(${N},'g','$1')`)}</div>
+      <label class="mo-f"><span>급수</span><select onchange='memSet(${N},"lv",this.value)'>${levelOptions(x.lv)}</select></label>
+      <label class="mo-f"><span>나이</span><input type="number" inputmode="numeric" min="1" max="129" placeholder="나이" value="${x.a??''}" onchange='memSet(${N},"a",this.value)'></label>
+      ${UI.admin?`<label class="mo-f"><span>모임 역할</span><input list="roleList" placeholder="없음" maxlength="10" value="${esc(x.role||'')}" onchange='memSet(${N},"role",this.value.trim())'></label>
+      <label class="mo-f mo-ph"><span>휴대폰 번호</span><input type="tel" inputmode="tel" placeholder="010-1234-5678" value="${esc(fmtPhone(x.ph||''))}" onchange='memSet(${N},"ph",this.value)'></label>`:''}
+    </div>
+    <div class="mo-btns">${UI.admin?(isFixed(n)?`<button type="button" class="ghost small" onclick='memFix(${q},false)'>고정 해제</button>`:`<button type="button" class="small navy" onclick='memFix(${q},true)'>고정으로</button>`):''}<button type="button" class="ghost small" onclick='memRename(${N})'>이름 수정</button><button type="button" class="small danger" onclick='memDelete(${N})'>삭제</button><button type="button" class="small navy mo-done" onclick='memOpen(null)'>완료</button></div></div>`;}).join('')
     :'<div class="preview-empty">아직 등록된 선수가 없어요.</div>';
   const fixedN=M.filter(isFixed).length;
   return `<div class="card">
