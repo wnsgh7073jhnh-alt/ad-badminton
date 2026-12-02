@@ -86,6 +86,11 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .login-card{width:100%;max-width:420px}
 .main-live{margin-bottom:18px}
 .stack>.card,.stack>.cols{margin-bottom:16px}
+.swp{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bslot span.swp:hover{filter:brightness(1.25)}
+.bslot span.sel,.rest-chip.sel{outline:3px solid #38bdf8;outline-offset:2px;background:rgba(14,116,144,.85)}
+.rest-chip{display:inline-block;padding:1px 6px;border-radius:8px}
+.swap-hint{font-size:13px;color:#ecd9b8;margin:0 0 10px 2px}.swap-hint a{color:#fde047;text-decoration:underline;cursor:pointer;margin-left:4px}
 .navtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.22);padding:6px;border-radius:16px;margin-bottom:16px}
 .navtabs button{border:0;border-radius:12px;padding:14px 8px;font-size:17px;font-weight:800;background:transparent;color:var(--cream);box-shadow:none}
 .navtabs button.on{background:var(--cream);color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -543,9 +548,23 @@ function liveHalf(team,tn,side,score,win,meName){
   return `<div class="bhalf ${side}" style="--team:${COLORS[(tn-1)%COLORS.length]}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
     <span class="bteam">${tn}번</span>
-    ${[0,1].map(i=>{const m=team[i];return `<div class="bslot ${i?'bottom':'top'}"><span class="${m&&dn(m.n)===meName?'me':''}">${m?esc(dn(m.n))+`<small>${lvLabel(m)}</small>`:''}</span></div>`;}).join('')}
+    ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><span class="${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+`<small>${lvLabel(m)}</small>`:''}</span></div>`;}).join('')}
     <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
   </div>`;
+}
+/* ---------- 추첨 후 선수 자리 바꾸기 ---------- */
+let SWAP_ON=false;
+const rawName=n=>S.players.find(p=>p===n||dn(p)===n)||n;
+function pickSwap(n){
+  if(!S.current)return;
+  if(n==null||UI.swapSel===n){UI.swapSel=null;render();return;}
+  if(!UI.swapSel){UI.swapSel=n;render();return;}
+  const a=rawName(UI.swapSel),b=rawName(n),c=S.current;UI.swapSel=null;
+  const ta=c.assign[a],tb=c.assign[b];c.rest=c.rest||[];
+  if(ta&&tb){if(ta!==tb){c.assign[a]=tb;c.assign[b]=ta;}}
+  else if(ta&&!tb&&c.rest.includes(b)){c.assign[b]=ta;delete c.assign[a];c.rest=c.rest.map(x=>x===b?a:x);}
+  else if(!ta&&tb&&c.rest.includes(a)){c.assign[a]=tb;delete c.assign[b];c.rest=c.rest.map(x=>x===a?b:x);}
+  save();render();
 }
 function myStatus(d,me){
   if(!me||!d||!d.courts||!d.courts.length)return '';
@@ -555,6 +574,7 @@ function myStatus(d,me){
 }
 function liveSection(d,withRank){try{return liveSection_(d,withRank);}catch(e){console.error(e);return '<div class="live-box"><div class="live-empty">진행 상황을 불러오는 중이에요…</div></div>';}}
 function liveSection_(d,withRank){
+  SWAP_ON=!!(d&&d.local&&d.live&&S.phase==='play'&&S.current&&UI.view==='main'&&UI.editIdx==null);
   d=d||{};const me=ME&&ME.n;
   const head=`<div class="live-head"><div><div class="lh-title">🏸 게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
     <div class="ab-btns">${loggedIn()?`<span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
@@ -565,7 +585,8 @@ function liveSection_(d,withRank){
     const courts=d.courts.map(c=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
       return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me)}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me)}</div></div>`;}).join('');
     body=`<div class="live-round"><span>${d.no}라운드</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
-      ${(d.rest||[]).length?`<div class="bd-rest">😴 휴식 · ${d.rest.map(m=>`${esc(dn(m.n))} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
+      ${SWAP_ON?`<div class="swap-hint">${UI.swapSel?`<b>${esc(UI.swapSel)}</b> 님과 바꿀 사람을 눌러 주세요 · <a onclick="pickSwap(null)">취소</a>`:'✋ 이름을 누르고, 바꿀 사람을 누르면 자리가 바뀌어요 (휴식자 포함)'}</div>`:''}
+      ${(d.rest||[]).length?`<div class="bd-rest">😴 휴식 · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'>${esc(dn(m.n))} <small>${lvLabel(m)}</small></span>`:`${esc(dn(m.n))} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
       <div class="live-courts">${courts}</div>`;
   }
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${d.uneven?'평균':'합계'}</th><th>경기</th></tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}</td><td class="total">${x.v}</td><td>${x.g}</td></tr>`).join('')}</table></div></div>`:'';
