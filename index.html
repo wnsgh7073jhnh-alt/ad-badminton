@@ -1865,6 +1865,19 @@ document.addEventListener('webkitfullscreenchange',()=>{if(UI.board)render();});
 const NEWM={g:'M',lv:'D'};
 function cleanName(v){return String(v||'').replace(/[,，]/g,' ').replace(/\s+/g,' ').trim();}
 // "- 김재훈 / 010-1234-5678 / C / 남 / 34" 같은 줄에서 이름·번호·급수·성별·나이를 나눠요
+// 생년월일(991229, 19991229, 99.12.29, 1999-12-29)을 만 나이로 바꿔요. 생년월일이 아니면 null
+function birthToAge(v){
+  const t=String(v==null?'':v).trim();let y,m,d,k;
+  if((k=t.match(/^(\d{2})[.\-\/]?(\d{2})[.\-\/]?(\d{2})$/))&&t.replace(/\D/g,'').length===6){y=+k[1];m=+k[2];d=+k[3];const cy=new Date().getFullYear()%100;y+=y<=cy?2000:1900;}
+  else if((k=t.match(/^(19\d{2}|20\d{2})[.\-\/]?(\d{1,2})[.\-\/]?(\d{1,2})$/))&&(/[.\-\/]/.test(t)||t.length===8)){y=+k[1];m=+k[2];d=+k[3];}
+  else if((k=t.match(/^(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/))){y=+k[1];m=+k[2];d=+k[3];const cy=new Date().getFullYear()%100;y+=y<=cy?2000:1900;}
+  else return null;
+  if(m<1||m>12||d<1||d>31)return null;
+  const now=new Date();let age=now.getFullYear()-y;
+  if(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))age--;
+  return age>0&&age<130?age:null;
+}
+const ageFrom=v=>{const b=birthToAge(v);if(b!=null)return b;const av=parseInt(v,10);return Number.isFinite(av)&&av>0&&av<130?av:'';};
 const LV_ALIAS={'초심':'N','N':'N','D':'D','C':'C','B':'B','A':'A','S':'S','자강':'S'};
 function parseMemberLine(t){
   let x=String(t||'').replace(/^[\s\-–—•*·]+/,'').replace(/^\d{1,3}[.)]\s*/,'');
@@ -1878,6 +1891,8 @@ function parseMemberLine(t){
     if(!out.lv&&lm){out.lv=LV_ALIAS[lm[1].toUpperCase()]||LV_ALIAS[lm[1]];return;}
     if(!out.g&&/^(남|남자|M|m)$/.test(lk)){out.g='M';return;}
     if(!out.g&&/^(여|여자|F|f)$/.test(lk)){out.g='F';return;}
+    const ba=birthToAge(lk);
+    if(!out.a&&ba!=null){out.a=ba;return;}
     const am=lk.match(/^(\d{1,3})(세|살)?$/);
     if(!out.a&&am&&+am[1]>0&&+am[1]<130){out.a=+am[1];return;}
     if(/^[-–—•·*]+$/.test(lk))return;
@@ -1891,7 +1906,7 @@ function fixMessyNames(){
   const names=new Set([...Object.keys(ROSTER),...(S.players||[]),...(S.attend||[]),...Object.keys(PAID.names||{})]);
   let changed=false,sj=JSON.stringify(S);
   names.forEach(old=>{
-    if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(old))return;
+    if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]|\s\d{6}(\d{2})?\s*$|\s\d{2,4}[.\-]\d{1,2}[.\-]\d{1,2}\s*$/.test(old))return;
     const P=parseMemberLine(old),nn=P.name;
     if(!nn||nn===old)return;
     const src=ROSTER[old],dst=ROSTER[nn];
@@ -1947,7 +1962,7 @@ function addMember(){
   const P0=parseMemberLine($('memName').value),n=P0.name;
   if(P0.ph&&$('memPh')&&!$('memPh').value)$('memPh').value=P0.ph;
   if(!n){msg.textContent='이름을 입력해 주세요.';$('memName').focus();return;}
-  const av=parseInt($('memAge').value,10),a=Number.isFinite(av)&&av>0&&av<130?av:'';
+  const a=ageFrom($('memAge').value)||P0.a||'';
   const existed=validInfo(ROSTER[n]);
   if(existed&&isFixed(n)&&!UI.admin){msg.textContent=`${n} 님은 고정 멤버라 관리자만 수정할 수 있어요.`;return;}
   const fixed=UI.admin?!!($('memFixed')&&$('memFixed').checked):false;
@@ -1973,7 +1988,7 @@ function memOpen(n){UI.memOpen=n;render();}
 function memSet(n,k,v){
   const x=ROSTER[n];if(!x)return;
   if(!canEdit(n)){alert('고정 멤버 정보는 관리자만 바꿀 수 있어요.');refreshSetup();return;}
-  if(k==='a'){const av=parseInt(v,10);x.a=Number.isFinite(av)&&av>0&&av<130?av:'';}
+  if(k==='a'){x.a=ageFrom(v);}
   else if(k==='ph'){const ph=normPhone(v);if(ph&&ph.length<10){alert('휴대폰 번호를 다시 확인해 주세요.');refreshSetup();return;}x.ph=ph;}
   else x[k]=v;
   saveRoster(ROSTER);if(S.info[n])S.info[n]={...S.info[n],[k]:x[k]};save();refreshSetup();
@@ -2065,7 +2080,7 @@ function membersHtml(){
     <div class="mo-grid">
       <div class="mo-f"><span>성별</span>${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`memSet(${N},'g','$1')`)}</div>
       <label class="mo-f"><span>급수</span><select onchange='memSet(${N},"lv",this.value)'>${levelOptions(x.lv)}</select></label>
-      <label class="mo-f"><span>나이</span><input type="number" inputmode="numeric" min="1" max="129" placeholder="나이" value="${x.a??''}" onchange='memSet(${N},"a",this.value)'></label>
+      <label class="mo-f"><span>나이</span><input type="text" inputmode="numeric" maxlength="10" placeholder="나이 또는 생년월일" value="${x.a??''}" onchange='memSet(${N},"a",this.value)'></label>
       ${UI.admin?`<label class="mo-f"><span>모임 역할</span><input list="roleList" placeholder="없음" maxlength="10" value="${esc(x.role||'')}" onchange='memSet(${N},"role",this.value.trim())'></label>
       <label class="mo-f mo-ph"><span>휴대폰 번호</span><input type="tel" inputmode="tel" placeholder="010-1234-5678" value="${esc(fmtPhone(x.ph||''))}" onchange='memSet(${N},"ph",this.value)'></label>`:''}
     </div>
@@ -2079,7 +2094,7 @@ function membersHtml(){
   <datalist id="roleList">${ROLES.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('')}</datalist>
   <div class="memform">
     <div class="mf-name"><label>이름</label><input id="memName" type="text" autocomplete="off" enterkeyhint="done" placeholder="예) 김철수" onkeydown="memKey(event)"></div>
-    <div class="mf-age"><label>나이</label><input id="memAge" type="number" inputmode="numeric" placeholder="나이" onkeydown="memKey(event)"></div>
+    <div class="mf-age"><label>나이</label><input id="memAge" type="text" inputmode="numeric" maxlength="10" placeholder="나이·생년월일" onkeydown="memKey(event)"></div>
     <div class="mf-g"><label>성별</label>${genderSeg(NEWM.g,'setNewMemG')}</div>
     <div class="mf-lv"><label>급수</label><select id="memLv">${levelOptions(NEWM.lv)}</select></div>
     <div class="mf-ph"><label>휴대폰 번호 (로그인용)</label><input id="memPh" type="tel" inputmode="tel" autocomplete="off" placeholder="010-1234-5678" onkeydown="memKey(event)"></div>
