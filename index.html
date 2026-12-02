@@ -84,6 +84,8 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .bslot span.me{outline:3px solid #fde047;outline-offset:2px}
 .login-wrap{display:flex;justify-content:center;padding-top:4vh}
 .login-card{width:100%;max-width:420px}
+.main-live{margin-bottom:18px}
+.stack>.card,.stack>.cols{margin-bottom:16px}
 .navtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.22);padding:6px;border-radius:16px;margin-bottom:16px}
 .navtabs button{border:0;border-radius:12px;padding:14px 8px;font-size:17px;font-weight:800;background:transparent;color:var(--cream);box-shadow:none}
 .navtabs button.on{background:var(--cream);color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -361,8 +363,25 @@ async function memberLogin(){
   UI.view='live';render();window.scrollTo(0,0);
 }
 function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
-function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
+function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
+// 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
+const PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
+function persistLogin(){
+  try{
+    if(UI.mpass)localStorage.setItem(PASSKEY,'1');
+    if(UI.admin){if(!localStorage.getItem(ASESSKEY))localStorage.setItem(ASESSKEY,String(Date.now()));}
+    else localStorage.removeItem(ASESSKEY);
+  }catch(e){}
+}
+function restoreLogin(){
+  try{
+    if(localStorage.getItem(PASSKEY)==='1')UI.mpass=true;
+    const t=+localStorage.getItem(ASESSKEY)||0;
+    if(t&&Date.now()-t<ADMIN_TTL){UI.mpass=true;UI.admin=true;UI.view='admin';}
+    else localStorage.removeItem(ASESSKEY);
+  }catch(e){}
+}
 function renderMLogin(){
   return `<div class="login-wrap"><div class="card login-card">
   <div class="login-logo"><img src="${LOGO}" alt=""></div>
@@ -383,12 +402,18 @@ function loadNotice(){try{return JSON.parse(localStorage.getItem(NKEY)||'null');
 let NOTICE=loadNotice();
 function setNotice(text){
   if(!UI.admin)return;
-  NOTICE=text?{text:String(text).slice(0,120),at:Date.now()}:null;
-  try{if(NOTICE)localStorage.setItem(NKEY,JSON.stringify(NOTICE));else localStorage.removeItem(NKEY);}catch(e){}
-  publishSoon(true);render();
+  NOTICE={text:text?String(text).slice(0,120):'',at:Date.now()};
+  try{localStorage.setItem(NKEY,JSON.stringify(NOTICE));}catch(e){}
+  if(shouldPublish())publishSoon(true);
+  else if(CLOUD_URL){
+    // 게임을 돌리지 않는 기기(예: 관리자 휴대폰)에서는 공지만 따로 올려요
+    fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live/notice.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(NOTICE)}).catch(()=>{});
+    if(REMOTE)REMOTE.notice=NOTICE;
+  }
+  render();
 }
 function customNotice(){const el=$('noticeText');const t=(el&&el.value||'').trim();if(!t){alert('공지 내용을 입력해 주세요.');return;}setNotice(t);}
-function currentNotice(){return isHost()||!REMOTE?NOTICE:(REMOTE.notice||null);}
+function currentNotice(){return shouldPublish()||!REMOTE?NOTICE:(REMOTE.notice||null);}
 function noticeBanner(big){
   const n=currentNotice();if(!n||!n.text)return '';
   return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">📢</span><span class="nb-tx">${esc(n.text)}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
@@ -399,7 +424,7 @@ function noticeCardHtml(){
   <p class="sub">누르면 로그인한 모든 사람의 화면 맨 위에 크게 표시돼요.</p>
   <div class="nbtns"><button onclick="setNotice('☕ 쉬는 시간이에요! 잠시 쉬었다가 다시 시작해요')">☕ 쉬는 시간</button><button onclick="setNotice('🏸 다음 게임 곧 시작해요. 코트로 모여 주세요')">🏸 곧 시작</button><button onclick="setNotice('💧 물 마시고 오세요 (5분)')">💧 5분 휴식</button><button onclick="setNotice('🏁 오늘 운동 끝! 수고하셨어요')">🏁 운동 끝</button></div>
   <div class="addrow"><input id="noticeText" type="text" maxlength="120" placeholder="직접 입력 (예: 9시에 마무리해요)"><button class="small navy" onclick="customNotice()">띄우기</button></div>
-  ${n?`<div class="hint">지금 공지: <b>${esc(n.text)}</b> <button class="ghost small" onclick="setNotice(null)">공지 내리기</button></div>`:'<p class="sub">지금 떠 있는 공지가 없어요.</p>'}
+  ${n&&n.text?`<div class="hint">지금 공지: <b>${esc(n.text)}</b> <button class="ghost small" onclick="setNotice(null)">공지 내리기</button></div>`:'<p class="sub">지금 떠 있는 공지가 없어요.</p>'}
   </div>`;
 }
 
@@ -433,8 +458,10 @@ async function buildSnapshot(){
   return {v:1,at:Date.now(),phase:S.phase,no,live,courts,rest,notice:NOTICE,members,rank,uneven:uneven(),attend:S.phase==='setup'?attendList().length:S.players.filter(p=>!isLeft(p)).length};
 }
 const members_=()=>Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n]));
+// 게임을 진행 중인 기기는 진행용 기기 설정을 안 해도 자동으로 공유해요
+const shouldPublish=()=>isHost()||S.phase!=='setup';
 function publishSoon(now){
-  if(!isHost())return;
+  try{if(!shouldPublish())return;}catch(e){return;}
   clearTimeout(pubTimer);pubTimer=setTimeout(publish,now?50:600);
 }
 async function publish(){
@@ -466,8 +493,10 @@ function subscribe(){
 }
 function onRemote(){
   CLOUD_STATE='ok';
+  const rn=REMOTE&&REMOTE.notice;
+  if(rn&&rn.at>((NOTICE&&NOTICE.at)||0)){NOTICE=rn;try{localStorage.setItem(NKEY,JSON.stringify(NOTICE));}catch(e){}if(shouldPublish()){const el=$('noticeSlot');render();return;}}
   if(isHost())return;
-  if(UI.view==='live'||UI.view==='mlogin'){if(UI.view==='live')render();}
+  if(UI.view==='main'&&S.phase==='setup'&&!document.activeElement.matches('input,textarea,select'))render();
   else{const el=$('noticeSlot');if(el)el.innerHTML=noticeBanner(false);}
 }
 
@@ -502,10 +531,10 @@ function myStatus(d,me){
   if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest">😴 <b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
   return '';
 }
-function renderLive(){
-  const d=liveData()||{},me=ME&&ME.n;
+function liveSection(d,withRank){
+  d=d||{};const me=ME&&ME.n;
   const head=`<div class="live-head"><div><div class="lh-title">🏸 게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
-    <div class="ab-btns">${ME?`<span class="me-chip">👤 ${esc(ME.n)}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
+    <div class="ab-btns">${loggedIn()?`<span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
   let body;
   if(!d.courts||!d.courts.length){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
@@ -517,10 +546,17 @@ function renderLive(){
       <div class="live-courts">${courts}</div>`;
   }
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${d.uneven?'평균':'합계'}</th><th>경기</th></tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}</td><td class="total">${x.v}</td><td>${x.g}</td></tr>`).join('')}</table></div></div>`:'';
-  return head+noticeBanner(true)+myStatus(d,me)+`<div class="live-box">${body}</div>`+rank;
+  return head+noticeBanner(true)+myStatus(d,me)+`<div class="live-box">${body}</div>`+(withRank?rank:'');
 }
+function renderLive(){return liveSection(liveData(),true);}
+// 이 기기에서 게임을 진행 중이면 이 기기 기준, 아니면 서버(진행용 기기) 기준
+function mainLiveData(){
+  if(S.phase!=='setup'){const keep=REMOTE;REMOTE=null;const d=liveData();REMOTE=keep;return d;}
+  return liveData();
+}
+function liveHeadOnly(){return `<div class="live-head"><div></div><div class="ab-btns"><span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button></div></div>`;}
 function openMain(){if(UI.view==='admin')UI.admin=false;UI.view='main';render();window.scrollTo(0,0);}
-function openLive(){if(UI.view==='admin')UI.admin=false;UI.view='live';render();window.scrollTo(0,0);}
+function openLive(){openMain();}
 function hostCardHtml(){
   return `<div class="card"><h2>실시간 공유</h2>
   <p class="sub" id="cloudState">${cloudStateText()}</p>
@@ -1641,34 +1677,38 @@ function render(){
   if(UI.view==='admin'&&!UI.admin)UI.view='login';
   if(UI.board&&(S.phase==='setup'||UI.view!=='main')){UI.board=false;document.body.style.overflow='';keepAwake(false);}
   let h;
+  if(UI.view==='live')UI.view='main';
   if(!loggedIn()&&UI.view!=='login')UI.view='mlogin';
   if(UI.view==='mlogin')h=renderMLogin();
-  else if(UI.view==='live')h=renderLive();
   else if(UI.view==='login')h=renderLogin();
   else if(UI.view==='admin')h=renderAdmin();
   else if(UI.view==='history')h=renderHistory();
-  else if(S.phase==='setup')h=renderSetup();
+  else if(S.phase==='setup'){
+    const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin));
+    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(loggedIn()?liveHeadOnly():''))+renderSetup();
+  }
   else if(S.phase==='play'){
     let left=(UI.editIdx!=null&&S.rounds[UI.editIdx])?renderEdit():(S.current?renderRound():renderBetween());
     if(UI.manage)left+=renderManage();
-    h=cols(left,renderLiveRank()+payCardHtml(active(),'오늘 입금 확인')+renderBoard());
+    h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${left}${payCardHtml(active(),'오늘 입금 확인')}${cols(renderLiveRank(),renderBoard())}</div>`;
   }
-  else h=cols(renderResult(),payCardHtml(S.players,'입금 확인')+renderBoard());
+  else h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${renderResult()}${payCardHtml(S.players,'입금 확인')}${renderBoard()}</div>`;
   if(UI.board)h+=renderDisplay();
-  if(UI.view==='main'||UI.view==='history')h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
-  if(loggedIn()&&UI.view!=='mlogin'&&UI.view!=='login')h=`<div class="navtabs"><button class="${UI.view==='main'?'on':''}" onclick="openMain()">🏠 메인</button><button class="${UI.view==='live'?'on':''}" onclick="openLive()">🏸 진행 상황</button></div>`+h;
+  if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
   $('app').innerHTML=h;
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(S.phase!=='setup'&&UI.view==='main'?'<button class="small navy" onclick="openBoard()">📺<span class="lbl"> 전광판</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">📁<span class="lbl"> 지난 기록</span></button>'
     +(UI.view==='admin'?'<button class="small admin-on" onclick="closeAdmin()">✕<span class="lbl"> 관리자 나가기</span></button>':'<button class="ghost small" onclick="openAdmin()">⚙️<span class="lbl"> 관리자</span></button>');
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
+  persistLogin();
 }
 fixMessyNames();
+restoreLogin();
 if(!loggedIn())UI.view='mlogin';
 render();
 subscribe();
-if(isHost())publishSoon(true);
+if(isHost()||S.phase==='play')publishSoon(true);
 
 /* ---------- 앱 설치 (오프라인 지원) ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
