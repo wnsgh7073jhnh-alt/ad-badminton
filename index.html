@@ -682,11 +682,14 @@ async function sha256(t){
   catch(e){return pinHash(t);}
 }
 // 서버에는 전화번호 원본 대신 (모임 이름 + 이름 + 번호)의 해시만 올라가요
-const memberKey=(n,ph)=>sha256(CLUB.hashSalt+'|'+n+'|'+normPhone(ph));
+// 이름 앞뒤의 이모지(🔸 등)·띄어쓰기는 빼고 비교해요 → 명단엔 '🔸이준호'여도 회원은 '이준호'로 로그인
+const canonName=n=>String(n||'').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu,'').replace(/\s+/g,'');
+const memberKey=(n,ph)=>sha256(CLUB.hashSalt+'|'+canonName(n)+'|'+normPhone(ph));
 async function memberLogin(){
   const n=cleanName($('mName').value),ph=normPhone($('mPhone').value),msg=$('mMsg');
   if(!n||ph.length<10){msg.textContent='이름과 휴대폰 번호를 정확히 입력해 주세요.';return;}
-  let ok=!!(ROSTER[n]&&ROSTER[n].ph&&ROSTER[n].ph===ph);
+  const rk=Object.keys(ROSTER).find(k=>canonName(k)===canonName(n))||n; // 명단에 있는 실제 이름
+  let ok=!!(ROSTER[rk]&&ROSTER[rk].ph&&normPhone(ROSTER[rk].ph)===ph);
   let list=null,netErr=false;
   if(!ok&&CLOUD_URL){
     // 회원 명단(번호는 암호화된 값만)을 서버에서 바로 받아서 확인해요
@@ -698,14 +701,14 @@ async function memberLogin(){
     else if(!netErr){msg.textContent='아직 회원 명단이 서버에 없어요. 관리자가 앱에서 관리자로 한 번 로그인하면 명단이 올라가요.';return;}
   }
   if(!ok){msg.textContent=netErr?'인터넷 연결을 확인한 뒤 다시 눌러 주세요.':'등록된 이름/번호가 아니에요. 관리자에게 번호 등록을 부탁해 주세요.';return;}
-  ME={n,at:Date.now()};try{localStorage.setItem(MEKEY,JSON.stringify(ME));}catch(e){}
+  ME={n:rk,at:Date.now()};try{localStorage.setItem(MEKEY,JSON.stringify(ME));}catch(e){}
   UI.view='live';render();window.scrollTo(0,0);
 }
 function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v64';
+const APP_VER='v65';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
