@@ -8,6 +8,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+/* 주소 ?c=wave 로 열면 TEAM WAVE용 설치 정보(앱 이름·아이콘)로 바꿔요. 모임 목록은 아래 CLUBS와 같이 맞춰 주세요. */
+(function(){var c=(new URLSearchParams(location.search).get('c')||'').toLowerCase();if(c!=='wave')return;
+var q=function(s){return document.querySelector(s);};
+q('link[rel="manifest"]').href='manifest-wave.json';q('link[rel="icon"]').href='icon-wave-192.png';q('link[rel="apple-touch-icon"]').href='apple-touch-icon-wave.png';
+q('meta[name="theme-color"]').content='#0b5394';document.title='TEAM WAVE';})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ADDICTION">
@@ -462,21 +469,51 @@ const LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFB
    모임마다 다른 값(이름·로고·색·급수·역할·규칙·서버 경로)은 전부 여기에 모아요.
    지금은 ADDICTION 하나라 값이 코드에 들어 있고, 다음 단계에서 서버의 모임 설정에서 읽어 오게 바꿀 거예요.
    hashSalt·room은 바꾸면 기존 비밀번호·회원 로그인·서버 데이터를 못 찾으니 그대로 두세요. */
-const CLUB={
-  code:'addiction',
-  name:'ADDICTION',fullName:'ADDICTION CREW',sub:'BADMINTON CREW',
-  logo:LOGO,
-  themeColor:'#79133a',
-  theme:{'--bg':'#6e1233','--bg-deep':'#5c0e2a','--card':'#fbf7ef','--line':'#e2d6c3','--text':'#26131b','--sub':'#7b6a6f','--navy':'#6e1233','--navy2':'#9b2a4c','--cream':'#f3eadb','--soft':'#f3ede2'},
-  room:'addiction-crew',
-  hashSalt:'ad-crew',
-  adminId:'ADDICTION',defaultPw:'1234',
-  levels:[{v:'N',label:'초심',short:'초심'},{v:'D',label:'D조',short:'D'},{v:'C',label:'C조',short:'C'},{v:'B',label:'B조',short:'B'},{v:'A',label:'A조',short:'A'},{v:'S',label:'자강',short:'자강'}],
-  femaleOffset:1,
-  roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
-  defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000}
+/* 모임 목록. 주소 끝의 ?c=모임코드 로 고르고, 없으면 ADDICTION이에요.
+   keyPrefix는 한 기기에서 두 모임을 써도 저장 내용이 섞이지 않게 나누는 값이에요. */
+const CLUBS={
+  addiction:{
+    code:'addiction',
+    name:'ADDICTION',fullName:'ADDICTION CREW',sub:'BADMINTON CREW',
+    logo:LOGO,
+    themeColor:'#79133a',
+    theme:{'--bg':'#6e1233','--bg-deep':'#5c0e2a','--card':'#fbf7ef','--line':'#e2d6c3','--text':'#26131b','--sub':'#7b6a6f','--navy':'#6e1233','--navy2':'#9b2a4c','--cream':'#f3eadb','--soft':'#f3ede2'},
+    room:'addiction-crew',
+    hashSalt:'ad-crew',
+    adminId:'ADDICTION',defaultPw:'1234',
+    levels:[{v:'N',label:'초심',short:'초심'},{v:'D',label:'D조',short:'D'},{v:'C',label:'C조',short:'C'},{v:'B',label:'B조',short:'B'},{v:'A',label:'A조',short:'A'},{v:'S',label:'자강',short:'자강'}],
+    femaleOffset:1,
+    roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
+    defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
+    // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true},
+    keyPrefix:'badminton-'
+  },
+  wave:{
+    code:'wave',
+    name:'TEAM WAVE',fullName:'TEAM WAVE',sub:'BADMINTON CLUB',
+    logo:'icon-wave-512.png',
+    themeColor:'#0b5394',
+    theme:{'--bg':'#0b5394','--bg-deep':'#083b6b','--card':'#f8fbfe','--line':'#d4e3f1','--text':'#0f2236','--sub':'#5d7388','--navy':'#0b5394','--navy2':'#2f7fc1','--cream':'#e7f1fa','--soft':'#eef5fb'},
+    room:'team-wave',
+    hashSalt:'team-wave',
+    adminId:'TEAMWAVE',defaultPw:'1234',
+    levels:[{v:'N',label:'초심',short:'초심'},{v:'D',label:'D조',short:'D'},{v:'C',label:'C조',short:'C'},{v:'B',label:'B조',short:'B'},{v:'A',label:'A조',short:'A'},{v:'S',label:'자강',short:'자강'}],
+    femaleOffset:1,
+    roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
+    defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
+    // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true},
+    keyPrefix:'wave-badminton-',
+    // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
+    css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}'
+  }
 };
+const CLUB=CLUBS[(new URLSearchParams(location.search).get('c')||'').toLowerCase()]||CLUBS.addiction;
+// 기능이 이 모임에서 켜져 있는지: feat('checkin'). 목록에 없는 새 기능은 꺼진 것으로 봐요.
+const feat=name=>!!(CLUB.features&&CLUB.features[name]);
 (function applyClub(){
+  if(CLUB.css){const st=document.createElement('style');st.textContent=CLUB.css;document.head.appendChild(st);}
   const r=document.documentElement.style;for(const k in CLUB.theme)r.setProperty(k,CLUB.theme[k]);
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=CLUB.themeColor;
   const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=CLUB.name;
@@ -485,9 +522,9 @@ const CLUB={
   if(b){const h=b.querySelector('h1'),sb=b.querySelector('.brand-sub'),im=b.querySelector('img');if(h)h.textContent=CLUB.name;if(sb)sb.textContent=CLUB.sub;if(im)im.alt=CLUB.fullName+' 로고';}
 })();
 document.getElementById('appLogo').src=CLUB.logo;
-const KEY='badminton-scoreboard-v1';
-const RKEY='badminton-roster-v1';
-const HKEY='badminton-history-v1';
+const KEY=CLUB.keyPrefix+'scoreboard-v1';
+const RKEY=CLUB.keyPrefix+'roster-v1';
+const HKEY=CLUB.keyPrefix+'history-v1';
 const COLORS=['#2563eb','#db2777','#0891b2','#ea580c','#7c3aed','#16a34a','#ca8a04','#475569'];
 const LEFT_BADGE='<span class="badge-left">이탈</span>';
 let S=load()||newState();
@@ -554,7 +591,7 @@ function setInfo(p,patch){
 /* ---------- 휴대폰 번호 · 회원 로그인 ---------- */
 const normPhone=v=>String(v||'').replace(/\D/g,'').slice(0,11);
 const fmtPhone=v=>{const d=normPhone(v);return d.length===11?`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`:d.length===10?`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`:d;};
-const MEKEY='badminton-me-v1';
+const MEKEY=CLUB.keyPrefix+'me-v1';
 function loadMe(){try{const x=JSON.parse(localStorage.getItem(MEKEY)||'null');return x&&x.n?x:null;}catch(e){return null;}}
 let ME=loadMe();
 async function sha256(t){
@@ -577,7 +614,7 @@ function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
 const APP_VER='v47';
-const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
+const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
     if(UI.mpass)localStorage.setItem(PASSKEY,'1');
@@ -598,7 +635,7 @@ function restoreLogin(){
 }
 function renderMLogin(){
   return `<div class="login-wrap"><div class="card login-card">
-  <div class="login-logo"><img src="${LOGO}" alt=""></div>
+  <div class="login-logo"><img src="${CLUB.logo}" alt=""></div>
   <h2 style="text-align:center">${CLUB.fullName} 로그인</h2>
   <p class="sub" style="text-align:center;margin-top:-6px">관리자에게 등록한 이름과 휴대폰 번호로 들어와요</p>
   <label>이름</label><input id="mName" type="text" autocomplete="name" placeholder="예) 김철수" onkeydown="mKey(event)">
@@ -612,7 +649,7 @@ function renderMLogin(){
 }
 
 /* ---------- 공지 (쉬는 시간 등) ---------- */
-const NKEY='badminton-notice-v1';
+const NKEY=CLUB.keyPrefix+'notice-v1';
 function loadNotice(){try{return JSON.parse(localStorage.getItem(NKEY)||'null');}catch(e){return null;}}
 let NOTICE=loadNotice();
 function setNotice(text){
@@ -647,7 +684,7 @@ function noticeCardHtml(){
 // 설정값을 받으면 CLOUD_URL에 databaseURL을 넣어요. 비어 있으면 이 기기 안에서만 동작해요.
 const CLOUD_URL='https://ad-badminton-cfc3b-default-rtdb.asia-southeast1.firebasedatabase.app';
 const ROOM=CLUB.room;
-const HOSTKEY='badminton-host-v1';
+const HOSTKEY=CLUB.keyPrefix+'host-v1';
 const isHost=()=>{try{return localStorage.getItem(HOSTKEY)==='1';}catch(e){return false;}};
 function setHost(on){
   if(!UI.admin)return;
@@ -766,7 +803,7 @@ function checkinCardHtml(){
   return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}</span>`:''}</div>${btn}${pay}${list}</div>`;
 }
 /* ---------- 공지사항 게시판 ---------- */
-const POKEY='badminton-posts-v1',POSEEN='badminton-posts-seen-v1';
+const POKEY=CLUB.keyPrefix+'posts-v1',POSEEN=CLUB.keyPrefix+'posts-seen-v1';
 let POSTS=(()=>{try{return JSON.parse(localStorage.getItem(POKEY)||'[]')||[];}catch(e){return [];}})();
 function normPosts(v){const a=Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);return a.filter(x=>x&&x.id&&(x.t||x.b)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);}
 function setPosts(v,push){
@@ -902,7 +939,7 @@ function pickSwap(n){
   else if(UI.admin)remoteSwap(a,n);
   render();
 }
-const SWKEY='badminton-swapdone-v1';
+const SWKEY=CLUB.keyPrefix+'swapdone-v1';
 function handleSwapReq(){
   const q=REMOTE&&REMOTE.swapReq;if(!q||!q.id||!shouldPublish()||!S.current)return;
   let done='';try{done=localStorage.getItem(SWKEY)||'';}catch(e){}
@@ -957,7 +994,7 @@ function hostCardHtml(){
 
 /* ---------- 관리자 ---------- */
 // 이 기기 안에서만 쓰는 간단한 잠금이에요 (서버 없음). 비밀번호는 해시로만 저장해요.
-const AKEY='badminton-admin-v1';
+const AKEY=CLUB.keyPrefix+'admin-v1';
 function pinHash(pin){let h=2166136261;const t=CLUB.hashSalt+':'+pin;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'.'+t.length;}
 // 관리자 아이디·처음 비밀번호는 CLUB 설정에 있어요 (관리자 메뉴 → 비밀번호 변경으로 바꿀 수 있어요)
 const ADMIN_ID=CLUB.adminId,DEFAULT_PW=CLUB.defaultPw;
@@ -975,7 +1012,7 @@ function lockAdmin(){UI.admin=false;UI.view=loggedIn()?'main':'mlogin';render();
 function closeAdmin(){UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
 function adminOK(){UI.mpass=true;UI.admin=true;UI.view='admin';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
 function adminToggle(){if(UI.admin)closeAdmin();else openAdmin();}
-const IDKEY='badminton-adminid-v1';
+const IDKEY=CLUB.keyPrefix+'adminid-v1';
 function savedAdminId(){try{return localStorage.getItem(IDKEY)||'';}catch(e){return '';}}
 function doLogin(){
   const id=($('loginId').value||'').trim().toUpperCase(),pw=($('loginPw').value||'').trim(),msg=$('loginMsg');
@@ -987,7 +1024,7 @@ function doLogin(){
 function loginKey(e){if(e.key==='Enter'){e.preventDefault();doLogin();}}
 function renderLogin(){
   return `<div class="login-wrap"><div class="card login-card">
-  <div class="login-logo"><img src="${LOGO}" alt=""></div>
+  <div class="login-logo"><img src="${CLUB.logo}" alt=""></div>
   <h2 style="text-align:center">관리자 로그인</h2>
   <p class="sub" style="text-align:center;margin-top:-6px">고정 멤버 관리 · 입금 확인 · 백업</p>
   <label>아이디</label><input id="loginId" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="아이디" value="${esc(savedAdminId())}" onkeydown="loginKey(event)">
@@ -1011,7 +1048,7 @@ function changePin(){
 const isFixed=n=>!!(ROSTER[n]&&ROSTER[n].fixed);
 /* ---------- 입금 확인 ---------- */
 // 이 기기에 저장 · 새 모임을 시작해도 유지 · 관리자가 초기화할 때만 비워져요
-const PKEY='badminton-paid-v1';
+const PKEY=CLUB.keyPrefix+'paid-v1';
 function loadPaid(){try{const x=JSON.parse(localStorage.getItem(PKEY)||'null');if(x&&x.names&&typeof x.names==='object')return x;}catch(e){}return {names:{},since:Date.now()};}
 let PAID=loadPaid();
 function savePaid(){try{localStorage.setItem(PKEY,JSON.stringify(PAID));}catch(e){}}
@@ -1087,7 +1124,7 @@ const canEdit=n=>UI.admin||!isFixed(n);
 function fixedBadge(n){return isFixed(n)?'<span class="fx" title="고정 멤버">고정</span>':isRegularGuest(n)?`<span class="gtag">게스트</span><span class="gx" title="자주 오는 게스트">단골 ${guestVisits(n)}회</span>`:'<span class="gtag">게스트</span>';}
 // 새 모임을 시작할 때 게스트 정보는 지우고 고정 멤버만 남겨요
 /* ---------- 게스트 방문 기록 (3번 이상 오면 정보가 남아요) ---------- */
-const GKEY='badminton-guestlog-v1',GUEST_KEEP=3;
+const GKEY=CLUB.keyPrefix+'guestlog-v1',GUEST_KEEP=3;
 let GLOG=(()=>{try{return JSON.parse(localStorage.getItem(GKEY)||'{}')||{};}catch(e){return {};}})();
 function saveGlog(){try{localStorage.setItem(GKEY,JSON.stringify(GLOG));}catch(e){}}
 const guestVisits=n=>(GLOG[n]&&GLOG[n].c)||0;
@@ -1734,7 +1771,7 @@ function renderDisplay(){
   }
   return `<div class="board">
     <div class="bd-head">
-      <div class="bd-title"><img class="bd-logo" src="${LOGO}" alt="">${title}${chip?`<span class="bd-chip ${chipCls}">${chip}</span>`:''}</div>
+      <div class="bd-title"><img class="bd-logo" src="${CLUB.logo}" alt="">${title}${chip?`<span class="bd-chip ${chipCls}">${chip}</span>`:''}</div>
       <div class="bd-actions">
         <button class="bd-btn${view==='court'?' on':''}" onclick="setBoardView('court')">코트</button>
         <button class="bd-btn${view==='rank'?' on':''}" onclick="setBoardView('rank')">순위</button>
