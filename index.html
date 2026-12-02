@@ -708,7 +708,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v65';
+const APP_VER='v66';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -861,8 +861,12 @@ function applyServerRoster(d){
   if(SRV_ROSTER_AT<=last)return;
   const L=d.list,merged={};let extra=false;
   for(const n of Object.keys(L)){merged[n]={...L[n]};if(ROSTER[n]&&ROSTER[n].ph)merged[n].ph=ROSTER[n].ph;}
-  // 처음 맞추는 기기: 이 기기에만 있던 선수도 버리지 않고 합쳐요
-  if(!last)for(const n of Object.keys(ROSTER))if(!merged[n]){merged[n]=ROSTER[n];extra=true;}
+  // 처음 맞추는 기기: 이 기기에만 있던 선수·정보(역할 등)도 버리지 않고 합쳐요 (이 기기 값 우선)
+  if(!last)for(const n of Object.keys(ROSTER)){
+    if(!merged[n]){merged[n]=ROSTER[n];extra=true;continue;}
+    const loc=ROSTER[n],before=JSON.stringify(merged[n]);
+    for(const k of Object.keys(loc))if(loc[k]!==undefined&&loc[k]!==''&&loc[k]!==null)merged[n][k]=loc[k];
+    if(JSON.stringify(merged[n])!==before)extra=true;}
   ROSTER=merged;rosterLast=JSON.stringify(stripPh(ROSTER));
   try{localStorage.setItem(RKEY,JSON.stringify(ROSTER));}catch(e){}
   rsSet(RSYNC,SRV_ROSTER_AT);
