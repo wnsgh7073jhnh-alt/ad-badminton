@@ -400,6 +400,22 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 #ptr.ready .ptr-ic{transform:rotate(180deg)}#ptr.spin .ptr-ic{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .app-ver{text-align:center;font-size:11px;color:rgba(243,234,219,.4);margin:18px 0 6px;letter-spacing:.5px}
+.play-seg button.on{background:var(--navy);color:#fff}
+.play-seg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:4px}.play-seg button{padding:10px}
+.fcourts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px;margin:10px 0}
+.fcourt{border:1px solid var(--line);border-radius:6px;padding:10px;background:#f6f0e5}
+.fc-title{font-weight:700;margin-bottom:8px}
+.fc-teams{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.fteam{display:flex;flex-direction:column;gap:6px}.fteam-no{font-size:11px;color:var(--sub);font-weight:700}
+.fvs{font-size:12px;color:var(--sub);font-weight:700}
+.fslot{min-height:44px;padding:6px 8px;border:1.5px dashed #c9b99f;background:#fff;color:var(--sub);font-weight:600;font-size:14px;line-height:1.2}
+.fslot.on{border:2px solid #0e7490;background:#e6f4f7;color:#0e7490}
+.fslot.filled{border-style:solid;color:#fff}.fslot.filled small,.fwait small{display:block;font-size:10.5px;opacity:.85;font-weight:600}
+.fslot.filled.g-M{background:#1d4ed8;border-color:#1d4ed8}.fslot.filled.g-F{background:#db2777;border-color:#db2777}
+.fslot.filled .gtag{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.5)}
+.fwaits{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fwait{padding:7px 10px;background:#fff;border:1.5px solid;font-size:14px;text-align:left}
+.fwait.g-M{border-color:#93a8e8;color:#1e40af}.fwait.g-F{border-color:#f0a3c6;color:#be185d}
 </style>
 </head>
 <body>
@@ -424,12 +440,13 @@ if(!S.date)S.date=Date.now();
 if(!S.info||typeof S.info!=='object')S.info={};
 if(S.courts==null)S.courts=0;
 if(!S.mode)S.mode='level';
+if(S.play!=='free')S.play='auto';
 S.fOffset=0;
 // 화면 전용 상태 (저장하지 않음)
 const UI={mpass:false,admin:false,setupTab:'attend',q:'',view:'main',histIdx:null,editIdx:null,editScores:null,manage:false,board:false,boardView:'court'};
 
 function newId(){return Date.now().toString(36)+randInt(1e6).toString(36);}
-function newState(){return{phase:'setup',players:[],info:{},courts:0,mode:'level',fOffset:0,exempt:[1,2],feeLow:4000,feeHigh:5000,rounds:[],current:null,left:{},id:newId(),date:Date.now()};}
+function newState(){return{phase:'setup',players:[],info:{},courts:0,mode:'level',play:'auto',fOffset:0,exempt:[1,2],feeLow:4000,feeHigh:5000,rounds:[],current:null,left:{},id:newId(),date:Date.now()};}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof publishSoon==='function')publishSoon();try{publishToday();}catch(e){}}
 function loadHistory(){try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
@@ -500,7 +517,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v35';
+const APP_VER='v36';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -948,7 +965,7 @@ function resetAttend(){
     :`오늘 참석 인원 ${n}명을 모두 비울까요?\n등록된 선수 목록과 입금 체크는 그대로 남아요.`;
   if(!confirm(m))return;
   countGuestVisits(S.phase==='setup'?attendList():S.players);clearGuests();clearCheckin();
-  S={...newState(),players:[],attend:[],info:{},courts:S.courts,mode:S.mode,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
+  S={...newState(),players:[],attend:[],info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;UI.swapSel=null;save();render();window.scrollTo(0,0);
 }
 const resetBtns=()=>`<div class="btns"><button class="ghost danger" onclick="resetPaid()">입금 체크 초기화 (다음 운동용)</button><button class="ghost danger" onclick="resetAttend()">오늘 참석 인원 초기화</button></div>`;
@@ -1198,6 +1215,13 @@ function draw(){
     pool.sort((a,b)=>b.g-a.g||a.last-b.last||a.c-b.c||a.k-b.k);
     rest=pool.slice(0,r).map(x=>x.p);
   }
+  if(S.play==='free'){
+    // 자율 게임: 관리자가 코트마다 사람을 직접 넣어요
+    const nc=Math.max(1,courtsFor(act.length)),slots={};
+    for(let t=1;t<=nc*2;t++)slots[t]=[null,null];
+    S.current={assign:{},rest:[],scores:{},free:true,nc,slots};UI.freeSel=null;
+    UI.editIdx=null;save();render();window.scrollTo(0,0);return;
+  }
   const playing=act.filter(p=>!rest.includes(p));
   S.current={assign:makeBalancedAssignment(playing),rest,scores:{}};
   UI.editIdx=null;
@@ -1209,7 +1233,7 @@ function redraw(){
   const hasScore=Object.values(c.scores).some(hasVal);
   const m=c.orig?'이 라운드를 새로 추첨하면 원래 팀 배정과 점수가 사라져요. 계속할까요?'
     :hasScore?'입력한 점수가 지워져요. 다시 추첨할까요?':'이번 라운드를 다시 추첨할까요?';
-  if(!confirm(m))return;
+  if(!confirm(c.free?'코트에 넣은 사람을 모두 비울까요?':m))return;
   draw();
 }
 
@@ -1352,7 +1376,7 @@ function reset(){
   const startNew=S.phase==='done';
   if(startNew){countGuestVisits(S.players);clearGuests();}
   const keep=S.players.filter(n=>validInfo(ROSTER[n]));
-  S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
+  S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;save();render();window.scrollTo(0,0);
 }
 
@@ -1525,7 +1549,7 @@ function closeBoard(){
 }
 function setBoardView(v){UI.boardView=v;render();}
 function displayRound(){
-  if(S.phase==='play'&&S.current)return {r:S.current,no:S.rounds.length+1,live:true};
+  if(S.phase==='play'&&S.current&&!S.current.free)return {r:S.current,no:S.rounds.length+1,live:true};
   if(S.rounds.length)return {r:S.rounds[S.rounds.length-1],no:S.rounds.length,live:false};
   return null;
 }
@@ -1879,6 +1903,7 @@ function renderSetup(){
   <div class="cols setup-cols"><div class="col" id="setupLeft">${setupLeftHtml()}</div>
   <div class="col"><div class="card">
   <h2>경기 방식</h2>
+  ${playSeg('')}
   <div class="row">
     <div><label>코트 수</label>${courtSelect('courts',S.courts).replace('<select','<select onchange="setupSettingsChanged()"')}</div>
   </div>
@@ -1891,7 +1916,7 @@ function renderSetup(){
     <div><label>나머지 금액</label><input id="feeHigh" type="number" inputmode="numeric" value="${S.feeHigh}" onchange="const v=parseInt(this.value,10);if(v>=0){S.feeHigh=v;save();}"></div>
   </div>
   <div class="msg" id="msg"></div>
-  <div class="btns"><button class="primary" onclick="start()">모임 시작 · 1라운드 추첨</button></div></div></div></div>`;
+  <div class="btns"><button class="primary" onclick="start()">${S.play==='free'?'모임 시작 · 1라운드 코트 배정':'모임 시작 · 1라운드 추첨'}</button></div></div></div></div>`;
 }
 function teamRow(assign,scores,t,handler){
   const names=S.players.filter(p=>assign[p]===t).map(p=>esc(p)+lvBadge(p)+(isLeft(p)?LEFT_BADGE:'')).join(' · ');
@@ -1906,7 +1931,63 @@ function courtsHtml(assign,scores,handler){
   for(let k=0;k<T/2;k++)h+=`<div class="court"><div class="court-title">${courtName(k)}<span class="court-meta">팀 실력 ${tr(2*k+1)} : ${tr(2*k+2)}</span></div>${teamRow(assign,scores,2*k+1,handler)}<div class="vs">vs</div>${teamRow(assign,scores,2*k+2,handler)}</div>`;
   return h+'</div>';
 }
+/* ---------- 자율 게임: 코트에 직접 넣기 ---------- */
+function freeWaiting(){const c=S.current,inC=new Set();Object.values(c.slots).forEach(a=>a.forEach(n=>n&&inC.add(n)));return active().filter(p=>!inC.has(p));}
+function freeSlot(t,i){
+  const c=S.current,cur=c.slots[t][i];
+  if(cur){c.slots[t][i]=null;UI.freeSel=null;save();render();return;}   // 이미 있는 사람을 누르면 대기로 빼요
+  UI.freeSel=UI.freeSel&&UI.freeSel.t===t&&UI.freeSel.i===i?null:{t,i};render();
+}
+function freePick(n){
+  const c=S.current;let sel=UI.freeSel;
+  if(!sel){for(let t=1;t<=c.nc*2&&!sel;t++)for(let i=0;i<2;i++)if(!c.slots[t][i]){sel={t,i};break;}}  // 빈칸을 안 골랐으면 앞에서부터 채워요
+  if(!sel){alert('빈 자리가 없어요. 코트를 추가하거나 사람을 빼 주세요.');return;}
+  c.slots[sel.t][sel.i]=n;
+  // 다음 빈칸으로 자동 이동
+  UI.freeSel=null;
+  for(let t=sel.t;t<=c.nc*2&&!UI.freeSel;t++)for(let i=(t===sel.t?sel.i+1:0);i<2;i++)if(!c.slots[t][i]){UI.freeSel={t,i};break;}
+  save();render();
+}
+function freeCourts(d){
+  const c=S.current,nc=c.nc+d;
+  if(nc<1)return;
+  if(d<0&&[...c.slots[nc*2+1],...c.slots[nc*2+2]].some(Boolean)&&!confirm(`${courtName(nc)}에 넣은 사람이 대기로 돌아가요. 코트를 뺄까요?`))return;
+  if(d>0){c.slots[nc*2-1]=[null,null];c.slots[nc*2]=[null,null];}else{delete c.slots[c.nc*2-1];delete c.slots[c.nc*2];}
+  c.nc=nc;UI.freeSel=null;save();render();
+}
+function freeDone(){
+  const c=S.current,full=[],part=[];
+  for(let k=0;k<c.nc;k++){const ps=[...c.slots[2*k+1],...c.slots[2*k+2]],n=ps.filter(Boolean).length;if(n===4)full.push(k);else if(n)part.push(courtName(k));}
+  if(part.length){alert(`${part.join(', ')}에 4명이 다 차지 않았어요. 채우거나 비워 주세요.`);return;}
+  if(!full.length){alert('코트에 사람을 넣어 주세요.');return;}
+  const assign={};full.forEach((k,j)=>{c.slots[2*k+1].forEach(n=>assign[n]=2*j+1);c.slots[2*k+2].forEach(n=>assign[n]=2*j+2);});
+  S.current={assign,rest:active().filter(p=>assign[p]==null),scores:{}};UI.freeSel=null;
+  save();render();window.scrollTo(0,0);
+}
+function renderFree(){
+  const c=S.current,rn=S.rounds.length+1,wait=freeWaiting(),sel=UI.freeSel;
+  const slot=(t,i)=>{const n=c.slots[t][i],on=sel&&sel.t===t&&sel.i===i,x=n?info(n):null;
+    return `<button class="fslot${n?' filled g-'+(x.g==='F'?'F':'M'):''}${on?' on':''}" onclick="freeSlot(${t},${i})">${n?`${esc(n)}${guestTag(n)} <small>${lvLabel({g:x.g,lv:x.lv})}</small>`:(on?'여기에 넣기':'+ 빈 자리')}</button>`;};
+  let courts='';
+  for(let k=0;k<c.nc;k++){const a=2*k+1,b=2*k+2;
+    courts+=`<div class="fcourt"><div class="fc-title">${courtName(k)}</div><div class="fc-teams"><div class="fteam"><span class="fteam-no">${a}번</span>${slot(a,0)}${slot(a,1)}</div><div class="fvs">vs</div><div class="fteam"><span class="fteam-no">${b}번</span>${slot(b,0)}${slot(b,1)}</div></div></div>`;}
+  const waitHtml=wait.length?wait.map(p=>{const x=info(p);return `<button class="fwait g-${x.g==='F'?'F':'M'}" onclick='freePick(${esc(JSON.stringify(p))})'>${esc(p)}${guestTag(p)} <small>${lvLabel({g:x.g,lv:x.lv})} · ${played(p)}경기</small></button>`;}).join(''):'<p class="sub">모두 코트에 들어갔어요.</p>';
+  return `<div class="card"><div class="attendee-head"><h2>${rn}라운드 자율 게임 · 코트 배정</h2><span class="count-pill">대기 ${wait.length}명</span></div>
+  <p class="sub">빈 자리를 누르고 아래 대기 명단에서 이름을 누르면 들어가요. 빈 자리를 안 고르고 이름을 누르면 앞에서부터 채워져요. 들어간 사람을 다시 누르면 대기로 빠져요.</p>
+  <div class="fcourts">${courts}</div>
+  <div class="btns"><button class="ghost small" onclick="freeCourts(1)">+ 코트 추가</button>${c.nc>1?'<button class="ghost small" onclick="freeCourts(-1)">− 코트 빼기</button>':''}</div>
+  <h2 style="margin-top:14px">대기 명단</h2><div class="fwaits">${waitHtml}</div>
+  <p class="sub">다 넣으면 '배정 완료'를 누르세요. 코트에 못 들어간 사람은 이번 라운드 휴식이 돼요. 빈 코트는 빠져요.</p>
+  <div class="btns"><button class="primary" onclick="freeDone()">배정 완료 · 점수 입력으로</button></div>
+  <div class="btns"><button class="ghost" onclick="cancelDraw()">${S.rounds.length?'← 이번 라운드 취소':'← 설정으로 돌아가기'}</button><button class="ghost" onclick="redraw()">모두 비우기</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div></div>`;
+}
+function playSeg(sfx){
+  return `<label>게임 모드</label><div class="seg play-seg"><button type="button" class="${S.play!=='free'?'on':''}" onclick="setPlay('auto')">자동 추첨</button><button type="button" class="${S.play==='free'?'on':''}" onclick="setPlay('free')">자율 게임</button></div>
+  <div class="input-hint">${S.play==='free'?'자율 게임: 라운드마다 관리자가 코트에 사람을 직접 넣어요. 점수 입력·순위·실시간 공유는 똑같아요.':'자동 추첨: 지금처럼 앱이 실력과 경기 수를 맞춰서 팀을 짜요.'}</div>`;
+}
+function setPlay(v){S.play=v==='free'?'free':'auto';save();render();}
 function renderRound(){
+  if(S.current&&S.current.free)return renderFree();
   const c=S.current,rest=c.rest||[],rn=S.rounds.length+1,again=!!c.orig;
   let h=`<div class="card"><h2>${rn}라운드 ${again?'점수 다시 입력':'추첨 결과'}</h2>`;
   if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}${guestTag(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
@@ -1938,7 +2019,7 @@ function fairHint(){
 function renderBetween(){
   const n=S.rounds.length,canDraw=active().length>=4;
   return `<div class="card"><h2>${n}라운드 저장 완료</h2>${fairHint()}
-  ${canDraw?`<div class="btns"><button class="primary" onclick="draw()">${n+1}라운드 추첨</button></div>`:''}
+  ${canDraw?`<div class="btns"><button class="primary" onclick="draw()">${n+1}라운드 ${S.play==='free'?'코트 배정':'추첨'}</button></div>`:''}
   <div class="btns"><button class="full" onclick="finish()">모든 라운드 종료 · 순위 보기</button></div>
   <div class="btns"><button class="ghost" onclick="goBackLast()">← ${n}라운드로 돌아가기</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>
   <div class="edit-rounds"><span class="sub">라운드 점수 수정:</span>${S.rounds.map((_,i)=>`<button class="ghost small" onclick="openEdit(${i})">${i+1}R</button>`).join('')}</div></div>`;
@@ -1958,6 +2039,7 @@ function renderManage(){
   <div>${rows}</div>
   <label>선수 추가 (늦게 온 사람)</label>
   <div class="addrow"><input id="newName" type="text" placeholder="이름">${genderSeg(NEWP.g,'setNewG')}<select id="newLv" onchange="NEWP.lv=this.value">${levelOptions(NEWP.lv)}</select><button class="small navy" onclick="addPlayer()">추가</button></div>
+  ${playSeg('2')}
   <div class="row">
     <div><label>코트 수</label>${courtSelect('courts2',S.courts)}</div>
   </div>
