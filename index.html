@@ -662,7 +662,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v49';
+const APP_VER='v50';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1878,6 +1878,8 @@ function birthToAge(v){
   return age>0&&age<130?age:null;
 }
 const ageFrom=v=>{const b=birthToAge(v);if(b!=null)return b;const av=parseInt(v,10);return Number.isFinite(av)&&av>0&&av<130?av:'';};
+// MBTI 표기(ENFP, INTJ-A 등)
+const isMbti=k=>/^[EI][NS][TF][JP](-[AT])?$/i.test(String(k).replace(/[()\[\]]/g,''));
 const LV_ALIAS={'초심':'N','N':'N','D':'D','C':'C','B':'B','A':'A','S':'S','자강':'S'};
 function parseMemberLine(t){
   let x=String(t||'').replace(/^[\s\-–—•*·]+/,'').replace(/^\d{1,3}[.)]\s*/,'');
@@ -1896,6 +1898,7 @@ function parseMemberLine(t){
     const am=lk.match(/^(\d{1,3})(세|살)?$/);
     if(!out.a&&am&&+am[1]>0&&+am[1]<130){out.a=+am[1];return;}
     if(/^[-–—•·*]+$/.test(lk))return;
+    if(isMbti(lk))return; // MBTI(ENFP 등)는 지워요
     rest.push(k);
   });
   out.name=cleanName(rest.join(' '));
@@ -1906,7 +1909,7 @@ function fixMessyNames(){
   const names=new Set([...Object.keys(ROSTER),...(S.players||[]),...(S.attend||[]),...Object.keys(PAID.names||{})]);
   let changed=false,sj=JSON.stringify(S);
   names.forEach(old=>{
-    if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]|\s\d{6}(\d{2})?\s*$|\s\d{2,4}[.\-]\d{1,2}[.\-]\d{1,2}\s*$/.test(old))return;
+    if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]|\s\d{6}(\d{2})?(\s|$)|\s\d{2,4}[.\-]\d{1,2}[.\-]\d{1,2}(\s|$)|(^|[\s(\[])[EIei][NSns][TFtf][JPjp](-[ATat])?($|[\s)\]])/.test(old))return;
     const P=parseMemberLine(old),nn=P.name;
     if(!nn||nn===old)return;
     const src=ROSTER[old],dst=ROSTER[nn];
@@ -1914,7 +1917,7 @@ function fixMessyNames(){
     const merged={...base};
     if(P.lv&&!validInfo(dst))merged.lv=P.lv;
     if(P.g&&!validInfo(dst))merged.g=P.g;
-    if(P.a&&!merged.a)merged.a=P.a;
+    if(P.a)merged.a=P.a; // 이름에 적힌 생년월일이 있으면 그 나이로 맞춰요
     if(P.ph&&!merged.ph)merged.ph=P.ph;
     if(src&&src.fixed)merged.fixed=true;
     ROSTER[nn]=merged;if(old in ROSTER)delete ROSTER[old];
