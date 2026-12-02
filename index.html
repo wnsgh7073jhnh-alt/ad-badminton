@@ -460,6 +460,7 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .ck-chip.off{border-color:#eab3b3;color:#8a2a1f}.ck-chip.on{border-color:#9fd3b2;background:#f0f9f3;color:#1f6b3d}
 .ck-chip small{font-size:11px;opacity:.75;margin-left:5px;font-weight:600}.ck-chip.me{font-weight:800}
 .ck-admin-hint{margin:4px 0 0}
+.form-closed{padding:12px!important}.form-closed button{width:100%;padding:13px;font-size:15px}
 </style>
 </head>
 <body>
@@ -667,7 +668,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v51';
+const APP_VER='v52';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1237,7 +1238,9 @@ function guestCardHtml(){
   const today=S.phase==='setup'?attendList():S.players;
   const regs=Object.keys(ROSTER).filter(isRegularGuest).sort((a,b)=>a.localeCompare(b,'ko'));
   const todayG=today.filter(n=>validInfo(ROSTER[n])&&!isFixed(n));
-  return `<div class="card"><h2>게스트 등록</h2>
+  const gHead=UI.gFormOpen?`<div class="attendee-head"><h2>게스트 등록</h2><button class="ghost small" onclick="UI.gFormOpen=false;render()">접기</button></div>`
+    :`<div class="attendee-head"><h2>게스트</h2></div><div class="btns"><button class="primary" onclick="UI.gFormOpen=true;render();setTimeout(()=>{const e=$('gName');if(e)e.focus();},0)">＋ 게스트 등록</button></div>`;
+  return `<div class="card">${gHead}${UI.gFormOpen?`
   <p class="sub">게스트는 '오늘 참석 인원 초기화'를 누르면 정보가 지워져요. 같은 게스트가 ${GUEST_KEEP}번 이상 오면 아래 '자주 오는 게스트'에 정보가 남아요.</p>
   <div class="gform">
     <input id="gName" type="text" placeholder="이름" autocomplete="off">
@@ -1246,7 +1249,7 @@ function guestCardHtml(){
     <input id="gPh" type="tel" inputmode="tel" placeholder="휴대폰 (선택)" autocomplete="off">
     <button class="navy" onclick="addGuest()">게스트 추가</button>
   </div>
-  <div class="msg" id="gMsg"></div>
+  <div class="msg" id="gMsg"></div>`:''}
   ${todayG.length?`<div class="glist"><div class="gl-t">오늘 게스트 ${todayG.length}명</div>${todayG.map(n=>`<span class="gchip">${esc(n)} ${lvBadge(n)}<small>${guestVisits(n)?`방문 ${guestVisits(n)}회`:'첫 방문'}</small></span>`).join('')}</div>`:''}
   <div class="glist"><div class="gl-t">자주 오는 게스트 (${GUEST_KEEP}회 이상)</div>${regs.length?regs.map(n=>`<span class="gchip${today.includes(n)?' on':''}"><a onclick='guestToToday(${esc(JSON.stringify(n))})'>${today.includes(n)?'✓ ':'+ '}${esc(n)}</a> ${lvBadge(n)}<small>${guestVisits(n)}회</small><button class="gx-del" title="지우기" onclick='forgetGuest(${esc(JSON.stringify(n))})'>✕</button></span>`).join(''):'<p class="sub">아직 없어요.</p>'}</div>
   </div>`;
@@ -2105,12 +2108,13 @@ function membersHtml(){
     </div>
     <div class="mo-btns">${UI.admin?(isFixed(n)?`<button type="button" class="ghost small" onclick='memFix(${q},false)'>고정 해제</button>`:`<button type="button" class="small navy" onclick='memFix(${q},true)'>고정으로</button>`):''}<button type="button" class="ghost small" onclick='memRename(${N})'>이름 수정</button><button type="button" class="small danger" onclick='memDelete(${N})'>삭제</button><button type="button" class="small navy mo-done" onclick='memOpen(null)'>완료</button></div></div>`;}).join('')
     :'<div class="preview-empty">아직 등록된 선수가 없어요.</div>';
-  const fixedN=M.filter(isFixed).length;
+  const fixedN=M.filter(isFixed).length,listCard=membersListCard(M,rows,fixedN);
+  // 평소엔 버튼만, 누르면 작성 칸이 펼쳐져요
+  if(!UI.formOpen)return `<div class="card form-closed"><button class="primary" onclick="UI.formOpen=true;render();setTimeout(()=>{const e=$('memName');if(e)e.focus();},0)">＋ ${UI.admin?'선수 등록':'게스트 등록'}</button></div>`+listCard;
   return `<div class="card">
-  <div class="attendee-head"><h2>${UI.admin?'고정 멤버 등록':'게스트 등록'}</h2>${UI.admin?'':'<span class="count-pill">일반 모드</span>'}</div>
+  <div class="attendee-head"><h2>${UI.admin?'고정 멤버 등록':'게스트 등록'}</h2><button class="ghost small" onclick="UI.formOpen=false;render()">접기</button></div>
   ${UI.admin?'<div class="hint"><b>고정 멤버</b>로 등록한 사람은 계속 남아 있고, 관리자만 고치거나 지울 수 있어요. 체크를 풀면 게스트(오늘만)로 등록돼요.</div>'
     :'<div class="hint">여기서 등록하면 <b>게스트</b>(오늘만)로 들어가고, 새 모임을 시작하면 지워져요. 고정 멤버 등록·수정은 오른쪽 위 <b>관리자</b> 메뉴에서 할 수 있어요.</div>'}
-  <datalist id="roleList">${ROLES.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('')}</datalist>
   <div class="memform">
     <div class="mf-name"><label>이름</label><input id="memName" type="text" autocomplete="off" enterkeyhint="done" placeholder="예) 김철수" onkeydown="memKey(event)"></div>
     <div class="mf-age"><label>나이</label><input id="memAge" type="text" inputmode="numeric" maxlength="10" placeholder="나이·생년월일" onkeydown="memKey(event)"></div>
@@ -2127,8 +2131,10 @@ function membersHtml(){
     <textarea id="bulk" rows="4" placeholder="한 줄에 한 명씩. / 로 나눠도 돼요&#10;김철수 / 010-1234-5678 / C / 남&#10;이영희 / 010-2345-6789 / B / 여&#10;박민수 34"></textarea>
     <div class="btns"><button class="small navy" onclick="bulkAdd()">등록</button></div>
   </details>
-  </div>
-  <div class="card">
+  </div>`+listCard;
+}
+function membersListCard(M,rows,fixedN){
+  return `<div class="card"><datalist id="roleList">${ROLES.map(([k,e])=>`<option value="${k}">${e} ${k}</option>`).join('')}</datalist>
   ${UI.admin?'<p class="sub">역할 칸에 회장, 운영실장 같은 모임 역할을 넣으면 코트 이름칸 오른쪽 위에 이모지와 함께 보여요. 목록에서 고르거나 직접 써도 돼요.</p>':''}
   <div class="attendee-head"><h2>등록된 선수</h2><span class="count-pill">고정 ${fixedN} · 게스트 ${M.length-fixedN}</span></div>
   <div class="plist">${rows}</div>
