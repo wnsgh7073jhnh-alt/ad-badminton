@@ -1,6 +1,6 @@
 {
-  "name": "ADDICTION CREW 배드민턴",
-  "short_name": "A:D 배드민턴",
+  "name": "어딕션",
+  "short_name": "어딕션",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
