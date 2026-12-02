@@ -517,7 +517,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v38';
+const APP_VER='v39';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1402,13 +1402,13 @@ function ranking(){
     // 공동 순위 다음은 건너뛰지 않고 바로 다음 번호 (1, 2, 2, 3 …)
     const pv=list[i-1];
     x.rank=i===0?1:(pv.short===x.short&&Math.abs(key(x)-key(pv))<1e-9?pv.rank:pv.rank+1);
-    x.fee=S.exempt.includes(x.rank)?S.feeLow:S.feeHigh;
+    x.fee=S.play==='free'?0:(S.exempt.includes(x.rank)?S.feeLow:S.feeHigh);
   });
   return list;
 }
 function snapshot(){
   const list=ranking();
-  return {id:S.id,date:S.date,roundCount:S.rounds.length,uneven:uneven(),exempt:S.exempt.slice(),feeLow:S.feeLow,feeHigh:S.feeHigh,
+  return {id:S.id,date:S.date,roundCount:S.rounds.length,uneven:uneven(),free:S.play==='free',exempt:S.play==='free'?[]:S.exempt.slice(),feeLow:S.feeLow,feeHigh:S.feeHigh,
     sum:list.reduce((a,x)=>a+x.fee,0),
     rows:list.map(x=>({rank:x.rank,name:x.name,left:x.left,total:x.total,games:x.games,avg:x.avg,fee:x.fee,cmp:x.cmp,base:x.base,drop:x.drop,short:x.short,
       per:S.rounds.map(r=>r.assign[x.name]!=null?r.scores[r.assign[x.name]]:((r.rest||[]).includes(x.name)?'휴':'-'))}))};
@@ -1424,10 +1424,10 @@ function resultText(s){
   const B=rowBase(s);
   if(s.uneven)t+=B?`(경기 수가 달라 모두 ${B}경기 기준으로 비교했어요. 더 많이 한 사람은 점수가 낮은 경기를 뺐어요)\n`:`(휴식·이탈자가 있어 경기당 평균 점수로 순위를 매겼어요)\n`;
   s.rows.forEach(x=>t+=s.uneven
-    ?(B?`${x.rank}위 ${x.name}${x.left?'(이탈)':''} ${x.short?`경기 부족(${x.games}경기, 평균 ${x.avg.toFixed(1)})`:`${x.cmp}점`}${x.drop?` (${x.drop}경기 제외)`:''} · ${won(x.fee)}\n`
-      :`${x.rank}위 ${x.name}${x.left?'(이탈)':''} 평균 ${x.avg.toFixed(1)}점 (${x.total}점/${x.games}경기) · ${won(x.fee)}\n`)
-    :`${x.rank}위 ${x.name} ${x.total}점 · ${won(x.fee)}\n`);
-  return t+`\n💰 모임통장 입금 합계: ${won(s.sum)}`;
+    ?(B?`${x.rank}위 ${x.name}${x.left?'(이탈)':''} ${x.short?`경기 부족(${x.games}경기, 평균 ${x.avg.toFixed(1)})`:`${x.cmp}점`}${x.drop?` (${x.drop}경기 제외)`:''}${s.free?'':' · '+won(x.fee)}\n`
+      :`${x.rank}위 ${x.name}${x.left?'(이탈)':''} 평균 ${x.avg.toFixed(1)}점 (${x.total}점/${x.games}경기)${s.free?'':' · '+won(x.fee)}\n`)
+    :`${x.rank}위 ${x.name} ${x.total}점${s.free?'':' · '+won(x.fee)}\n`);
+  return s.free?t.trimEnd():t+`\n💰 모임통장 입금 합계: ${won(s.sum)}`;
 }
 
 /* ---------- 복사 · 내보내기 ---------- */
@@ -1460,9 +1460,9 @@ function download(name,content,type){
 function exportCSV(s){
   const cell=v=>{const t=String(v);return /[",\r\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t;};
   const safe=t=>/^[=+\-@]/.test(t)?"'"+t:t;
-  const rows=[['순위','이름','상태',...Array.from({length:s.roundCount},(_,i)=>`${i+1}R`),'합계','경기','평균',...(rowBase(s)?[rowBase(s)+'경기 합계','제외 경기']:[]),'입금액']];
-  s.rows.forEach(x=>rows.push([x.rank,safe(x.name),x.left?'이탈':'',...x.per,x.total,x.games,x.avg.toFixed(1),...(rowBase(s)?[x.short?'부족':x.cmp,x.drop||0]:[]),x.fee]));
-  rows.push([],['입금 합계',s.sum]);
+  const rows=[['순위','이름','상태',...Array.from({length:s.roundCount},(_,i)=>`${i+1}R`),'합계','경기','평균',...(rowBase(s)?[rowBase(s)+'경기 합계','제외 경기']:[]),...(s.free?[]:['입금액'])]];
+  s.rows.forEach(x=>rows.push([x.rank,safe(x.name),x.left?'이탈':'',...x.per,x.total,x.games,x.avg.toFixed(1),...(rowBase(s)?[x.short?'부족':x.cmp,x.drop||0]:[]),...(s.free?[]:[x.fee])]));
+  if(!s.free)rows.push([],['입금 합계',s.sum]);
   download(`배드민턴_${fileDate(s.date)}.csv`,'\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
 function exportBackup(){
@@ -1473,7 +1473,7 @@ function exportBackup(){
 function cleanSnap(s){
   if(!s||!Array.isArray(s.rows))return null;
   const num=v=>Number.isFinite(+v)?+v:0;
-  return {id:String(s.id||newId()),date:num(s.date)||Date.now(),roundCount:num(s.roundCount),uneven:!!s.uneven,
+  return {id:String(s.id||newId()),date:num(s.date)||Date.now(),roundCount:num(s.roundCount),uneven:!!s.uneven,free:!!s.free,
     exempt:Array.isArray(s.exempt)?s.exempt.map(num):[],feeLow:num(s.feeLow),feeHigh:num(s.feeHigh),sum:num(s.sum),
     rows:s.rows.map(x=>({rank:num(x.rank),name:String(x.name??''),left:!!x.left,total:num(x.total),games:num(x.games),avg:num(x.avg),fee:num(x.fee),cmp:num(x.cmp),base:num(x.base),drop:num(x.drop),short:!!x.short,
       per:Array.isArray(x.per)?x.per.map(v=>typeof v==='number'?v:String(v)):[]}))};
@@ -1594,11 +1594,11 @@ function boardCourt(r,k,live){
 function boardRankHtml(){
   if(!S.rounds.length)return '<div class="bd-empty">아직 저장된 라운드가 없어요.</div>';
   const list=ranking(),u=uneven(),done=S.phase==='done',medal=['🥇','🥈','🥉'];
-  return `<div class="bd-rank">${list.map(x=>`<div class="brank-row${S.exempt.includes(x.rank)?' ex':''}">
+  return `<div class="bd-rank">${list.map(x=>`<div class="brank-row${S.play!=='free'&&S.exempt.includes(x.rank)?' ex':''}">
     <span class="br-rank">${x.rank}</span>
     <span class="br-name">${esc(x.name)}${x.left?'<small>이탈</small>':''}</span>
     <span class="br-score">${x.short?'부족':x.cmp}<small>${u&&x.base?x.base+'경기':'점'}</small></span>
-    ${u?`<span class="br-sub">${x.games}경기${x.drop?` · ${x.drop} 제외`:''}</span>`:''}${done?`<span class="br-sub">${won(x.fee)}</span>`:''}
+    ${u?`<span class="br-sub">${x.games}경기${x.drop?` · ${x.drop} 제외`:''}</span>`:''}${done&&S.play!=='free'?`<span class="br-sub">${won(x.fee)}</span>`:''}
   </div>`).join('')}</div>`;
 }
 function renderDisplay(){
@@ -2075,10 +2075,10 @@ function renderLiveRank(){
   if(!S.rounds.length)return '';
   const list=ranking(),u=uneven(),B=u?(list[0]&&list[0].base)||0:0;
   let h=`<div class="card"><div class="attendee-head"><h2>현재 순위</h2><span class="count-pill">${S.rounds.length}라운드${B?` · ${B}경기 기준`:''}</span></div>
-  <div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${B?`${B}경기 합계`:'합계'}</th>${B?'<th>전체 합계</th>':''}<th>경기</th>${B?'<th>제외</th>':''}<th>승</th><th>예상 입금</th></tr>`;
-  list.forEach(x=>{h+=`<tr class="${S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
-    ${B?cmpCell(x):`<td class="total">${x.total}</td>`}${B?`<td>${x.total}</td>`:''}<td>${x.games}</td>${B?`<td>${x.drop||'-'}</td>`:''}<td>${wins(x.name)}</td><td>${won(x.fee)}</td></tr>`;});
-  return h+`</table></div>${B?baseNote(B):''}<p class="sub">점수를 저장할 때마다 바로 바뀌어요. 초록색 줄은 지금 기준 면제 등수(${fmtRanks(S.exempt)}위)예요.</p></div>`;
+  <div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${B?`${B}경기 합계`:'합계'}</th>${B?'<th>전체 합계</th>':''}<th>경기</th>${B?'<th>제외</th>':''}<th>승</th>${S.play==='free'?'':'<th>예상 입금</th>'}</tr>`;
+  list.forEach(x=>{h+=`<tr class="${S.play!=='free'&&S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
+    ${B?cmpCell(x):`<td class="total">${x.total}</td>`}${B?`<td>${x.total}</td>`:''}<td>${x.games}</td>${B?`<td>${x.drop||'-'}</td>`:''}<td>${wins(x.name)}</td>${S.play==='free'?'':`<td>${won(x.fee)}</td>`}</tr>`;});
+  return h+`</table></div>${B?baseNote(B):''}<p class="sub">점수를 저장할 때마다 바로 바뀌어요.${S.play==='free'?'':` 초록색 줄은 지금 기준 면제 등수(${fmtRanks(S.exempt)}위)예요.`}</p></div>`;
 }
 function renderBoard(){
   if(!S.rounds.length)return '';
@@ -2106,11 +2106,11 @@ const cmpCell=x=>x.short?`<td class="total short">부족</td>`:`<td class="total
 const baseNote=B=>`<p class="sub">경기 수가 달라서 모두 <b>${B}경기</b> 기준으로 비교해요. 더 많이 한 사람은 점수가 가장 낮은 경기부터 빼요('제외' 칸). 가장 많이 한 사람 경기 수의 절반보다 적게 뛴 사람은 '부족'으로 맨 뒤에 평균 점수 순으로 놓여요.</p>`;
 function rankTable(s){
   const B=s.uneven?rowBase(s):0;
-  let h=`<div class="scroll"><table><tr><th>순위</th><th class="name">이름</th>${B?`<th>${B}경기 합계</th><th>전체 합계</th><th>경기</th><th>제외</th>`:s.uneven?'<th>평균</th><th>합계</th><th>경기</th>':'<th>합계</th>'}<th>입금액</th></tr>`;
+  let h=`<div class="scroll"><table><tr><th>순위</th><th class="name">이름</th>${B?`<th>${B}경기 합계</th><th>전체 합계</th><th>경기</th><th>제외</th>`:s.uneven?'<th>평균</th><th>합계</th><th>경기</th>':'<th>합계</th>'}${s.free?'':'<th>입금액</th>'}</tr>`;
   s.rows.forEach(x=>h+=`<tr class="${s.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${x.left?LEFT_BADGE:''}</td>${B
     ?`${cmpCell(x)}<td>${x.total}</td><td>${x.games}</td><td>${x.drop||'-'}</td>`
     :s.uneven?`<td class="total">${x.avg.toFixed(1)}</td><td>${x.total}</td><td>${x.games}</td>`
-    :`<td class="total">${x.total}</td>`}<td>${won(x.fee)}</td></tr>`);
+    :`<td class="total">${x.total}</td>`}${s.free?'':`<td>${won(x.fee)}</td>`}</tr>`);
   return h+'</table></div>'+(B?baseNote(B):'');
 }
 function snapBoard(s){
@@ -2125,8 +2125,8 @@ function snapBoard(s){
 function renderResult(){
   const s=snapshot();
   return `<div class="card"><h2>최종 순위 (${s.roundCount}라운드)</h2>${rankTable(s)}
-  <div class="summary">모임통장 입금 합계: ${won(s.sum)}</div>
-  <p class="sub">${s.uneven?(rowBase(s)?`경기 수가 달라 모두 ${rowBase(s)}경기 기준으로 비교했어요. `:'휴식·이탈자가 있어 경기당 평균 점수로 순위를 매겼어요. '):''}동점자는 같은 순위예요. 면제 등수(${fmtRanks(s.exempt)}위)에 동점이 걸리면 모두 면제돼요. 결과는 '지난 기록'에 자동 저장돼요.</p>
+  ${s.free?'':`<div class="summary">모임통장 입금 합계: ${won(s.sum)}</div>`}
+  <p class="sub">${s.uneven?(rowBase(s)?`경기 수가 달라 모두 ${rowBase(s)}경기 기준으로 비교했어요. `:'휴식·이탈자가 있어 경기당 평균 점수로 순위를 매겼어요. '):''}동점자는 같은 순위예요.${s.free?'':` 면제 등수(${fmtRanks(s.exempt)}위)에 동점이 걸리면 모두 면제돼요.`} 결과는 '지난 기록'에 자동 저장돼요.</p>
   <div class="btns"><button class="primary" onclick="copyCurrent()">결과 복사 (단톡방 공유용)</button></div>
   <div class="msg" id="msg"></div>
   <div class="btns"><button class="ghost" onclick="exportCSV(snapshot())">엑셀(CSV)로 저장</button><button class="ghost" onclick="backToPlay()">라운드 더 진행하기</button><button class="ghost" onclick="reset()">새 모임 시작</button></div></div>`;
@@ -2135,7 +2135,7 @@ function renderHistory(){
   const h=loadHistory(),i=UI.histIdx,s=i!=null?h[i]:null;
   if(s){
     return `<div class="card"><div class="attendee-head"><h2>${fmtDate(s.date)} · ${s.roundCount}라운드</h2><button class="ghost small" onclick="openHistory()">← 목록</button></div>
-    ${rankTable(s)}<div class="summary">모임통장 입금 합계: ${won(s.sum)}</div>
+    ${rankTable(s)}${s.free?'':`<div class="summary">모임통장 입금 합계: ${won(s.sum)}</div>`}
     <div class="btns"><button class="primary" onclick="copyHist(${i})">결과 복사</button></div>
     <div class="msg" id="msg"></div>
     <div class="btns"><button class="ghost" onclick="csvHist(${i})">엑셀(CSV)로 저장</button><button class="ghost danger" onclick="deleteHist(${i})">이 기록 삭제</button></div></div>
