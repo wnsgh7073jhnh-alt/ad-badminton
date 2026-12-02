@@ -115,6 +115,18 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .post-t{font-weight:700;font-size:16px}.post-d{font-size:12px;color:var(--sub)}
 .post-b{margin-top:6px;font-size:15px;line-height:1.6;color:#3a2a30;word-break:keep-all;overflow-wrap:anywhere}
 .post-a{display:flex;gap:6px;margin-top:8px}
+.tn-box{background:var(--card);border-radius:8px;margin-bottom:14px;overflow:hidden;border:1px solid var(--line)}
+.tn-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px;color:var(--text)}
+.tn-head a{font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;text-decoration:underline}
+.tn-row{border-bottom:1px solid var(--line)}.tn-row:last-child{border-bottom:0}
+.tn-row>summary{list-style:none;display:flex;gap:8px;align-items:center;padding:10px 14px;cursor:pointer;font-weight:700;font-size:15px;color:var(--text)}
+.tn-row>summary::-webkit-details-marker{display:none}
+.tn-row>summary .tn-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn-row[open]>summary .tn-t{white-space:normal}
+.tn-row>summary .tn-d{font-size:11px;font-weight:500;color:var(--sub);white-space:nowrap}
+.tn-tag{font-size:11px;font-weight:800;background:var(--navy);color:#fff;border-radius:3px;padding:2px 6px;flex:none}
+.tn-b{padding:0 14px 12px;font-size:15px;line-height:1.6;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+.tn-admin .tn-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.tn-admin .tn-item b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pin{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--navy);color:var(--navy);border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:2px}
 .post.pinned{background:#f6efe2;margin:0 -18px;padding:12px 18px}
 .newdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d23b3b;margin-left:2px;align-self:flex-start}
@@ -673,7 +685,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v56';
+const APP_VER='v57';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -727,19 +739,19 @@ function setNotice(text){
 }
 // 입력칸이 내용에 맞게 늘어나요
 function autoGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight+2,window.innerHeight*0.7)+'px';}
-function customNotice(){const el=$('noticeText');const t=(el&&el.value||'').trim();if(!t){alert('공지 내용을 입력해 주세요.');return;}setNotice(t);}
+function customNotice(){const el=$('noticeText');const t=(el&&el.value||'').trim();if(!t){alert('안내 내용을 입력해 주세요.');return;}setNotice(t);}
 function currentNotice(){return shouldPublish()||!REMOTE?NOTICE:(REMOTE.notice||null);}
 function noticeBanner(big){
   const n=currentNotice();if(!n||!n.text)return '';
-  return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">공지</span><span class="nb-tx">${esc(n.text).replace(/\n/g,'<br>')}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
+  return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">안내</span><span class="nb-tx">${esc(n.text).replace(/\n/g,'<br>')}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
 }
 function noticeCardHtml(){
   const n=NOTICE;
-  return `<div class="card"><h2>공지 띄우기</h2>
-  <p class="sub">누르면 로그인한 모든 사람의 화면 맨 위에 크게 표시돼요.</p>
+  return `<div class="card"><h2>안내 띄우기 (진행 상황)</h2>
+  <p class="sub">쉬는 시간·곧 시작 같은 진행 안내예요. 한 번에 하나만 떠요. 새로 띄우면 이전 안내는 바뀌어요. 공지사항과는 따로 표시돼요.</p>
   <div class="nbtns"><button onclick="setNotice('쉬는 시간이에요! 잠시 쉬었다가 다시 시작해요')">쉬는 시간</button><button onclick="setNotice('다음 게임 곧 시작해요. 코트로 모여 주세요')">곧 시작</button><button onclick="setNotice('물 마시고 오세요 (5분)')">5분 휴식</button><button onclick="setNotice('오늘 운동 끝! 수고하셨어요')">운동 끝</button></div>
-  <textarea id="noticeText" rows="4" class="grow" oninput="autoGrow(this)" placeholder="직접 입력 (예: 9시에 마무리해요) · 줄바꿈도 그대로 보여요"></textarea><div class="btns"><button class="navy" onclick="customNotice()">공지 띄우기</button></div>
-  ${n&&n.text?`<div class="hint">지금 공지: <b>${esc(n.text).replace(/\n/g,'<br>')}</b> <button class="ghost small" onclick="setNotice(null)">공지 내리기</button></div>`:'<p class="sub">지금 떠 있는 공지가 없어요.</p>'}
+  <div class="addrow"><input id="noticeText" type="text" placeholder="직접 입력 (예: 9시에 마무리해요)"><button class="small navy" onclick="customNotice()">띄우기</button></div>
+  ${n&&n.text?`<div class="hint">지금 안내: <b>${esc(n.text).replace(/\n/g,'<br>')}</b> <button class="ghost small" onclick="setNotice(null)">안내 내리기</button></div>`:'<p class="sub">지금 떠 있는 안내가 없어요.</p>'}
   </div>`;
 }
 
@@ -887,7 +899,7 @@ function setPosts(v,push){
 }
 const hasNewPost=()=>{let seen=0;try{seen=+localStorage.getItem(POSEEN)||0;}catch(e){}return POSTS.some(p=>p.at>seen);};
 function markPostsSeen(){try{localStorage.setItem(POSEEN,String(Date.now()));}catch(e){}}
-function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;markPostsSeen();render();window.scrollTo(0,0);}
+function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;UI.postPinNew=false;markPostsSeen();render();window.scrollTo(0,0);}
 function savePost(){
   if(!UI.admin)return;
   const t=($('postT').value||'').trim(),b=($('postB').value||'').trim(),pin=$('postPin').checked;
@@ -895,21 +907,37 @@ function savePost(){
   const id=UI.postEdit||(Date.now()+'-'+Math.random().toString(36).slice(2,6));
   const old=POSTS.find(x=>x.id===id);
   const list=POSTS.filter(x=>x.id!==id);list.push({id,t,b,pin,at:old?old.at:Date.now(),ed:old?Date.now():0});
-  UI.postEdit=null;setPosts(list,true);markPostsSeen();render();
+  UI.postEdit=null;UI.postPinNew=false;setPosts(list,true);markPostsSeen();render();
 }
 function editPost(id){UI.postEdit=id;render();const b=$('postB');if(b)autoGrow(b);const el=$('postT');if(el)el.focus();}
 function deletePost(id){if(!UI.admin||!confirm('이 공지사항을 지울까요?'))return;setPosts(POSTS.filter(x=>x.id!==id),true);render();}
+// 메인 화면 맨 위 공지 (게시판에서 '메인 화면 공지'로 체크한 글, 여러 개)
+const topPosts=()=>feat('posts')?POSTS.filter(x=>x.pin):[];
+function topNoticesHtml(){
+  const L=topPosts();if(!L.length)return '';
+  return `<div class="tn-box"><div class="tn-head"><span>공지사항 ${L.length}</span><a onclick="openPosts()">전체 보기</a></div>${L.map(x=>`<details class="tn-row"><summary><span class="tn-tag">공지</span><span class="tn-t">${esc(x.t||'(제목 없음)')}</span><span class="tn-d">${fmtTime(x.at)}</span></summary>${x.b?`<div class="tn-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}</details>`).join('')}</div>`;
+}
+function setPin(id,on){if(!UI.admin)return;setPosts(POSTS.map(x=>x.id===id?{...x,pin:!!on}:x),true);render();}
+function newTopPost(){UI.postEdit=null;UI.postPinNew=true;UI.view='posts';render();window.scrollTo(0,0);const el=$('postT');if(el)el.focus();}
+function topNoticeAdminHtml(){
+  if(!feat('posts'))return '';
+  const L=topPosts();
+  return `<div class="card tn-admin"><h2>공지사항 (메인 화면 맨 위, 여러 개)</h2>
+  <p class="sub">게시판 글 중 '메인 화면 맨 위에 공지로 띄우기'를 체크한 글이 모두 메인 화면 위에 목록으로 떠요. 제목을 누르면 내용이 펼쳐져요.</p>
+  ${L.length?L.map(x=>`<div class="tn-item"><span class="tn-tag">공지</span><b>${esc(x.t||'(제목 없음)')}</b><button class="ghost small" onclick="setPin('${x.id}',false)">내리기</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`).join(''):'<p class="sub">지금 메인 화면에 띄운 공지가 없어요.</p>'}
+  <div class="btns"><button class="navy" onclick="newTopPost()">새 공지 쓰기</button><button class="ghost" onclick="openPosts()">게시판 전체 보기</button></div></div>`;
+}
 function renderPosts(){
   const ed=UI.postEdit?POSTS.find(x=>x.id===UI.postEdit):null;
   const form=UI.admin?`<div class="card"><h2>${ed?'공지사항 수정':'공지사항 쓰기'}</h2>
     <input id="postT" type="text" placeholder="제목" value="${esc(ed?ed.t:'')}">
     <textarea id="postB" rows="10" class="grow" oninput="autoGrow(this)" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px;min-height:240px">${esc(ed?ed.b:'')}</textarea>
-    <label class="chk"><input type="checkbox" id="postPin"${ed&&ed.pin?' checked':''}> 맨 위에 고정</label>
+    <label class="chk"><input type="checkbox" id="postPin"${(ed?ed.pin:UI.postPinNew)?' checked':''}> 메인 화면 맨 위에 공지로 띄우기 (여러 개 가능)</label>
     <div class="btns"><button class="primary" onclick="savePost()">${ed?'수정 저장':'올리기'}</button>${ed?'<button class="ghost" onclick="UI.postEdit=null;render()">취소</button>':''}</div></div>`:'';
   const list=POSTS.length?POSTS.map(x=>`<article class="post${x.pin?' pinned':''}">
-      <div class="post-h"><span class="post-t">${x.pin?'<span class="pin">고정</span>':''}${esc(x.t||'(제목 없음)')}</span><span class="post-d">${fmtTime(x.at)}${x.ed?' · 수정됨':''}</span></div>
+      <div class="post-h"><span class="post-t">${x.pin?'<span class="pin">메인 공지</span>':''}${esc(x.t||'(제목 없음)')}</span><span class="post-d">${fmtTime(x.at)}${x.ed?' · 수정됨':''}</span></div>
       ${x.b?`<div class="post-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}
-      ${UI.admin?`<div class="post-a"><button class="ghost small" onclick="editPost('${x.id}')">수정</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`:''}
+      ${UI.admin?`<div class="post-a"><button class="ghost small" onclick="setPin('${x.id}',${x.pin?'false':'true'})">${x.pin?'메인에서 내리기':'메인에 띄우기'}</button><button class="ghost small" onclick="editPost('${x.id}')">수정</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`:''}
     </article>`).join(''):'<p class="sub">아직 올라온 공지사항이 없어요.</p>';
   return `<div class="posts-wrap">${form}<div class="card"><h2>공지사항</h2>${list}</div></div>`;
 }
@@ -957,7 +985,7 @@ function onRemote(){
   if(rn&&rn.at>((NOTICE&&NOTICE.at)||0)){NOTICE=rn;try{localStorage.setItem(NKEY,JSON.stringify(NOTICE));}catch(e){}if(shouldPublish()){const el=$('noticeSlot');render();return;}}
   if(isHost())return;
   if(UI.view==='main'&&S.phase==='setup'&&!document.activeElement.matches('input,textarea,select'))render();
-  else{const el=$('noticeSlot');if(el)el.innerHTML=noticeBanner(false);}
+  else{const el=$('noticeSlot');if(el)el.innerHTML=noticeBanner(false)+topNoticesHtml();}
 }
 
 /* ---------- 게임 진행 현황 (실시간) ---------- */
@@ -1048,7 +1076,7 @@ function liveSection_(d,withRank){
       <div class="live-courts">${courts}</div>`;
   }
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${(d.rank[0]&&d.rank[0].b)?d.rank[0].b+'경기 합계':d.uneven?'평균':'합계'}</th><th>경기</th>${(d.rank[0]&&d.rank[0].b)?'<th>제외</th>':''}</tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}${x.gs?'<span class="gtag">게스트</span>':''}</td><td class="total">${esc(String(x.v))}</td><td>${x.g}</td>${(d.rank[0]&&d.rank[0].b)?`<td>${x.x||'-'}</td>`:''}</tr>`).join('')}</table></div>${(d.rank[0]&&d.rank[0].b)?`<p class="sub">경기 수가 달라서 모두 ${d.rank[0].b}경기 기준이에요. 더 많이 한 사람은 점수가 가장 낮은 경기를 뺐어요.</p>`:''}</div>`:'';
-  return head+noticeBanner(true)+myStatus(d,me)+`<div class="live-box">${body}</div>`+(withRank?rank:'');
+  return head+noticeBanner(true)+topNoticesHtml()+myStatus(d,me)+`<div class="live-box">${body}</div>`+(withRank?rank:'');
 }
 function renderLive(){return liveSection(liveData(),true);}
 // 이 기기에서 게임을 진행 중이면 이 기기 기준, 아니면 서버(진행용 기기) 기준
@@ -2425,7 +2453,7 @@ function renderAdmin(){
   ${adminTabs(fixedN)}${adminBody(today,others)}`;
 }
 function adminTabs(fixedN){
-  const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`고정 멤버 <span>${fixedN}</span>`],['guest','게스트'],['notice','공지 · 진행'],['data','백업']];
+  const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`고정 멤버 <span>${fixedN}</span>`],['guest','게스트'],['notice','공지 · 안내'],['data','백업']];
   const cur=UI.adminTab||(feat('paid')?'pay':'members');
   return `<div class="tabs admin-tabs">${T.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="UI.adminTab='${k}';UI.memOpen=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>`;
 }
@@ -2433,7 +2461,7 @@ function adminBody(today,others){
   const t=UI.adminTab||(feat('paid')?'pay':'members');
   if(t==='members')return `<div class="admin-one">${membersHtml()}</div>`;
   if(t==='guest')return `<div class="admin-one">${guestCardHtml()}</div>`;
-  if(t==='notice')return `<div class="admin-one">${noticeCardHtml()}${hostCardHtml()}</div>`;
+  if(t==='notice')return `<div class="admin-one">${topNoticeAdminHtml()}${noticeCardHtml()}${hostCardHtml()}</div>`;
   if(t==='data')return `<div class="admin-one"><div class="card"><h2>데이터 백업</h2>
   <p class="sub">고정 멤버와 지난 기록은 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</p>
   <div class="btns"><button class="ghost" onclick="exportBackup()">백업 파일 저장</button><button class="ghost" onclick="$('importFile').click()">백업 불러오기</button></div>
@@ -2475,7 +2503,7 @@ function render(){
   }
   else h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${renderResult()}${payCardHtml(S.players,'입금 확인')}${renderBoard()}</div>`;
   if(UI.board)h+=renderDisplay();
-  if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
+  if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}${topNoticesHtml()}</div>`+h;
   $('app').innerHTML=h+verTag();
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
