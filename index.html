@@ -509,15 +509,63 @@ const CLUBS={
     css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}'
   }
 };
-const CLUB=CLUBS[(new URLSearchParams(location.search).get('c')||'').toLowerCase()]||CLUBS.addiction;
+/* ---------- 모임 고르기 + 운영자 사이트에서 바꾼 설정 반영 ----------
+   주소의 ?c=모임코드 로 고르고, 없으면 ADDICTION. 운영자 사이트(admin.html)가 서버 clubs/<코드>/settings 에 저장한
+   값(이름·로고·색·기능·관리자 비밀번호·이용 기간)을 이 기기에 기억해 두고 덮어써요. 서버 값이 바뀌면 한 번 새로고침돼요. */
+const FB_DB='https://ad-badminton-cfc3b-default-rtdb.asia-southeast1.firebasedatabase.app';
+const CLUB_CODE=((new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''))||'addiction';
+const CLUB_CACHEKEY='club-settings-v1:'+CLUB_CODE;
+// 서버 설정에서 받아들이는 항목 (서버 경로·저장 이름·해시 값은 코드에서만 정해요)
+const CLUB_FIELDS=['name','fullName','sub','logo','themeColor','theme','features','femaleOffset','defaults','levels','roles','adminId','adminPwHash','adminEnabled','adminRev','expiresAt','status','contact','tone'];
+let CLUB_SERVER=null;try{CLUB_SERVER=JSON.parse(localStorage.getItem(CLUB_CACHEKEY)||'null');}catch(e){}
+function clubTemplate(code){const a=CLUBS.addiction;return{...a,code,name:code.toUpperCase(),fullName:code.toUpperCase(),sub:'BADMINTON CLUB',logo:'icon-192.png',css:'',room:'club-'+code,hashSalt:'club-'+code,keyPrefix:'club-'+code+'-',features:{...a.features}};}
+if(!CLUBS[CLUB_CODE]&&!CLUB_SERVER){
+  // 처음 여는 새 모임: 서버에서 설정을 받아 기억한 뒤 다시 열어요
+  document.body.insertAdjacentHTML('beforeend','<div id="clubBoot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1f2937;color:#fff;font-size:18px;z-index:99;padding:24px;text-align:center">모임 정보를 불러오는 중이에요…</div>');
+  fetch(FB_DB+'/clubs/'+CLUB_CODE+'/settings.json').then(r=>r.json()).then(v=>{
+    if(v&&typeof v==='object'){try{localStorage.setItem(CLUB_CACHEKEY,JSON.stringify(v));}catch(e){}location.reload();}
+    else document.getElementById('clubBoot').textContent='등록되지 않은 모임 주소예요. 주소를 다시 확인해 주세요.';
+  }).catch(()=>{document.getElementById('clubBoot').textContent='인터넷 연결을 확인한 뒤 다시 열어 주세요.';});
+  throw new Error('club settings loading');
+}
+const CLUB=(()=>{const b=CLUBS[CLUB_CODE]||clubTemplate(CLUB_CODE),c={...b};const v=CLUB_SERVER||{};
+  CLUB_FIELDS.forEach(k=>{if(v[k]==null||v[k]==='')return;if(['theme','features','defaults'].includes(k))c[k]={...(b[k]||{}),...v[k]};else c[k]=v[k];});
+  if(!CLUBS[CLUB_CODE]&&!v.logo){ // 로고를 아직 안 올린 새 모임: 이름 첫 글자로 임시 로고
+    const ch=(c.name||CLUB_CODE).trim().charAt(0).toUpperCase().replace(/[<>&"']/g,''),bg=(c.theme&&c.theme['--bg'])||c.themeColor||'#1f4e8c';
+    c.logo='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="${bg}"/><text x="50" y="66" font-size="52" font-family="Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${ch}</text></svg>`);}
+  c.fromServer=!!CLUB_SERVER;return c;})();
+// 서버 설정 확인 (바뀌었으면 기억하고 한 번 새로고침)
+(function refreshClub(){
+  fetch(FB_DB+'/clubs/'+CLUB_CODE+'/settings.json',{cache:'no-store'}).then(r=>r.ok?r.json():undefined).then(v=>{
+    if(v===undefined)return;
+    const now=v&&typeof v==='object'?JSON.stringify(v):null,was=CLUB_SERVER?JSON.stringify(CLUB_SERVER):null;
+    if(now===was)return;
+    try{if(now)localStorage.setItem(CLUB_CACHEKEY,now);else localStorage.removeItem(CLUB_CACHEKEY);}catch(e){return;}
+    const k='club-reloaded:'+CLUB_CODE;try{if(sessionStorage.getItem(k)===now)return;sessionStorage.setItem(k,now||'');}catch(e){}
+    location.reload();
+  }).catch(()=>{});
+})();
+const clubExpired=()=>CLUB.status==='paused'||(CLUB.expiresAt&&Date.now()>CLUB.expiresAt);
+const clubDaysLeft=()=>CLUB.expiresAt?Math.ceil((CLUB.expiresAt-Date.now())/864e5):null;
 // 기능이 이 모임에서 켜져 있는지: feat('checkin'). 목록에 없는 새 기능은 꺼진 것으로 봐요.
 const feat=name=>!!(CLUB.features&&CLUB.features[name]);
 (function applyClub(){
-  if(CLUB.css){const st=document.createElement('style');st.textContent=CLUB.css;document.head.appendChild(st);}
+  const xcss=CLUB.css||(CLUB.tone==='cool'?CLUBS.wave.css:'');
+  if(xcss){const st=document.createElement('style');st.textContent=xcss;document.head.appendChild(st);}
   const r=document.documentElement.style;for(const k in CLUB.theme)r.setProperty(k,CLUB.theme[k]);
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=CLUB.themeColor;
   const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=CLUB.name;
   document.title=CLUB.name;
+  if(!CLUBS[CLUB_CODE]||(CLUB.fromServer&&CLUB_SERVER&&CLUB_SERVER.logo)){
+    // 운영자 사이트에서 만든 모임: 홈 화면 아이콘·이름을 이 모임 것으로 바꿔요
+    const ic=document.querySelector('link[rel="icon"]'),ap=document.querySelector('link[rel="apple-touch-icon"]');if(ic)ic.href=CLUB.logo;if(ap)ap.href=CLUB.logo;
+    try{const base=location.href.split('?')[0].replace(/[^/]*$/,'');const icon=/^data:/.test(CLUB.logo)?CLUB.logo:new URL(CLUB.logo,base).href;
+      const m={name:CLUB.fullName||CLUB.name,short_name:CLUB.name,start_url:base+'index.html?c='+CLUB_CODE,id:base+'index.html?c='+CLUB_CODE,scope:base,display:'standalone',background_color:CLUB.themeColor,theme_color:CLUB.themeColor,icons:[{src:icon,sizes:'512x512',type:'image/png',purpose:'any'}]};
+      const ml=document.querySelector('link[rel="manifest"]');if(ml)ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));}catch(e){}
+  }
+  if(clubExpired()){
+    document.body.insertAdjacentHTML('beforeend',`<div style="position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--bg);color:#fff;z-index:99;padding:24px;text-align:center"><img src="${CLUB.logo}" alt="" style="width:84px;height:84px;border-radius:14px;background:#fff"><div style="font-size:20px;font-weight:700">${CLUB.status==='paused'?'잠시 멈춘 모임이에요':'이용 기간이 끝났어요'}</div><div style="font-size:15px;opacity:.85;line-height:1.6">기록은 그대로 보관돼 있어요.<br>운영자에게 문의해 주세요.${CLUB.contact?'<br>'+String(CLUB.contact).replace(/[<>&]/g,''):''}</div></div>`);
+  }
   const b=document.querySelector('.brand');
   if(b){const h=b.querySelector('h1'),sb=b.querySelector('.brand-sub'),im=b.querySelector('img');if(h)h.textContent=CLUB.name;if(sb)sb.textContent=CLUB.sub;if(im)im.alt=CLUB.fullName+' 로고';}
 })();
@@ -528,6 +576,7 @@ const HKEY=CLUB.keyPrefix+'history-v1';
 const COLORS=['#2563eb','#db2777','#0891b2','#ea580c','#7c3aed','#16a34a','#ca8a04','#475569'];
 const LEFT_BADGE='<span class="badge-left">이탈</span>';
 let S=load()||newState();
+if(!feat('freePlay')&&S.play==='free')S.play='auto';
 // 예전 저장 데이터 호환
 if(!Array.isArray(S.exempt))S.exempt=Array.from({length:Number(S.exempt)||0},(_,i)=>i+1);
 if(!S.left||typeof S.left!=='object')S.left={};
@@ -613,12 +662,12 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v47';
+const APP_VER='v48';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
     if(UI.mpass)localStorage.setItem(PASSKEY,'1');
-    if(UI.admin){if(!localStorage.getItem(ASESSKEY))localStorage.setItem(ASESSKEY,String(Date.now()));}
+    if(UI.admin){if(!localStorage.getItem(ASESSKEY))localStorage.setItem(ASESSKEY,Date.now()+'|'+(CLUB.adminRev||0));}
     else localStorage.removeItem(ASESSKEY);
     if(['main','admin','history','posts'].includes(UI.view))localStorage.setItem(VIEWKEY,UI.view);
   }catch(e){}
@@ -626,8 +675,9 @@ function persistLogin(){
 function restoreLogin(){
   try{
     if(localStorage.getItem(PASSKEY)==='1')UI.mpass=true;
-    const t=+localStorage.getItem(ASESSKEY)||0;
-    if(t&&Date.now()-t<ADMIN_TTL){UI.mpass=true;UI.admin=true;UI.view='main';}
+    // 운영자가 '모든 기기 로그아웃'을 누르면(adminRev가 바뀌면) 저장된 관리자 로그인은 풀려요
+    const sv=String(localStorage.getItem(ASESSKEY)||'').split('|'),t=+sv[0]||0,okRev=String(sv[1]||0)===String(CLUB.adminRev||0)&&CLUB.adminEnabled!==false;
+    if(t&&okRev&&Date.now()-t<ADMIN_TTL){UI.mpass=true;UI.admin=true;UI.view='main';}
     // 새로고침 전에 보던 화면으로 돌아가요
     const v=localStorage.getItem(VIEWKEY);if(UI.mpass&&['main','admin','history','posts'].includes(v)&&(v!=='admin'||UI.admin))UI.view=v;
     else localStorage.removeItem(ASESSKEY);
@@ -701,7 +751,7 @@ function roleIdx(r){if(!r)return -1;let best=-1,len=0;ROLES.forEach(([k],i)=>{if
 function roleEmoji(r){if(!r)return '';const i=roleIdx(r);return i>=0?ROLES[i][1]:'🏅';}
 // 목록 정렬: 역할 있는 사람 먼저 (회장 → 부회장 → 총무 → 운영실장 → … → 기타 역할), 그다음 원래 순서
 function roleSort(list){const key=n=>{const ro=roleOf(n);if(!ro)return 999;const i=roleIdx(ro);return i>=0?i:ROLES.length;};return list.map((n,i)=>[n,i]).sort((a,b)=>key(a[0])-key(b[0])||a[1]-b[1]).map(x=>x[0]);}
-const roleBadge=r=>r?`<em class="role-b">${roleEmoji(r)} ${esc(r)}</em>`:'';
+const roleBadge=r=>r&&feat('roles')?`<em class="role-b">${roleEmoji(r)} ${esc(r)}</em>`:'';
 async function buildSnapshot(){
   const d=S.phase!=='setup'?displayRound():null;
   let courts=[],rest=[],no=0,live=false;
@@ -789,6 +839,7 @@ function todayNames(){
 function memberFoot(){return `<div class="member-foot"><button class="ghost small" onclick="openAdmin()">관리자 로그인</button></div>`;}
 const verTag=()=>`<div class="app-ver">버전 ${APP_VER}</div>`;
 function checkinCardHtml(){
+  if(!feat('checkin'))return '';
   if(!loggedIn())return '';
   const me=ME?ME.n:'',today=todayNames(),inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
   const arrivedN=today.filter(n=>arrivedAt(n)).length;
@@ -812,7 +863,7 @@ function setPosts(v,push){
 }
 const hasNewPost=()=>{let seen=0;try{seen=+localStorage.getItem(POSEEN)||0;}catch(e){}return POSTS.some(p=>p.at>seen);};
 function markPostsSeen(){try{localStorage.setItem(POSEEN,String(Date.now()));}catch(e){}}
-function openPosts(){UI.view='posts';UI.postEdit=null;markPostsSeen();render();window.scrollTo(0,0);}
+function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;markPostsSeen();render();window.scrollTo(0,0);}
 function savePost(){
   if(!UI.admin)return;
   const t=($('postT').value||'').trim().slice(0,80),b=($('postB').value||'').trim().slice(0,2000),pin=$('postPin').checked;
@@ -998,8 +1049,9 @@ const AKEY=CLUB.keyPrefix+'admin-v1';
 function pinHash(pin){let h=2166136261;const t=CLUB.hashSalt+':'+pin;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'.'+t.length;}
 // 관리자 아이디·처음 비밀번호는 CLUB 설정에 있어요 (관리자 메뉴 → 비밀번호 변경으로 바꿀 수 있어요)
 const ADMIN_ID=CLUB.adminId,DEFAULT_PW=CLUB.defaultPw;
-function getPinHash(){try{return localStorage.getItem(AKEY)||pinHash(DEFAULT_PW);}catch(e){return pinHash(DEFAULT_PW);}}
-const usingDefaultPw=()=>{try{return !localStorage.getItem(AKEY);}catch(e){return true;}};
+// 운영자 사이트에서 정한 비밀번호(adminPwHash)가 있으면 그걸 써요. 없으면 이 기기에서 바꾼 것, 그것도 없으면 처음 비밀번호.
+function getPinHash(){if(CLUB.adminPwHash)return CLUB.adminPwHash;try{return localStorage.getItem(AKEY)||pinHash(DEFAULT_PW);}catch(e){return pinHash(DEFAULT_PW);}}
+const usingDefaultPw=()=>{if(CLUB.adminPwHash)return false;try{return !localStorage.getItem(AKEY);}catch(e){return true;}};
 function setPinHash(v){try{localStorage.setItem(AKEY,v);return true;}catch(e){return false;}}
 // 관리자 메뉴: 비밀번호를 넣으면 열리고, 나가면 자동으로 잠겨요
 function openAdmin(){
@@ -1017,6 +1069,7 @@ function savedAdminId(){try{return localStorage.getItem(IDKEY)||'';}catch(e){ret
 function doLogin(){
   const id=($('loginId').value||'').trim().toUpperCase(),pw=($('loginPw').value||'').trim(),msg=$('loginMsg');
   if(!id||!pw){msg.textContent='아이디와 비밀번호를 입력해 주세요.';return;}
+  if(CLUB.adminEnabled===false){msg.textContent='이 모임의 관리자 로그인이 꺼져 있어요. 운영자에게 문의해 주세요.';return;}
   if(id!==ADMIN_ID||pinHash(pw)!==getPinHash()){msg.textContent='아이디 또는 비밀번호가 맞지 않아요.';$('loginPw').value='';$('loginPw').focus();return;}
   try{if($('saveId')&&$('saveId').checked)localStorage.setItem(IDKEY,id);else localStorage.removeItem(IDKEY);}catch(e){}
   adminOK();
@@ -1037,6 +1090,7 @@ function renderLogin(){
 }
 function changePin(){
   if(!UI.admin)return;
+  if(CLUB.adminPwHash){alert('이 모임의 관리자 비밀번호는 운영자가 관리해요. 바꾸려면 운영자에게 요청해 주세요.');return;}
   const cur=prompt('현재 비밀번호를 입력하세요.');if(cur==null)return;
   if(pinHash(cur.trim())!==getPinHash()){alert('현재 비밀번호가 맞지 않아요.');return;}
   const a=prompt('새 비밀번호 (4자리 이상)');if(a==null)return;
@@ -1112,6 +1166,7 @@ function payBtn(n){
 }
 function paySummary(list){const k=list.filter(isPaid).length;return `<span class="count-pill pay-pill${k===list.length&&k?' all':''}">입금 ${k}/${list.length}</span>`;}
 function payCardHtml(list,title,noReset){
+  if(!feat('paid'))return '';
   if(!list.length)return '';
   const unpaid=list.filter(n=>!isPaid(n));
   return `<div class="card"><div class="attendee-head"><h2>${title}</h2>${paySummary(list)}</div>
@@ -2134,10 +2189,11 @@ function renderFree(){
   <div class="btns"><button class="ghost" onclick="cancelDraw()">${S.rounds.length?'← 이번 라운드 취소':'← 설정으로 돌아가기'}</button><button class="ghost" onclick="redraw()">모두 비우기</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>${resetGameBtn()}</div>`;
 }
 function playSeg(sfx){
+  if(!feat('freePlay'))return '';
   return `<label>게임 모드</label><div class="seg play-seg"><button type="button" class="${S.play!=='free'?'on':''}" onclick="setPlay('auto')">자동 추첨</button><button type="button" class="${S.play==='free'?'on':''}" onclick="setPlay('free')">자율 게임</button></div>
   <div class="input-hint">${S.play==='free'?'자율 게임: 라운드마다 관리자가 코트에 사람을 직접 넣어요. 점수 입력·순위·실시간 공유는 똑같아요.':'자동 추첨: 지금처럼 앱이 실력과 경기 수를 맞춰서 팀을 짜요.'}</div>`;
 }
-function setPlay(v){S.play=v==='free'?'free':'auto';save();render();}
+function setPlay(v){S.play=v==='free'&&feat('freePlay')?'free':'auto';save();render();}
 // 게임 도중 리셋: 라운드·점수·대진만 지우고 경기 시작 전으로. 참석자·도착·입금·선수 정보는 그대로
 function resetGame(){
   if(!UI.admin)return;
@@ -2314,17 +2370,17 @@ function renderAdmin(){
   const today=S.phase==='setup'?attendList():S.players.filter(n=>!isLeft(n));
   const others=members().filter(n=>isFixed(n)&&!today.includes(n));
   const fixedN=members().filter(isFixed).length;
-  return `<div class="admin-bar"><div><div class="ab-title">관리자 메뉴</div><div class="ab-sub">고정 멤버 ${fixedN}명 · 오늘 입금 ${today.filter(isPaid).length}/${today.length}</div>${usingDefaultPw()?'<div class="ab-warn">처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}</div>
+  return `<div class="admin-bar"><div><div class="ab-title">관리자 메뉴</div><div class="ab-sub">고정 멤버 ${fixedN}명 · 오늘 입금 ${today.filter(isPaid).length}/${today.length}</div>${usingDefaultPw()?'<div class="ab-warn">처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}${clubDaysLeft()!=null&&clubDaysLeft()<=7?`<div class="ab-warn">이용 기간이 ${clubDaysLeft()}일 남았어요. 연장은 운영자에게 문의해 주세요.</div>`:''}</div>
     <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="lockAdmin()">잠그고 나가기</button></div></div>
   ${adminTabs(fixedN)}${adminBody(today,others)}`;
 }
 function adminTabs(fixedN){
-  const T=[['pay','입금'],['members',`고정 멤버 <span>${fixedN}</span>`],['guest','게스트'],['notice','공지 · 진행'],['data','백업']];
-  const cur=UI.adminTab||'pay';
+  const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`고정 멤버 <span>${fixedN}</span>`],['guest','게스트'],['notice','공지 · 진행'],['data','백업']];
+  const cur=UI.adminTab||(feat('paid')?'pay':'members');
   return `<div class="tabs admin-tabs">${T.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="UI.adminTab='${k}';UI.memOpen=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>`;
 }
 function adminBody(today,others){
-  const t=UI.adminTab||'pay';
+  const t=UI.adminTab||(feat('paid')?'pay':'members');
   if(t==='members')return `<div class="admin-one">${membersHtml()}</div>`;
   if(t==='guest')return `<div class="admin-one">${guestCardHtml()}</div>`;
   if(t==='notice')return `<div class="admin-one">${noticeCardHtml()}${hostCardHtml()}</div>`;
@@ -2371,7 +2427,7 @@ function render(){
   if(UI.board)h+=renderDisplay();
   if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
   $('app').innerHTML=h+verTag();
-  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>')
+  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
     +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자 메뉴</span></button>':''));
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
