@@ -91,6 +91,14 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .bslot span.sel,.rest-chip.sel{outline:3px solid #38bdf8;outline-offset:2px;background:rgba(14,116,144,.85)}
 .rest-chip{display:inline-block;padding:1px 6px;border-radius:8px}
 .swap-hint{font-size:13px;color:#ecd9b8;margin:0 0 10px 2px}.swap-hint a{color:#fde047;text-decoration:underline;cursor:pointer;margin-left:4px}
+.gform{display:grid;grid-template-columns:1fr 70px 90px;gap:8px}
+.gform #gPh{grid-column:1/3}.gform button{grid-column:3}
+.glist{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-t{width:100%;font-size:13px;font-weight:800;color:var(--sub)}
+.gchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fffdf8;font-weight:700;font-size:14px}
+.gchip.on{border-color:#16a34a;background:#f0fdf4}
+.gchip a{cursor:pointer}.gchip small{font-size:11px;color:var(--sub);font-weight:700}
+.gx-del{border:0;background:transparent;color:#b91c1c;padding:0 2px;font-size:13px;cursor:pointer;box-shadow:none}
 .navtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.22);padding:6px;border-radius:16px;margin-bottom:16px}
 .navtabs button{border:0;border-radius:12px;padding:14px 8px;font-size:17px;font-weight:800;background:transparent;color:var(--cream);box-shadow:none}
 .navtabs button.on{background:var(--cream);color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -714,7 +722,7 @@ function resetAttend(){
   const m=playing?`지금 진행 중인 게임이 있어요.\n오늘 참석 인원(${n}명)을 초기화하면 이번 게임 기록이 지워지고 처음 화면으로 돌아가요.\n(종료한 모임만 지난 기록에 남아요)\n계속할까요?`
     :`오늘 참석 인원 ${n}명을 모두 비울까요?\n등록된 선수 목록과 입금 체크는 그대로 남아요.`;
   if(!confirm(m))return;
-  if(S.phase==='done')clearGuests();
+  countGuestVisits(S.phase==='setup'?attendList():S.players);clearGuests();
   S={...newState(),players:[],attend:[],info:{},courts:S.courts,mode:S.mode,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;UI.swapSel=null;save();render();window.scrollTo(0,0);
 }
@@ -736,10 +744,64 @@ function payCardHtml(list,title,noReset){
     :'<p class="sub">입금 체크와 초기화는 ⚙️ 관리자 메뉴에서 할 수 있어요.</p>'}</div>`;
 }
 const canEdit=n=>UI.admin||!isFixed(n);
-function fixedBadge(n){return isFixed(n)?'<span class="fx" title="고정 멤버">고정</span>':'<span class="gx" title="게스트 (모임이 끝나면 지워져요)">게스트</span>';}
+function fixedBadge(n){return isFixed(n)?'<span class="fx" title="고정 멤버">고정</span>':isRegularGuest(n)?`<span class="gx" title="자주 오는 게스트">단골 게스트 ${guestVisits(n)}회</span>`:'<span class="gx" title="게스트 (초기화하면 지워져요)">게스트</span>';}
 // 새 모임을 시작할 때 게스트 정보는 지우고 고정 멤버만 남겨요
+/* ---------- 게스트 방문 기록 (3번 이상 오면 정보가 남아요) ---------- */
+const GKEY='badminton-guestlog-v1',GUEST_KEEP=3;
+let GLOG=(()=>{try{return JSON.parse(localStorage.getItem(GKEY)||'{}')||{};}catch(e){return {};}})();
+function saveGlog(){try{localStorage.setItem(GKEY,JSON.stringify(GLOG));}catch(e){}}
+const guestVisits=n=>(GLOG[n]&&GLOG[n].c)||0;
+const isRegularGuest=n=>!isFixed(n)&&guestVisits(n)>=GUEST_KEEP;
+// 오늘 온 게스트의 방문 횟수를 1 올려요 (같은 모임은 한 번만)
+function countGuestVisits(names){
+  const sid=S.id||S.date||'x';
+  (names||[]).forEach(n=>{if(!validInfo(ROSTER[n])||isFixed(n))return;const g=GLOG[n]||{c:0};if(g.sid===sid)return;g.c=(g.c||0)+1;g.sid=sid;g.last=Date.now();GLOG[n]=g;});
+  saveGlog();
+}
 function clearGuests(){
-  let c=0;Object.keys(ROSTER).forEach(n=>{if(!ROSTER[n].fixed){delete ROSTER[n];c++;}});saveRoster(ROSTER);return c;
+  let c=0;Object.keys(ROSTER).forEach(n=>{if(!ROSTER[n].fixed&&!isRegularGuest(n)){delete ROSTER[n];c++;}});saveRoster(ROSTER);return c;
+}
+const GNEW={g:'M',lv:'D'};
+function addGuest(){
+  if(!UI.admin)return;
+  const msg=$('gMsg');msg.className='msg';
+  const P=parseMemberLine($('gName').value),n=P.name;
+  if(!n){msg.textContent='게스트 이름을 입력해 주세요.';return;}
+  if(isFixed(n)){msg.textContent=`${n} 님은 이미 고정 멤버예요.`;return;}
+  const ph=normPhone($('gPh').value)||P.ph||'';
+  const old=ROSTER[n]||{};
+  ROSTER[n]={...old,g:$('gG').value,lv:$('gLv').value,a:old.a||P.a||'',ph:ph||old.ph||'',fixed:false};saveRoster(ROSTER);
+  guestToToday(n,true);
+  msg.className='msg ok';msg.textContent=`${n} 님을 게스트로 오늘 참석에 넣었어요.`;
+}
+function guestToToday(n,quiet){
+  if(S.phase==='setup'){const L=attendList();if(!L.includes(n))L.push(n);else if(!quiet){L.splice(L.indexOf(n),1);}}
+  else if(!S.players.includes(n)){S.players.push(n);setInfo(n,{g:ROSTER[n].g,lv:ROSTER[n].lv});}
+  save();render();
+}
+function forgetGuest(n){
+  if(!UI.admin||!confirm(`${n} 님의 게스트 정보를 지울까요? (방문 ${guestVisits(n)}회 기록도 지워져요)`))return;
+  delete GLOG[n];saveGlog();if(ROSTER[n]&&!ROSTER[n].fixed){delete ROSTER[n];saveRoster(ROSTER);}
+  if(S.phase==='setup'){S.attend=attendList().filter(x=>x!==n);save();}
+  render();
+}
+function guestCardHtml(){
+  const today=S.phase==='setup'?attendList():S.players;
+  const regs=Object.keys(ROSTER).filter(isRegularGuest).sort((a,b)=>a.localeCompare(b,'ko'));
+  const todayG=today.filter(n=>validInfo(ROSTER[n])&&!isFixed(n));
+  return `<div class="card"><h2>게스트 등록</h2>
+  <p class="sub">게스트는 '오늘 참석 인원 초기화'를 누르면 정보가 지워져요. 같은 게스트가 ${GUEST_KEEP}번 이상 오면 아래 '자주 오는 게스트'에 정보가 남아요.</p>
+  <div class="gform">
+    <input id="gName" type="text" placeholder="이름" autocomplete="off">
+    <select id="gG"><option value="M"${GNEW.g==='M'?' selected':''}>남</option><option value="F"${GNEW.g==='F'?' selected':''}>여</option></select>
+    <select id="gLv">${levelOptions(GNEW.lv)}</select>
+    <input id="gPh" type="tel" inputmode="tel" placeholder="휴대폰 (선택)" autocomplete="off">
+    <button class="navy" onclick="addGuest()">게스트 추가</button>
+  </div>
+  <div class="msg" id="gMsg"></div>
+  ${todayG.length?`<div class="glist"><div class="gl-t">오늘 게스트 ${todayG.length}명</div>${todayG.map(n=>`<span class="gchip">${esc(n)} ${lvBadge(n)}<small>${guestVisits(n)?`방문 ${guestVisits(n)}회`:'첫 방문'}</small></span>`).join('')}</div>`:''}
+  <div class="glist"><div class="gl-t">자주 오는 게스트 (${GUEST_KEEP}회 이상)</div>${regs.length?regs.map(n=>`<span class="gchip${today.includes(n)?' on':''}"><a onclick='guestToToday(${esc(JSON.stringify(n))})'>${today.includes(n)?'✓ ':'+ '}${esc(n)}</a> ${lvBadge(n)}<small>${guestVisits(n)}회</small><button class="gx-del" title="지우기" onclick='forgetGuest(${esc(JSON.stringify(n))})'>✕</button></span>`).join(''):'<p class="sub">아직 없어요.</p>'}</div>
+  </div>`;
 }
 // 여성은 같은 급수의 남성보다 fOffset 단계 낮은 실력으로 계산 (설정에서 0~2단계 조절)
 function rating(p){const x=info(p);return LEVELS.findIndex(l=>l.v===x.lv)+1-(x.g==='F'?Number(S.fOffset)||0:0);}
@@ -1059,7 +1121,7 @@ function reset(){
     :'처음 화면으로 돌아갈까요?';
   if(!confirm(m))return;
   const startNew=S.phase==='done';
-  if(startNew)clearGuests();
+  if(startNew){countGuestVisits(S.players);clearGuests();}
   const keep=S.players.filter(n=>validInfo(ROSTER[n]));
   S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;save();render();window.scrollTo(0,0);
@@ -1754,7 +1816,7 @@ function renderAdmin(){
   <div class="btns"><button class="ghost" onclick="exportBackup()">백업 파일 저장</button><button class="ghost" onclick="$('importFile').click()">백업 불러오기</button></div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
   <div class="msg" id="msg"></div></div></div>
-  <div class="col">${membersHtml()}</div></div>`;
+  <div class="col">${guestCardHtml()}${membersHtml()}</div></div>`;
 }
 function render(){
   if(S.phase==='play'&&!S.current&&!S.rounds.length)S.phase='setup';
