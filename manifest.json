@@ -1,6 +1,6 @@
 {
-  "name": "어딕션",
-  "short_name": "어딕션",
+  "name": "ADDICTION",
+  "short_name": "ADDICTION",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
