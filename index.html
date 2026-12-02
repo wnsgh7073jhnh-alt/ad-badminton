@@ -499,7 +499,21 @@ function subscribe(){
   };
   open();
 }
+// Firebase는 빈 값(null, 빈 배열)을 지워서 보내므로 모양을 다시 맞춰요
+function normRemote(d){
+  if(!d||typeof d!=='object')return null;
+  const arr=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]):[]);
+  d.courts=arr(d.courts).filter(Boolean).map((c,k)=>{
+    const sc=arr(c.scores),raw=c.scores&&!Array.isArray(c.scores)?c.scores:null;
+    const g=i=>raw?(raw[i]??null):(sc[i]??null);
+    return {name:c.name||courtName(k),teams:[arr(arr(c.teams)[0]).filter(Boolean),arr(arr(c.teams)[1]).filter(Boolean)],scores:[g(0),g(1)],tn:arr(c.tn).length===2?arr(c.tn):[2*k+1,2*k+2]};
+  });
+  d.rest=arr(d.rest).filter(Boolean);d.rank=arr(d.rank).filter(Boolean);d.members=arr(d.members).filter(Boolean);
+  if(d.notice&&typeof d.notice!=='object')d.notice=null;
+  return d;
+}
 function onRemote(){
+  REMOTE=normRemote(REMOTE);
   CLOUD_STATE='ok';
   const rn=REMOTE&&REMOTE.notice;
   if(rn&&rn.at>((NOTICE&&NOTICE.at)||0)){NOTICE=rn;try{localStorage.setItem(NKEY,JSON.stringify(NOTICE));}catch(e){}if(shouldPublish()){const el=$('noticeSlot');render();return;}}
@@ -539,7 +553,8 @@ function myStatus(d,me){
   if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest">😴 <b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
   return '';
 }
-function liveSection(d,withRank){
+function liveSection(d,withRank){try{return liveSection_(d,withRank);}catch(e){console.error(e);return '<div class="live-box"><div class="live-empty">진행 상황을 불러오는 중이에요…</div></div>';}}
+function liveSection_(d,withRank){
   d=d||{};const me=ME&&ME.n;
   const head=`<div class="live-head"><div><div class="lh-title">🏸 게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
     <div class="ab-btns">${loggedIn()?`<span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
@@ -547,7 +562,7 @@ function liveSection(d,withRank){
   if(!d.courts||!d.courts.length){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
   }else{
-    const courts=d.courts.map(c=>{const [a,b]=c.scores,win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
+    const courts=d.courts.map(c=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
       return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me)}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me)}</div></div>`;}).join('');
     body=`<div class="live-round"><span>${d.no}라운드</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
       ${(d.rest||[]).length?`<div class="bd-rest">😴 휴식 · ${d.rest.map(m=>`${esc(dn(m.n))} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
