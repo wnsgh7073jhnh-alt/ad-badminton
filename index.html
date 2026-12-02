@@ -549,7 +549,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v45';
+const APP_VER='v46';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -632,7 +632,11 @@ function lvOf(n){const x=info(n);const o={n:dn(n),lv:x.lv,g:x.g};if(isGuestName(
 /* ---------- 모임 역할 (회장, 운영실장 …) ---------- */
 const ROLES=[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']];
 function roleOf(n){const x=ROSTER[n]||ROSTER[dn(n)];return x&&x.role?String(x.role).trim().slice(0,10):'';}
-function roleEmoji(r){if(!r)return '';const m=ROLES.find(([k])=>r.includes(k));return m?m[1]:'🏅';}
+// 역할 이름에 들어 있는 가장 긴 단어로 찾아요 (부회장이 회장으로 잡히지 않게)
+function roleIdx(r){if(!r)return -1;let best=-1,len=0;ROLES.forEach(([k],i)=>{if(r.includes(k)&&k.length>len){best=i;len=k.length;}});return best;}
+function roleEmoji(r){if(!r)return '';const i=roleIdx(r);return i>=0?ROLES[i][1]:'🏅';}
+// 목록 정렬: 역할 있는 사람 먼저 (회장 → 부회장 → 총무 → 운영실장 → … → 기타 역할), 그다음 원래 순서
+function roleSort(list){const key=n=>{const ro=roleOf(n);if(!ro)return 999;const i=roleIdx(ro);return i>=0?i:ROLES.length;};return list.map((n,i)=>[n,i]).sort((a,b)=>key(a[0])-key(b[0])||a[1]-b[1]).map(x=>x[0]);}
 const roleBadge=r=>r?`<em class="role-b">${roleEmoji(r)} ${esc(r)}</em>`:'';
 async function buildSnapshot(){
   const d=S.phase!=='setup'?displayRound():null;
@@ -1932,7 +1936,7 @@ function attendHtml(){
   </div>`;
 }
 function membersHtml(){
-  const M=members();
+  const M=roleSort(members());
   const rows=M.length?M.map((n,i)=>{const x=ROSTER[n],q=esc(JSON.stringify(n));
     if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">잠김</span></div>`;
     // 평소에는 한 줄로 짧게, 누르면 펼쳐서 수정
