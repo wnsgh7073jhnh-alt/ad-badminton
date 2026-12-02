@@ -81,6 +81,9 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .bslot span.me{outline:3px solid #fde047;outline-offset:2px}
 .login-wrap{display:flex;justify-content:center;padding-top:4vh}
 .login-card{width:100%;max-width:420px}
+.navtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.22);padding:6px;border-radius:16px;margin-bottom:16px}
+.navtabs button{border:0;border-radius:12px;padding:14px 8px;font-size:17px;font-weight:800;background:transparent;color:var(--cream);box-shadow:none}
+.navtabs button.on{background:var(--cream);color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .saveid{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700;cursor:pointer}.saveid input{width:20px;height:20px;margin:0}
 .login-logo{display:flex;justify-content:center;margin-bottom:8px}.login-logo img{width:84px;height:84px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .ab-warn{font-size:12.5px;font-weight:800;color:#9a3412;margin-top:3px}
@@ -511,7 +514,8 @@ function renderLive(){
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${d.uneven?'평균':'합계'}</th><th>경기</th></tr>${d.rank.map(x=>`<tr class="${x.n===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.n)}</td><td class="total">${x.v}</td><td>${x.g}</td></tr>`).join('')}</table></div></div>`:'';
   return head+noticeBanner(true)+myStatus(d,me)+`<div class="live-box">${body}</div>`+rank;
 }
-function openLive(){UI.view='live';render();window.scrollTo(0,0);}
+function openMain(){if(UI.view==='admin')UI.admin=false;UI.view='main';render();window.scrollTo(0,0);}
+function openLive(){if(UI.view==='admin')UI.admin=false;UI.view='live';render();window.scrollTo(0,0);}
 function hostCardHtml(){
   return `<div class="card"><h2>실시간 공유</h2>
   <p class="sub" id="cloudState">${cloudStateText()}</p>
@@ -1595,9 +1599,9 @@ function render(){
   else h=cols(renderResult(),payCardHtml(S.players,'입금 확인')+renderBoard());
   if(UI.board)h+=renderDisplay();
   if(UI.view==='main'||UI.view==='history')h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
+  if(loggedIn()&&UI.view!=='mlogin'&&UI.view!=='login')h=`<div class="navtabs"><button class="${UI.view==='main'?'on':''}" onclick="openMain()">🏠 메인</button><button class="${UI.view==='live'?'on':''}" onclick="openLive()">🏸 진행 상황</button></div>`+h;
   $('app').innerHTML=h;
-  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='live'?'<button class="small navy" onclick="UI.view=\'main\';render()">🏠<span class="lbl"> 메인</span></button>':'<button class="small navy" onclick="openLive()">🏸<span class="lbl"> 진행 현황</span></button>')
-    +(S.phase!=='setup'&&UI.view==='main'?'<button class="small navy" onclick="openBoard()">📺<span class="lbl"> 전광판</span></button>':'')
+  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(S.phase!=='setup'&&UI.view==='main'?'<button class="small navy" onclick="openBoard()">📺<span class="lbl"> 전광판</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">📁<span class="lbl"> 지난 기록</span></button>'
     +(UI.view==='admin'?'<button class="small admin-on" onclick="closeAdmin()">✕<span class="lbl"> 관리자 나가기</span></button>':'<button class="ghost small" onclick="openAdmin()">⚙️<span class="lbl"> 관리자</span></button>');
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
