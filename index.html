@@ -627,7 +627,7 @@ const UI={mpass:false,admin:false,setupTab:'attend',q:'',view:'main',histIdx:nul
 function newId(){return Date.now().toString(36)+randInt(1e6).toString(36);}
 function newState(){return{phase:'setup',players:[],info:{},courts:0,mode:'level',play:'auto',fOffset:0,exempt:CLUB.defaults.exempt.slice(),feeLow:CLUB.defaults.feeLow,feeHigh:CLUB.defaults.feeHigh,rounds:[],current:null,left:{},id:newId(),date:Date.now()};}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof publishSoon==='function')publishSoon();try{publishToday();}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof publishSoon==='function')publishSoon();try{publishToday();}catch(e){}try{pushConfig();}catch(e){}}
 function loadHistory(){try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
 function saveHistory(h){try{localStorage.setItem(HKEY,JSON.stringify(h));}catch(e){alert('기록 저장 공간이 부족해요. 백업 파일을 저장한 뒤 오래된 기록을 지워 주세요.');}}
 const $=id=>document.getElementById(id);
@@ -658,7 +658,7 @@ const fmtRanks=arr=>arr.length?arr.join(', '):'없음';
 const LEVELS=CLUB.levels;
 const DEFAULT_INFO={g:'M',lv:'D'};
 function loadRoster(){try{const r=JSON.parse(localStorage.getItem(RKEY)||'{}');return r&&typeof r==='object'?r:{};}catch(e){return {};}}
-function saveRoster(r){try{localStorage.setItem(RKEY,JSON.stringify(r));}catch(e){}if(typeof publishSoon==='function')publishSoon();}
+function saveRoster(r){try{localStorage.setItem(RKEY,JSON.stringify(r));}catch(e){}if(typeof publishSoon==='function')publishSoon();if(typeof pushRoster==='function')pushRoster();}
 let ROSTER=loadRoster();
 const validInfo=x=>!!(x&&(x.g==='M'||x.g==='F')&&LEVELS.some(l=>l.v===x.lv));
 const knownInfo=p=>validInfo(S.info[p])||validInfo(ROSTER[p]);
@@ -705,7 +705,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v63';
+const APP_VER='v64';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -816,14 +816,83 @@ async function buildSnapshot(){
 const members_=()=>Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n]));
 // 관리자 기기는 회원 명단(이름+번호를 암호화한 값)을 따로 서버에 올려요 → 진행용 기기가 없어도 회원 로그인이 돼요
 let memLast='',memTimer=null;
+const nameKey=n=>encodeURIComponent(n).replace(/\./g,'%2E');
 function publishMembers(){
   if(!CLOUD_URL||!UI.admin)return;
   clearTimeout(memTimer);memTimer=setTimeout(async()=>{
-    try{const hs=[];for(const n of members_()){const x=ROSTER[n];if(x.ph)hs.push({h:await memberKey(n,x.ph)});}
-      if(!hs.length)return;const v=JSON.stringify(hs);if(v===memLast)return;
-      const r=await fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/members.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:v});if(r.ok)memLast=v;
+    try{
+      const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/members.json`;
+      const cur=await fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():undefined);if(cur===undefined)return;
+      const legacy=Array.isArray(cur),obj={};let missing=0;
+      for(const n of members_()){const x=ROSTER[n];
+        if(x.ph)obj[nameKey(n)]={h:await memberKey(n,x.ph)};
+        else if(x.hp){if(!legacy&&cur&&cur[nameKey(n)])obj[nameKey(n)]=cur[nameKey(n)];else missing++;}}
+      // 이 기기에 번호가 없는 회원이 있는데 서버 값을 이름별로 알 수 없으면 덮어쓰지 않아요 (번호 있는 기기가 올려요)
+      if(missing&&legacy)return;
+      if(!Object.keys(obj).length)return;
+      const v=JSON.stringify(obj);if(v===memLast)return;
+      const r=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:v});if(r.ok)memLast=v;
     }catch(e){}
   },800);
+}
+/* ---------- 선수 명단·설정을 서버에 같이 저장 (모든 기기에서 같은 명단) ----------
+   서버 /rooms/<ROOM>/roster : {at, list:{이름:{g,lv,a,fixed,role,hp}}}  — 휴대폰 번호 원본은 올리지 않아요(hp=번호 등록됨 표시만)
+   서버 /rooms/<ROOM>/config : {at, courts, mode, exempt, feeLow, feeHigh, pin} */
+const RSYNC=CLUB.keyPrefix+'roster-sync-v1',CSYNC=CLUB.keyPrefix+'config-sync-v1';
+let SRV_ROSTER_AT=null,rosterT=null,rosterLast='',cfgT=null,cfgLast='';
+const rsGet=k=>{try{return +localStorage.getItem(k)||0;}catch(e){return 0;}},rsSet=(k,v)=>{try{localStorage.setItem(k,String(v));}catch(e){}};
+function stripPh(R){const o={};for(const n of Object.keys(R)){const x=R[n]||{};const y={};Object.keys(x).forEach(k=>{if(k!=='ph'&&k!=='hp'&&x[k]!==undefined&&x[k]!==''&&x[k]!==null)y[k]=x[k];});if(x.ph||x.hp)y.hp=1;o[n]=y;}return o;}
+function pushRoster(){
+  if(!CLOUD_URL||!UI.admin)return;
+  clearTimeout(rosterT);rosterT=setTimeout(()=>{
+    const list=stripPh(ROSTER),v=JSON.stringify(list);if(v===rosterLast)return;
+    const at=Date.now();
+    fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/roster.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at,list})})
+      .then(r=>{if(r.ok){rosterLast=v;SRV_ROSTER_AT=at;rsSet(RSYNC,at);}}).catch(()=>{});
+  },700);
+  publishMembers();
+}
+function applyServerRoster(d){
+  if(!d||!d.list||typeof d.list!=='object'){SRV_ROSTER_AT=0;if(UI.admin&&Object.keys(ROSTER).length)pushRoster();return;}
+  SRV_ROSTER_AT=+d.at||0;const last=rsGet(RSYNC);
+  if(SRV_ROSTER_AT<=last)return;
+  const L=d.list,merged={};let extra=false;
+  for(const n of Object.keys(L)){merged[n]={...L[n]};if(ROSTER[n]&&ROSTER[n].ph)merged[n].ph=ROSTER[n].ph;}
+  // 처음 맞추는 기기: 이 기기에만 있던 선수도 버리지 않고 합쳐요
+  if(!last)for(const n of Object.keys(ROSTER))if(!merged[n]){merged[n]=ROSTER[n];extra=true;}
+  ROSTER=merged;rosterLast=JSON.stringify(stripPh(ROSTER));
+  try{localStorage.setItem(RKEY,JSON.stringify(ROSTER));}catch(e){}
+  rsSet(RSYNC,SRV_ROSTER_AT);
+  if(extra&&UI.admin){rosterLast='';pushRoster();}
+  const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
+}
+const cfgOf=()=>({courts:S.courts,mode:S.mode,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh,pin:CLUB.adminPwHash?null:(()=>{try{return localStorage.getItem(AKEY)||null;}catch(e){return null;}})()});
+function pushConfig(now){
+  if(!CLOUD_URL||!UI.admin)return;
+  clearTimeout(cfgT);cfgT=setTimeout(()=>{
+    const c=cfgOf(),v=JSON.stringify(c);if(v===cfgLast)return;const at=Date.now();
+    fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/config.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...c,at})})
+      .then(r=>{if(r.ok){cfgLast=v;rsSet(CSYNC,at);}}).catch(()=>{});
+  },now?50:1000);
+}
+function applyServerConfig(d){
+  if(!d||typeof d!=='object'){if(UI.admin)pushConfig();return;}
+  const at=+d.at||0;if(at<=rsGet(CSYNC))return;
+  if(S.phase==='setup'){ // 게임 중에는 진행 중인 설정을 건드리지 않아요
+    if(d.courts!=null)S.courts=d.courts;if(d.mode)S.mode=d.mode;if(Array.isArray(d.exempt))S.exempt=d.exempt.map(Number);
+    if(d.feeLow!=null)S.feeLow=+d.feeLow;if(d.feeHigh!=null)S.feeHigh=+d.feeHigh;
+    try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  }
+  if(d.pin&&!CLUB.adminPwHash){try{localStorage.setItem(AKEY,d.pin);}catch(e){}}
+  rsSet(CSYNC,at);cfgLast=JSON.stringify(cfgOf());
+  const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
+}
+function subscribeShared(){
+  if(!CLOUD_URL)return;
+  const base=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}`;
+  const watch=(path,fn)=>{const url=`${base}/${path}.json`;const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():undefined).then(d=>{if(d!==undefined)fn(d);}).catch(()=>{});
+    refetch();if(typeof EventSource==='undefined')return;try{const es=new EventSource(url);es.addEventListener('put',refetch);es.addEventListener('patch',refetch);}catch(e){}};
+  watch('roster',applyServerRoster);watch('config',applyServerConfig);
 }
 // 게임을 진행 중인 기기는 진행용 기기 설정을 안 해도 자동으로 공유해요
 const shouldPublish=()=>isHost()||S.phase!=='setup';
@@ -1001,7 +1070,7 @@ function subscribePosts(){
   try{const es=new EventSource(url);es.addEventListener('put',()=>refetch());es.addEventListener('patch',()=>refetch());}catch(e){}
 }
 function subscribe(){
-  subscribePosts();subscribeCheckin();subscribePaid();
+  subscribeShared();subscribePosts();subscribeCheckin();subscribePaid();
   if(!CLOUD_URL||typeof EventSource==='undefined')return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   let es;
@@ -1155,7 +1224,7 @@ const ADMIN_ID=CLUB.adminId,DEFAULT_PW=CLUB.defaultPw;
 // 운영자 사이트에서 정한 비밀번호(adminPwHash)가 있으면 그걸 써요. 없으면 이 기기에서 바꾼 것, 그것도 없으면 처음 비밀번호.
 function getPinHash(){if(CLUB.adminPwHash)return CLUB.adminPwHash;try{return localStorage.getItem(AKEY)||pinHash(DEFAULT_PW);}catch(e){return pinHash(DEFAULT_PW);}}
 const usingDefaultPw=()=>{if(CLUB.adminPwHash)return false;try{return !localStorage.getItem(AKEY);}catch(e){return true;}};
-function setPinHash(v){try{localStorage.setItem(AKEY,v);return true;}catch(e){return false;}}
+function setPinHash(v){try{localStorage.setItem(AKEY,v);}catch(e){return false;}try{pushConfig(true);}catch(e){}return true;}
 // 관리자 메뉴: 비밀번호를 넣으면 열리고, 나가면 자동으로 잠겨요
 function openAdmin(){
   if(UI.admin){UI.view='admin';UI.board=false;render();window.scrollTo(0,0);return;}
@@ -2218,7 +2287,7 @@ function membersHtml(){
   const rows=M.length?M.map((n,i)=>{const x=ROSTER[n],q=esc(JSON.stringify(n));
     if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">잠김</span></div>`;
     // 평소에는 한 줄로 짧게, 누르면 펼쳐서 수정
-    if(UI.memOpen!==n)return `<div class="mr compact" onclick='memOpen(${q})'><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}${x.role&&feat('roles')?`<span class="role-tag">${roleEmoji(x.role)} ${esc(x.role)}</span>`:''}${UI.admin&&!x.ph?'<span class="no-ph">번호 없음</span>':''}<span class="mr-edit">수정</span></div>`;
+    if(UI.memOpen!==n)return `<div class="mr compact" onclick='memOpen(${q})'><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}${x.role&&feat('roles')?`<span class="role-tag">${roleEmoji(x.role)} ${esc(x.role)}</span>`:''}${UI.admin&&!x.ph&&!x.hp?'<span class="no-ph">번호 없음</span>':''}<span class="mr-edit">수정</span></div>`;
     const N=esc(JSON.stringify(n));
     return `<div class="mr open"><div class="mo-head"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span></div>
     <div class="mo-grid">
@@ -2597,7 +2666,7 @@ function render(){
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
-  if(UI.admin)publishMembers();
+  if(UI.admin){publishMembers();if(SRV_ROSTER_AT===0&&Object.keys(ROSTER).length)pushRoster();}
   navSync();
   if(showBack())$('app').insertAdjacentHTML('afterbegin',backBar());
 }
