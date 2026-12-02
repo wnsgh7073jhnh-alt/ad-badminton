@@ -81,6 +81,7 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .bslot span.me{outline:3px solid #fde047;outline-offset:2px}
 .login-wrap{display:flex;justify-content:center;padding-top:4vh}
 .login-card{width:100%;max-width:420px}
+.saveid{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700;cursor:pointer}.saveid input{width:20px;height:20px;margin:0}
 .login-logo{display:flex;justify-content:center;margin-bottom:8px}.login-logo img{width:84px;height:84px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .ab-warn{font-size:12.5px;font-weight:800;color:#9a3412;margin-top:3px}
 .admin-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#facc15;color:#422006;border-radius:16px;padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
@@ -532,15 +533,18 @@ function setPinHash(v){try{localStorage.setItem(AKEY,v);return true;}catch(e){re
 function openAdmin(){
   if(UI.admin){UI.view='admin';UI.board=false;render();window.scrollTo(0,0);return;}
   UI.view='login';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);
-  const el=$('loginId');if(el)el.focus();
+  const el=savedAdminId()?$('loginPw'):$('loginId');if(el)el.focus();
 }
 function closeAdmin(){UI.admin=false;UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
 function adminOK(){UI.mpass=true;UI.admin=true;UI.view='admin';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
 function adminToggle(){if(UI.admin)closeAdmin();else openAdmin();}
+const IDKEY='badminton-adminid-v1';
+function savedAdminId(){try{return localStorage.getItem(IDKEY)||'';}catch(e){return '';}}
 function doLogin(){
   const id=($('loginId').value||'').trim().toUpperCase(),pw=($('loginPw').value||'').trim(),msg=$('loginMsg');
   if(!id||!pw){msg.textContent='아이디와 비밀번호를 입력해 주세요.';return;}
   if(id!==ADMIN_ID||pinHash(pw)!==getPinHash()){msg.textContent='아이디 또는 비밀번호가 맞지 않아요.';$('loginPw').value='';$('loginPw').focus();return;}
+  try{if($('saveId')&&$('saveId').checked)localStorage.setItem(IDKEY,id);else localStorage.removeItem(IDKEY);}catch(e){}
   adminOK();
 }
 function loginKey(e){if(e.key==='Enter'){e.preventDefault();doLogin();}}
@@ -549,8 +553,9 @@ function renderLogin(){
   <div class="login-logo"><img src="${LOGO}" alt=""></div>
   <h2 style="text-align:center">관리자 로그인</h2>
   <p class="sub" style="text-align:center;margin-top:-6px">고정 멤버 관리 · 입금 확인 · 백업</p>
-  <label>아이디</label><input id="loginId" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="아이디" onkeydown="loginKey(event)">
+  <label>아이디</label><input id="loginId" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="아이디" value="${esc(savedAdminId())}" onkeydown="loginKey(event)">
   <label>비밀번호</label><input id="loginPw" type="password" autocomplete="current-password" placeholder="비밀번호" onkeydown="loginKey(event)">
+  <label class="chk saveid"><input type="checkbox" id="saveId" ${savedAdminId()?'checked':''}> 아이디 저장</label>
   <div class="msg" id="loginMsg"></div>
   <div class="btns"><button class="primary" onclick="doLogin()">로그인</button></div>
   <div class="btns"><button class="ghost full" onclick="UI.view=loggedIn()?'main':'mlogin';render()">취소</button></div>
