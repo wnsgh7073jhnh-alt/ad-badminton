@@ -115,6 +115,7 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .post-t{font-weight:700;font-size:16px}.post-d{font-size:12px;color:var(--sub)}
 .post-b{margin-top:6px;font-size:15px;line-height:1.6;color:#3a2a30;word-break:keep-all;overflow-wrap:anywhere}
 .post-a{display:flex;gap:6px;margin-top:8px}
+.backbar{margin:0 0 12px}.backbar .back-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;font-size:15px;font-weight:700}
 .tn-box{background:var(--card);border-radius:8px;margin-bottom:14px;overflow:hidden;border:1px solid var(--line)}
 .tn-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px;color:var(--text)}
 .tn-head a{font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;text-decoration:underline}
@@ -685,7 +686,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v58';
+const APP_VER='v59';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1761,6 +1762,36 @@ function importBackup(input){
 }
 
 /* ---------- 지난 기록 ---------- */
+/* ---------- 뒤로가기 (화면 버튼 + 휴대폰 뒤로가기) ---------- */
+let NAV_KEY=null,NAV_DEPTH=0,NAV_POP=false;
+const navKey=()=>[UI.view,UI.histIdx==null?'':UI.histIdx,UI.board?1:0].join('|');
+const showBack=()=>(UI.view==='login'&&loggedIn())||['admin','history','posts'].includes(UI.view)||(UI.view==='mlogin'&&loggedIn());
+const backBar=()=>`<div class="backbar"><button class="ghost back-btn" onclick="goBack()">← 뒤로</button></div>`;
+function navSync(){
+  const k=navKey();
+  if(NAV_KEY===null){NAV_KEY=k;try{history.replaceState({k,d:0},'');}catch(e){}return;}
+  if(k===NAV_KEY)return;NAV_KEY=k;
+  if(NAV_POP){NAV_POP=false;return;}
+  if(UI.view==='mlogin'&&!loggedIn()){try{history.replaceState({k,d:NAV_DEPTH},'');}catch(e){}return;}
+  NAV_DEPTH++;try{history.pushState({k,d:NAV_DEPTH},'');}catch(e){}
+}
+function goBack(){
+  if(NAV_DEPTH>0){history.back();return;}
+  // 처음 연 화면이라 돌아갈 곳이 없으면: 기록 상세 → 기록 목록, 그 외 → 메인
+  if(UI.view==='history'&&UI.histIdx!=null)UI.histIdx=null;else{UI.view='main';UI.histIdx=null;}
+  UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);
+}
+window.addEventListener('popstate',e=>{
+  const st=e.state||{k:'main||0',d:0};NAV_DEPTH=st.d||0;
+  const [v,h,b]=String(st.k).split('|');
+  // 로그인 화면으로는 돌아가지 않아요 (이미 로그인한 경우 한 칸 더 뒤로)
+  if((v==='login'&&UI.admin)||(v==='mlogin'&&loggedIn())){if(NAV_DEPTH>0){history.back();return;}}
+  UI.view=(v==='login'&&UI.admin)||(v==='mlogin'&&loggedIn())?'main':(v||'main');
+  UI.histIdx=h===''?null:+h;
+  if(UI.board&&b!=='1'){UI.board=false;document.body.style.overflow='';try{keepAwake(false);}catch(_){}}
+  else if(!UI.board&&b==='1'&&UI.view==='main'&&S.phase!=='setup'){UI.board=true;}
+  NAV_POP=true;render();window.scrollTo(0,0);
+});
 function openHistory(){UI.view='history';UI.histIdx=null;render();window.scrollTo(0,0);}
 function closeHistory(){UI.view='main';UI.histIdx=null;render();window.scrollTo(0,0);}
 function openHist(i){UI.histIdx=i;render();window.scrollTo(0,0);}
@@ -2429,14 +2460,14 @@ function renderResult(){
 function renderHistory(){
   const h=loadHistory(),i=UI.histIdx,s=i!=null?h[i]:null;
   if(s){
-    return `<div class="card"><div class="attendee-head"><h2>${fmtDate(s.date)} · ${s.roundCount}라운드</h2><button class="ghost small" onclick="openHistory()">← 목록</button></div>
+    return `<div class="card"><div class="attendee-head"><h2>${fmtDate(s.date)} · ${s.roundCount}라운드</h2></div>
     ${rankTable(s)}${s.free?'':`<div class="summary">모임통장 입금 합계: ${won(s.sum)}</div>`}
     <div class="btns"><button class="primary" onclick="copyHist(${i})">결과 복사</button></div>
     <div class="msg" id="msg"></div>
     <div class="btns"><button class="ghost" onclick="csvHist(${i})">엑셀(CSV)로 저장</button><button class="ghost danger" onclick="deleteHist(${i})">이 기록 삭제</button></div></div>
     ${s.roundCount?`<div class="card"><h2>라운드별 점수</h2>${snapBoard(s)}</div>`:''}`;
   }
-  let html=`<div class="card"><div class="attendee-head"><h2>지난 기록</h2><button class="ghost small" onclick="closeHistory()">← 돌아가기</button></div>`;
+  let html=`<div class="card"><div class="attendee-head"><h2>지난 기록</h2></div>`;
   if(!h.length)html+=`<p class="sub">아직 저장된 기록이 없어요. 모임을 종료하면 자동으로 저장돼요.</p>`;
   else html+=h.map((s,k)=>{
     const first=s.rows.filter(x=>x.rank===1).map(x=>esc(x.name)).join(', ');
@@ -2508,6 +2539,7 @@ function render(){
   else h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${renderResult()}${payCardHtml(S.players,'입금 확인')}${renderBoard()}</div>`;
   if(UI.board)h+=renderDisplay();
   if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}${topNoticesHtml()}</div>`+h;
+  if(showBack())h=backBar()+h;
   $('app').innerHTML=h+verTag();
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
@@ -2515,6 +2547,7 @@ function render(){
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
+  navSync();
 }
 fixMessyNames();
 restoreLogin();

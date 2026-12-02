@@ -161,12 +161,17 @@ function newClub(){
   if(CLUBS[code])return alert('이미 있는 모임 코드예요.');
   CLUBS[code]={settings:null,isNew:true};openClub(code);
 }
+// 휴대폰 뒤로가기: 모임 편집 화면에서 누르면 목록으로
+let IN_CLUB=false;
+function backToList(){if(IN_CLUB){history.back();}else renderList();}
+window.addEventListener('popstate',()=>{if(IN_CLUB){IN_CLUB=false;renderList();window.scrollTo(0,0);}});
 function openClub(code){
+  if(!IN_CLUB){try{history.pushState({club:code},'');}catch(e){}IN_CLUB=true;}
   CUR=code;const c=CLUBS[code],b=BUILTIN[code]||{},s=c.settings||{};
   const bg=(s.theme&&s.theme['--bg'])||b.bg||'#1f4e8c',tone=s.tone||b.tone||'warm';
   const feats=s.features||{};
   const link=APP_BASE+(code==='addiction'?'':'?c='+code);
-  $('app').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><button class="small" onclick="renderList()">← 목록</button><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></div></div>
+  $('app').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><button class="small" onclick="backToList()">← 뒤로</button><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></div></div>
   <div class="card"><h2>기본 정보 · 디자인</h2>
    <div class="grid">
     <div><label>모임 코드</label><input value="${esc(code)}" disabled></div>
