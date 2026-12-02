@@ -398,7 +398,16 @@ input,select,textarea{border-radius:6px!important}
 .gchip{border-radius:4px}
 table th{font-weight:600}
 .ckdot{display:inline-block;width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-right:6px;vertical-align:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.ckdot.off{background:#d64545}.ckdot.on{background:#22a35a}
+.ckdot.off{background:#d64545}.ckdot.on{background:#22a35a}.ckdot.pend{background:#f2a516}
+.ck-chip.pend{border-color:#f2c36b;background:#fff8e8;color:#7a4b00}
+.late{display:inline-block;font-size:11px;font-weight:800;color:#b42318;margin-left:5px}
+.ck-pend{border:1px solid #f2c36b;background:#fff8e8;border-radius:6px;padding:10px 12px;margin:10px 0}
+.ck-pend h3{font-size:14px;margin:0 0 6px;color:#7a4b00}
+.ck-pend .pr-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f6dca8;font-size:15px}.ck-pend .pr-row:first-of-type{border-top:0}
+.ck-pend .pr-row b{flex:1}
+.ck-me.ck-pend{border-color:#f2c36b;background:#fff8e8;margin:0;flex-wrap:wrap}
+.ck-start{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;color:var(--sub)}.ck-start input{width:auto;padding:6px 8px;font-size:15px}
+.ck-item small{font-size:11px;color:var(--sub);margin-left:4px}
 .ckdot.tap{cursor:pointer;width:18px;height:18px;margin:-3px 6px -3px -2px;border:3px solid transparent;background-clip:padding-box}
 .ck-btn{font-size:18px;padding:16px}
 .ck-me{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid #bfdcc8;background:#f2f8f3;border-radius:6px;font-size:17px}
@@ -506,7 +515,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:false},
     keyPrefix:'badminton-'
   },
   wave:{
@@ -523,7 +532,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true},
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
     css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}'
@@ -687,7 +696,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v60';
+const APP_VER='v61';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -821,16 +830,31 @@ let CHECKIN={today:[],arrive:{}};
 const ckKey=n=>encodeURIComponent(dn(n)).replace(/\./g,'%2E');
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
 // 서버는 주소의 %인코딩을 풀어서 저장하므로, 원래 이름 키와 인코딩 키, 저장된 이름(n) 모두로 찾아요
-function arrivedAt(n){const A=CHECKIN.arrive||{},k=dn(n);const a=A[k]||A[ckKey(n)]||Object.values(A).find(x=>x&&x.n===k);return a&&a.at>=dayStart()?a.at:0;}
+function ckEntry(n){const A=CHECKIN.arrive||{},k=dn(n);const a=A[k]||A[ckKey(n)]||Object.values(A).find(x=>x&&x.n===k);return a&&a.at>=dayStart()?a:null;}
+// 도착 확정된 시각 (관리자 확인이 필요한 모임은 확인 전엔 0)
+function arrivedAt(n){const a=ckEntry(n);return a&&!a.pend?a.at:0;}
+// 회원이 눌렀지만 관리자 확인을 기다리는 중이면 누른 시각
+function pendingAt(n){const a=ckEntry(n);return a&&a.pend?a.at:0;}
+const needApprove=()=>feat('arriveApprove');
+// 지각: 관리자가 정한 시작 시각보다 늦게 누른 경우 몇 분 늦었는지
+function lateMin(at){const st=CHECKIN.start;if(!at||!st||!/^\d{1,2}:\d{2}$/.test(st))return 0;const [h,m]=st.split(':').map(Number);const d=new Date(at),s0=new Date(at);s0.setHours(h,m,0,0);const diff=Math.floor((d-s0)/60000);return diff>0?diff:0;}
+const lateTag=at=>{const m=needApprove()?lateMin(at):0;return m?`<span class="late">지각 ${m}분</span>`:'';};
 const ckURL=path=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/checkin${path}.json`;
-function setArrive(n,on){
+function setArrive(n,on,entry){
   const k=ckKey(n);CHECKIN.arrive=CHECKIN.arrive||{};
-  if(on)CHECKIN.arrive[k]={n:dn(n),at:Date.now()};else{const A=CHECKIN.arrive;Object.keys(A).forEach(x=>{if(x===k||x===dn(n)||(A[x]&&A[x].n===dn(n)))delete A[x];});}
+  if(on)CHECKIN.arrive[k]=entry||{n:dn(n),at:Date.now()};else{const A=CHECKIN.arrive;Object.keys(A).forEach(x=>{if(x===k||x===dn(n)||(A[x]&&A[x].n===dn(n)))delete A[x];});}
   render();
   if(CLOUD_URL)fetch(ckURL('/arrive/'+k),{method:on?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:on?JSON.stringify(CHECKIN.arrive[k]):undefined}).catch(()=>alert('도착 표시를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
 }
-function myArrive(on){if(!ME)return;if(!on&&!confirm('도착 표시를 취소할까요?'))return;setArrive(ME.n,on);}
-function adminArrive(n){if(!UI.admin)return;setArrive(n,!arrivedAt(n));}
+function myArrive(on){if(!ME)return;if(!on&&!confirm('도착 표시를 취소할까요?'))return;
+  // 관리자 확인이 필요한 모임: 누르면 '확인 대기', 관리자가 확인해야 도착
+  if(on&&needApprove()){setArrive(ME.n,true,{n:dn(ME.n),at:Date.now(),pend:1});return;}
+  setArrive(ME.n,on);}
+function approveArrive(n,ok){if(!UI.admin)return;const a=ckEntry(n);if(!a)return;
+  if(ok)setArrive(n,true,{n:dn(n),at:a.at,ok:Date.now()});else{if(!confirm(`${dn(n)} 님의 도착 요청을 거절할까요?`))return;setArrive(n,false);}}
+function approveAll(){if(!UI.admin)return;const L=todayNames().filter(pendingAt);if(!L.length||!confirm(`확인 대기 ${L.length}명을 모두 도착으로 확인할까요?`))return;L.forEach(n=>approveArrive(n,true));}
+function setStartTime(v){if(!UI.admin)return;v=String(v||'').trim();CHECKIN.start=v;render();if(CLOUD_URL)fetch(ckURL('/start'),{method:v?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:v?JSON.stringify(v):undefined}).catch(()=>{});}
+function adminArrive(n){if(!UI.admin)return;if(pendingAt(n)){approveArrive(n,true);return;}setArrive(n,!arrivedAt(n),needApprove()?{n:dn(n),at:Date.now(),ok:Date.now()}:undefined);}
 function adminArriveAll(on){
   if(!UI.admin)return;const L=todayNames().filter(n=>!!arrivedAt(n)!==on);
   if(!L.length)return;
@@ -848,18 +872,18 @@ function publishToday(){
   const v=JSON.stringify(list.map(dn));if(v===ckLast)return;ckLast=v;
   clearTimeout(ckTimer);ckTimer=setTimeout(()=>{fetch(ckURL('/today'),{method:'PUT',headers:{'Content-Type':'application/json'},body:v}).catch(()=>{ckLast='';});},500);
 }
-function clearCheckin(){CHECKIN={today:[],arrive:{}};ckLast='';if(CLOUD_URL)fetch(ckURL(''),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({today:[]})}).catch(()=>{});}
+function clearCheckin(){const st=CHECKIN.start;CHECKIN={today:[],arrive:{},start:st};ckLast='';if(CLOUD_URL)fetch(ckURL(''),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(st?{today:[],start:st}:{today:[]})}).catch(()=>{});}
 function subscribeCheckin(){
   if(!CLOUD_URL)return;
   const refetch=()=>fetch(ckURL('')).then(r=>r.json()).then(d=>{
-    d=d||{};CHECKIN={today:Array.isArray(d.today)?d.today.filter(Boolean):(d.today?Object.values(d.today):[]),arrive:d.arrive&&typeof d.arrive==='object'?d.arrive:{}};
+    d=d||{};CHECKIN={today:Array.isArray(d.today)?d.today.filter(Boolean):(d.today?Object.values(d.today):[]),arrive:d.arrive&&typeof d.arrive==='object'?d.arrive:{},start:typeof d.start==='string'?d.start:''};
     const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
   }).catch(()=>{});
   refetch();
   if(typeof EventSource==='undefined')return;
   try{const es=new EventSource(ckURL(''));es.addEventListener('put',refetch);es.addEventListener('patch',refetch);}catch(e){}
 }
-const ckDot=(n,clickable)=>{if(!feat('checkin'))return '';const at=arrivedAt(n);return `<span class="ckdot ${at?'on':'off'}${clickable?' tap':''}" title="${at?'도착 '+fmtClock(at):'아직 도착 전'}"${clickable?` onclick='event.stopPropagation();adminArrive(${esc(JSON.stringify(n))})'`:''}></span>`;};
+const ckDot=(n,clickable)=>{if(!feat('checkin'))return '';const at=arrivedAt(n),pd=pendingAt(n);return `<span class="ckdot ${at?'on':pd?'pend':'off'}${clickable?' tap':''}" title="${at?'도착 '+fmtClock(at):pd?'확인 대기 '+fmtClock(pd):'아직 도착 전'}"${clickable?` onclick='event.stopPropagation();adminArrive(${esc(JSON.stringify(n))})'`:''}></span>`;};
 const fmtClock=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 // 오늘 명단: 서버의 참석 명단, 없으면 진행 중인 게임(코트·휴식)에 있는 사람들
 function todayNames(){
@@ -875,21 +899,22 @@ const verTag=()=>`<div class="app-ver">버전 ${APP_VER}</div>`;
 function checkinCardHtml(){
   if(!feat('checkin'))return '';
   if(!loggedIn())return '';
-  const me=ME?ME.n:'',today=todayNames(),inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
-  const arrivedN=today.filter(n=>arrivedAt(n)).length;
+  const me=ME?ME.n:'',today=todayNames(),inList=!!me&&today.includes(me),at=me?arrivedAt(me):0,pd=me?pendingAt(me):0,AP=needApprove();
+  const arrivedN=today.filter(n=>arrivedAt(n)).length,pendL=AP?today.filter(n=>pendingAt(n)):[];
   const btn=!ME?(UI.admin||!feat('memberLogin')?'':`<div class="ck-none"><p class="sub">내 "체육관 도착했어요" 버튼은 회원 로그인(이름 + 휴대폰 번호)을 해야 나와요.</p><button class="ghost small" onclick="UI.view='mlogin';render();window.scrollTo(0,0)">회원 로그인</button></div>`)
     :!today.length?`<p class="sub">관리자가 오늘 참석자 명단을 올리면 여기에 도착 버튼이 나와요.</p>`
     :!inList?`<p class="sub">아직 오늘 참석자 명단에 없어요. 참석하려면 단톡방에 알려 주세요.</p>`
-    :at?`<div class="ck-me on"><span class="ckdot on"></span><b>도착 완료</b><span class="ck-t">${fmtClock(at)}</span><button class="ghost small" onclick="myArrive(false)">취소</button></div>`
+    :at?`<div class="ck-me on"><span class="ckdot on"></span><b>도착 완료</b><span class="ck-t">${fmtClock(at)} 도착${lateTag(at)}</span>${AP?'':'<button class="ghost small" onclick="myArrive(false)">취소</button>'}</div>`
+    :pd?`<div class="ck-me ck-pend"><span class="ckdot pend"></span><b>확인 대기 중</b><span class="ck-t">${fmtClock(pd)}에 누름${lateTag(pd)} · 관리자가 확인하면 도착으로 바뀌어요</span><button class="ghost small" onclick="myArrive(false)">취소</button></div>`
     :`<button class="primary ck-btn" onclick="myArrive(true)">체육관 도착했어요</button>`;
   // 관리자는 이름을 눌러서 누구든 도착/미도착을 바로 바꿔요
   const list=today.length?(UI.admin
-    ?`<p class="sub ck-admin-hint">관리자: 이름을 누르면 도착(초록) ↔ 미도착(빨강)이 바로 바뀌어요.</p><div class="ck-list admin">${today.map(n=>`<button type="button" class="ck-chip ${arrivedAt(n)?'on':'off'}${n===me?' me':''}" onclick='adminArrive(${esc(JSON.stringify(n))})'><span class="ckdot ${arrivedAt(n)?'on':'off'}"></span>${esc(n)}${arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>`:''}</button>`).join('')}</div>
+    ?`${AP?`<label class="ck-start">모임 시작 시각 <input type="time" value="${esc(CHECKIN.start||'')}" onchange="setStartTime(this.value)"> <span>이 시각보다 늦게 누르면 '지각'으로 표시돼요</span></label>`:''}${pendL.length?`<div class="ck-pend"><h3>도착 확인 대기 ${pendL.length}명 · 직접 보고 확인해 주세요</h3>${pendL.map(n=>`<div class="pr-row"><span class="ckdot pend"></span><b>${esc(n)}</b><span>${fmtClock(pendingAt(n))}에 누름${lateTag(pendingAt(n))}</span><button class="small navy" onclick='approveArrive(${esc(JSON.stringify(n))},true)'>확인</button><button class="ghost small danger" onclick='approveArrive(${esc(JSON.stringify(n))},false)'>거절</button></div>`).join('')}${pendL.length>1?'<div class="btns"><button class="ghost small" onclick="approveAll()">모두 확인</button></div>':''}</div>`:''}<p class="sub ck-admin-hint">관리자: 이름을 누르면 도착(초록) ↔ 미도착(빨강)이 바로 바뀌어요.${AP?' 노란색은 회원이 도착을 눌러서 확인을 기다리는 사람이에요 (누르면 확인).':''}</p><div class="ck-list admin">${today.map(n=>`<button type="button" class="ck-chip ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}${n===me?' me':''}" onclick='adminArrive(${esc(JSON.stringify(n))})'><span class="ckdot ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}"></span>${esc(n)}${arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:pendingAt(n)?`<small>대기 ${fmtClock(pendingAt(n))}</small>`:''}</button>`).join('')}</div>
       <div class="btns"><button class="ghost small" onclick="adminArriveAll(true)">모두 도착 처리</button><button class="ghost small" onclick="adminArriveAll(false)">모두 해제</button></div>`
-    :`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,false)}${esc(n)}</span>`).join('')}</div>`):(UI.admin?'<p class="sub">오늘 참석자 명단이 비어 있어요. 참석자를 먼저 넣어 주세요.</p>':'');
+    :`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,false)}${esc(n)}${AP&&arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:AP&&pendingAt(n)?'<small>확인 대기</small>':''}</span>`).join('')}</div>`):(UI.admin?'<p class="sub">오늘 참석자 명단이 비어 있어요. 참석자를 먼저 넣어 주세요.</p>':'');
   const pay=feat('paid')&&ME&&inList?(isPaid(me)?`<div class="ck-me on pay-me"><span class="pay ok">✔ 입금</span><b>회비 입금 완료</b><span class="ck-t">${fmtClock(paidAt(me))}</span></div>`
     :`<button class="ghost ck-pay" onclick="myPaid()">회비 입금했어요</button>`):'';
-  return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}</span>`:''}</div>${btn}${pay}${list}</div>`;
+  return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}${pendL.length?` · 대기 ${pendL.length}`:''}</span>`:''}</div>${AP&&!UI.admin&&CHECKIN.start?`<p class="sub">오늘 시작 시각 ${esc(CHECKIN.start)}</p>`:''}${btn}${pay}${list}</div>`;
 }
 /* ---------- 공지사항 게시판 ---------- */
 const POKEY=CLUB.keyPrefix+'posts-v1',POSEEN=CLUB.keyPrefix+'posts-seen-v1';

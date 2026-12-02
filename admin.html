@@ -86,8 +86,11 @@ const FEATURES=[
   ['roles','역할 배지 (회장·총무 등)',true],
   ['fines','벌금·순위 벌칙',true],
   ['swap','자리 바꾸기 요청',true],
-  ['memberLogin','회원 로그인 (이름+번호)',true]
+  ['memberLogin','회원 로그인 (이름+번호)',true],
+  ['arriveApprove','도착은 관리자 확인 후 인정 + 도착 시각·지각 표시',true]
 ];
+// 새로 생긴 기능은 처음엔 꺼진 상태 (TEAM WAVE만 켜서 만든 기능)
+const FEAT_DEFAULT_OFF={arriveApprove:['wave']};
 const WARM={'--card':'#fbf7ef','--line':'#e2d6c3','--text':'#26131b','--sub':'#7b6a6f','--cream':'#f3eadb','--soft':'#f3ede2'};
 const COOL={'--card':'#f8fbfe','--line':'#d4e3f1','--text':'#0f2236','--sub':'#5d7388','--cream':'#e7f1fa','--soft':'#eef5fb'};
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
@@ -186,7 +189,7 @@ function openClub(code){
    <label>미리보기</label><div class="preview" id="pv"><img id="pv_img" alt=""><div><b id="pv_name"></b><div style="font-size:12px;opacity:.8" id="pv_sub"></div></div></div>
   </div>
   <div class="card"><h2>기능 켜고 끄기</h2><p class="sub">새 기능은 모든 모임에 들어가지만 기본은 꺼져 있고, 여기서 켠 모임만 써요. "준비 중"은 아직 앱에 연결 전이라 켜고 꺼도 화면이 그대로예요.</p>
-   <div class="feats">${FEATURES.map(([k,l,ready])=>`<label><input type="checkbox" id="ft_${k}"${(feats[k]!==undefined?feats[k]:(BUILTIN[code]||!c.settings?true:false))?' checked':''}> ${esc(l)}${ready?'':' <span class="sub">(준비 중)</span>'}</label>`).join('')}</div>
+   <div class="feats">${FEATURES.map(([k,l,ready])=>`<label><input type="checkbox" id="ft_${k}"${(feats[k]!==undefined?feats[k]:FEAT_DEFAULT_OFF[k]?FEAT_DEFAULT_OFF[k].includes(code):(BUILTIN[code]||!c.settings?true:false))?' checked':''}> ${esc(l)}${ready?'':' <span class="sub">(준비 중)</span>'}</label>`).join('')}</div>
   </div>
   <div class="card"><h2>규칙</h2><div class="grid">
     <div><label>여성 급수 보정 (단계)</label><select id="f_fo">${[0,1,2].map(n=>`<option${(s.femaleOffset!=null?s.femaleOffset:1)==n?' selected':''}>${n}</option>`).join('')}</select></div>
