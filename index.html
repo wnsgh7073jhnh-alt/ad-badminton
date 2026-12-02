@@ -708,7 +708,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v67';
+const APP_VER='v68';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -2170,10 +2170,19 @@ function ageText(n){const a=(ROSTER[n]||{}).a;return a?`${a}세`:'';}
 function setupTab(t){UI.setupTab=t;render();window.scrollTo(0,0);}
 function refreshSetup(){render();}
 // 참석자
+// 위쪽 명단이 늘거나 줄어도, 누르고 있는 '선수 목록' 칸이 화면에서 움직이지 않게 스크롤을 맞춰요 (아이폰·안드로이드 모두)
+function keepPickerStill(fn){
+  const anchor=()=>{const b=document.querySelector('.pick');return b?(b.closest('.card')||b):null;};
+  const a=anchor(),before=a?a.getBoundingClientRect().top:null;
+  fn();
+  if(before==null)return;
+  const b=anchor();if(!b)return;
+  const d=b.getBoundingClientRect().top-before;if(Math.abs(d)>0.5)window.scrollBy(0,d);
+}
 function toggleAttend(n){
   const L=attendList(),i=L.indexOf(n);
   if(i>=0)L.splice(i,1);else L.push(n);
-  save();refreshSetup();
+  keepPickerStill(()=>{save();refreshSetup();});
 }
 function attendMove(i,d){const L=attendList(),j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];save();refreshSetup();}
 function attendRemove(i){attendList().splice(i,1);save();refreshSetup();}
