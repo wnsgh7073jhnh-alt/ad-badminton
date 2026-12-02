@@ -708,7 +708,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v68';
+const APP_VER='v69';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -936,11 +936,24 @@ const needApprove=()=>feat('arriveApprove');
 function lateMin(at){const st=CHECKIN.start;if(!at||!st||!/^\d{1,2}:\d{2}$/.test(st))return 0;const [h,m]=st.split(':').map(Number);const d=new Date(at),s0=new Date(at);s0.setHours(h,m,0,0);const diff=Math.floor((d-s0)/60000);return diff>0?diff:0;}
 const lateTag=at=>{const m=needApprove()?lateMin(at):0;return m?`<span class="late">지각 ${m}분</span>`:'';};
 const ckURL=path=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/checkin${path}.json`;
+// 방금 누른 도착 변경은 서버에 확실히 반영될 때까지 기억해요.
+// (그 사이에 예전 값이 도착하면 화면이 되돌아가서 '두 번 눌러야 되는' 것처럼 보였어요)
+const CK_LOCAL={};
+function overlayLocalArrive(){
+  const now=Date.now(),A=CHECKIN.arrive=CHECKIN.arrive||{};
+  Object.keys(CK_LOCAL).forEach(k=>{const L=CK_LOCAL[k];if(now-L.t>15000){delete CK_LOCAL[k];return;}
+    const nm=L.n,same=x=>x===k||x===nm||(A[x]&&A[x].n===nm);
+    if(L.on){const cur=Object.keys(A).find(same);if(cur&&JSON.stringify(A[cur])===JSON.stringify(L.e)){if(L.sent)delete CK_LOCAL[k];return;}Object.keys(A).filter(same).forEach(x=>delete A[x]);A[k]=L.e;}
+    else{const has=Object.keys(A).filter(same);if(!has.length){if(L.sent)delete CK_LOCAL[k];return;}has.forEach(x=>delete A[x]);}
+  });
+}
 function setArrive(n,on,entry){
   const k=ckKey(n);CHECKIN.arrive=CHECKIN.arrive||{};
   if(on)CHECKIN.arrive[k]=entry||{n:dn(n),at:Date.now()};else{const A=CHECKIN.arrive;Object.keys(A).forEach(x=>{if(x===k||x===dn(n)||(A[x]&&A[x].n===dn(n)))delete A[x];});}
+  const L=CK_LOCAL[k]={n:dn(n),on:!!on,e:on?CHECKIN.arrive[k]:null,t:Date.now(),sent:false};
   render();
-  if(CLOUD_URL)fetch(ckURL('/arrive/'+k),{method:on?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:on?JSON.stringify(CHECKIN.arrive[k]):undefined}).catch(()=>alert('도착 표시를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
+  if(CLOUD_URL)fetch(ckURL('/arrive/'+k),{method:on?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:on?JSON.stringify(CHECKIN.arrive[k]):undefined})
+    .then(r=>{if(!r.ok)throw 0;L.sent=true;L.t=Date.now();}).catch(()=>{if(CK_LOCAL[k]===L)delete CK_LOCAL[k];alert('도착 표시를 보내지 못했어요. 인터넷 연결을 확인해 주세요.');});
 }
 function myArrive(on){if(!ME)return;if(!on&&!confirm('도착 표시를 취소할까요?'))return;
   // 관리자 확인이 필요한 모임: 누르면 '확인 대기', 관리자가 확인해야 도착
@@ -971,8 +984,9 @@ function publishToday(){
 function clearCheckin(){const st=CHECKIN.start;CHECKIN={today:[],arrive:{},start:st};ckLast='';if(CLOUD_URL)fetch(ckURL(''),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(st?{today:[],start:st}:{today:[]})}).catch(()=>{});}
 function subscribeCheckin(){
   if(!CLOUD_URL)return;
-  const refetch=()=>fetch(ckURL('')).then(r=>r.json()).then(d=>{
+  const refetch=()=>fetch(ckURL(''),{cache:'no-store'}).then(r=>r.json()).then(d=>{
     d=d||{};CHECKIN={today:Array.isArray(d.today)?d.today.filter(Boolean):(d.today?Object.values(d.today):[]),arrive:d.arrive&&typeof d.arrive==='object'?d.arrive:{},start:typeof d.start==='string'?d.start:''};
+    overlayLocalArrive();
     const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
   }).catch(()=>{});
   refetch();roomWatch('checkin',refetch);
@@ -1069,7 +1083,7 @@ function renderPosts(){
 function subscribePosts(){
   if(!CLOUD_URL)return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/posts.json`;
-  const refetch=()=>fetch(url).then(r=>r.json()).then(d=>{setPosts(d||[]);const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();}).catch(()=>{});
+  const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{setPosts(d||[]);const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();}).catch(()=>{});
   refetch();roomWatch('posts',()=>refetch());
 }
 /* 실시간 연결은 모임 전체에 하나만 열어요.
@@ -1317,7 +1331,7 @@ function myPaid(){
 }
 function subscribePaid(){
   if(!CLOUD_URL)return;let first=true;
-  const refetch=()=>fetch(payURL('')).then(r=>r.json()).then(d=>{
+  const refetch=()=>fetch(payURL(''),{cache:'no-store'}).then(r=>r.json()).then(d=>{
     if(first){first=false;if(!d&&UI.admin&&Object.keys(PAID.names).length){pushPaidAll();return;}}  // 예전에 이 기기에만 있던 입금 체크를 서버로 올려요
     d=d||{};PAID={names:d.names&&typeof d.names==='object'?d.names:{},since:d.since||PAID.since||Date.now()};savePaid();
     const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
