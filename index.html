@@ -388,6 +388,7 @@ table th{font-weight:600}
 .pick.on .gtag{background:transparent;color:var(--cream);border-color:rgba(243,234,219,.6)}
 .pick{border-radius:6px}.pick.on .lv{color:var(--cream)!important;border-color:rgba(243,234,219,.6)}.pick.on .gx{color:var(--cream);border-color:rgba(243,234,219,.6)}
 .notice-banner.big{border-radius:8px}
+.ck-none{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ck-none p{margin:0;flex:1;min-width:200px}
 </style>
 </head>
 <body>
@@ -515,6 +516,7 @@ function renderMLogin(){
   <div class="btns"><button class="primary" onclick="memberLogin()">로그인</button></div>
   <div class="btns"><button class="ghost full" onclick="openAdmin()">관리자로 로그인</button></div>
   <p class="sub" style="text-align:center">한 번 로그인하면 이 기기에서는 다시 묻지 않아요.</p>
+  ${loggedIn()?'<div class="btns"><button class="ghost full" onclick="openMain()">돌아가기</button></div>':''}
   </div></div>`;
 }
 
@@ -619,7 +621,7 @@ let ckTimer=null,ckLast='';
 function publishToday(){
   if(!CLOUD_URL)return;
   let list=null;
-  if(S.phase==='setup'){if(UI.admin)list=attendList();}
+  if(S.phase==='setup'){if(UI.admin){list=attendList();if(!list.length&&!isHost())list=null;}}
   else if(shouldPublish())list=S.players.filter(p=>!isLeft(p));
   if(!list)return;
   const v=JSON.stringify(list.map(dn));if(v===ckLast)return;ckLast=v;
@@ -639,13 +641,15 @@ function subscribeCheckin(){
 const ckDot=(n,clickable)=>{const at=arrivedAt(n);return `<span class="ckdot ${at?'on':'off'}${clickable?' tap':''}" title="${at?'도착 '+fmtClock(at):'아직 도착 전'}"${clickable?` onclick='event.stopPropagation();adminArrive(${esc(JSON.stringify(n))})'`:''}></span>`;};
 const fmtClock=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 function checkinCardHtml(){
-  if(!ME)return '';
-  const me=ME.n,today=CHECKIN.today||[],inList=today.includes(me),at=arrivedAt(me);
+  if(!loggedIn())return '';
+  const me=ME?ME.n:'',today=CHECKIN.today||[],inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
   const arrivedN=today.filter(n=>arrivedAt(n)).length;
-  const btn=!inList?`<p class="sub">아직 오늘 참석자 명단에 없어요. 참석하려면 단톡방에 알려 주세요.</p>`
+  const btn=!ME?`<div class="ck-none"><p class="sub">내 "체육관 도착했어요" 버튼은 회원 로그인(이름 + 휴대폰 번호)을 해야 나와요.${UI.admin?' 관리자는 아래 이름 옆 점을 눌러 대신 켜고 끌 수 있어요.':''}</p><button class="ghost small" onclick="UI.view='mlogin';render();window.scrollTo(0,0)">회원 로그인</button></div>`
+    :!today.length?`<p class="sub">관리자가 오늘 참석자 명단을 올리면 여기에 도착 버튼이 나와요.</p>`
+    :!inList?`<p class="sub">아직 오늘 참석자 명단에 없어요. 참석하려면 단톡방에 알려 주세요.</p>`
     :at?`<div class="ck-me on"><span class="ckdot on"></span><b>도착 완료</b><span class="ck-t">${fmtClock(at)}</span><button class="ghost small" onclick="myArrive(false)">취소</button></div>`
     :`<button class="primary ck-btn" onclick="myArrive(true)">체육관 도착했어요</button>`;
-  const list=today.length?`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,false)}${esc(n)}</span>`).join('')}</div>`:'';
+  const list=today.length?`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,!!UI.admin)}${esc(n)}</span>`).join('')}</div>`:'';
   return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}</span>`:''}</div>${btn}${list}</div>`;
 }
 /* ---------- 공지사항 게시판 ---------- */
@@ -2063,6 +2067,7 @@ if(!loggedIn())UI.view='mlogin';
 render();
 subscribe();
 if(isHost()||S.phase==='play')publishSoon(true);
+if(isHost()||S.phase!=='setup')setTimeout(publishToday,1500);
 
 /* ---------- 앱 설치 (오프라인 지원) ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
