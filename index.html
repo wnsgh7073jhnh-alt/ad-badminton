@@ -694,7 +694,7 @@ async function memberLogin(){
   if(!ok&&CLOUD_URL){
     // 회원 명단(번호는 암호화된 값만)을 서버에서 바로 받아서 확인해요
     msg.textContent='확인하는 중…';
-    try{const r=await fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/members.json`,{cache:'no-store'});list=r.ok?await r.json():null;if(!r.ok)netErr=true;}catch(e){netErr=true;}
+    try{const ac=typeof AbortController!=='undefined'?new AbortController():null;const tm=setTimeout(()=>{if(ac)ac.abort();},10000);const r=await fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/members.json`,{cache:'no-store',signal:ac?ac.signal:undefined});clearTimeout(tm);list=r.ok?await r.json():null;if(!r.ok)netErr=true;}catch(e){netErr=true;}
     let hs=Array.isArray(list)?list:(list&&typeof list==='object'?Object.values(list):[]);
     if(!hs.length&&REMOTE&&Array.isArray(REMOTE.members))hs=REMOTE.members;
     if(hs.length){const h=await memberKey(n,ph);ok=hs.some(m=>m&&m.h===h);}
@@ -708,7 +708,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v66';
+const APP_VER='v67';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -898,7 +898,7 @@ function subscribeShared(){
   if(!CLOUD_URL)return;
   const base=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}`;
   const watch=(path,fn)=>{const url=`${base}/${path}.json`;const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():undefined).then(d=>{if(d!==undefined)fn(d);}).catch(()=>{});
-    refetch();if(typeof EventSource==='undefined')return;try{const es=new EventSource(url);es.addEventListener('put',refetch);es.addEventListener('patch',refetch);}catch(e){}};
+    refetch();roomWatch(path,refetch);};
   watch('roster',applyServerRoster);watch('config',applyServerConfig);
 }
 // 게임을 진행 중인 기기는 진행용 기기 설정을 안 해도 자동으로 공유해요
@@ -975,9 +975,7 @@ function subscribeCheckin(){
     d=d||{};CHECKIN={today:Array.isArray(d.today)?d.today.filter(Boolean):(d.today?Object.values(d.today):[]),arrive:d.arrive&&typeof d.arrive==='object'?d.arrive:{},start:typeof d.start==='string'?d.start:''};
     const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
   }).catch(()=>{});
-  refetch();
-  if(typeof EventSource==='undefined')return;
-  try{const es=new EventSource(ckURL(''));es.addEventListener('put',refetch);es.addEventListener('patch',refetch);}catch(e){}
+  refetch();roomWatch('checkin',refetch);
 }
 const ckDot=(n,clickable)=>{if(!feat('checkin'))return '';const at=arrivedAt(n),pd=pendingAt(n);return `<span class="ckdot ${at?'on':pd?'pend':'off'}${clickable?' tap':''}" title="${at?'도착 '+fmtClock(at):pd?'확인 대기 '+fmtClock(pd):'아직 도착 전'}"${clickable?` onclick='event.stopPropagation();adminArrive(${esc(JSON.stringify(n))})'`:''}></span>`;};
 const fmtClock=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
@@ -1072,24 +1070,33 @@ function subscribePosts(){
   if(!CLOUD_URL)return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/posts.json`;
   const refetch=()=>fetch(url).then(r=>r.json()).then(d=>{setPosts(d||[]);const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();}).catch(()=>{});
-  refetch();
-  if(typeof EventSource==='undefined')return;
-  try{const es=new EventSource(url);es.addEventListener('put',()=>refetch());es.addEventListener('patch',()=>refetch());}catch(e){}
+  refetch();roomWatch('posts',()=>refetch());
+}
+/* 실시간 연결은 모임 전체에 하나만 열어요.
+   (아이폰 Safari는 같은 서버에 동시 연결을 6개까지만 해서, 여러 개 열면 로그인 확인 같은 요청이 멈춰요) */
+const ROOM_WATCH={};let ROOM_ES=null,ROOM_ES_READY=false;const watchT={};
+function roomWatch(key,fn){ROOM_WATCH[key]=fn;}
+function fireWatch(key){const fn=ROOM_WATCH[key];if(!fn)return;clearTimeout(watchT[key]);watchT[key]=setTimeout(fn,250);}
+function openRoomStream(){
+  if(!CLOUD_URL||typeof EventSource==='undefined')return;
+  const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}.json`;
+  try{ROOM_ES=new EventSource(url);}catch(e){return;}
+  const on=ev=>{try{const m=JSON.parse(ev.data);const seg=String(m.path||'/').split('/').filter(Boolean)[0];
+    if(!seg){ // 모임 전체가 한꺼번에 온 경우: 처음 연결 때는 이미 받아 둔 값이라 건너뛰고, 그 뒤엔 해당 칸만 다시 받아요
+      if(!ROOM_ES_READY){ROOM_ES_READY=true;return;}
+      Object.keys((m.data&&typeof m.data==='object')?m.data:ROOM_WATCH).forEach(fireWatch);return;}
+    fireWatch(seg);}catch(e){}};
+  ROOM_ES.addEventListener('put',on);ROOM_ES.addEventListener('patch',on);
+  ROOM_ES.onopen=()=>{CLOUD_STATE='ok';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
+  ROOM_ES.onerror=()=>{CLOUD_STATE='error';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
 }
 function subscribe(){
   subscribeShared();subscribePosts();subscribeCheckin();subscribePaid();
-  if(!CLOUD_URL||typeof EventSource==='undefined')return;
+  if(!CLOUD_URL)return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
-  let es;
-  const refetch=()=>fetch(url).then(r=>r.json()).then(d=>{REMOTE=d;onRemote();}).catch(()=>{});
-  const open=()=>{
-    try{es=new EventSource(url);}catch(e){return;}
-    es.addEventListener('put',ev=>{try{const m=JSON.parse(ev.data);if(m.path==='/'){REMOTE=m.data;onRemote();}else refetch();}catch(e){}});
-    es.addEventListener('patch',()=>refetch());
-    es.onopen=()=>{CLOUD_STATE='ok';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
-    es.onerror=()=>{CLOUD_STATE='error';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
-  };
-  open();
+  const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{REMOTE=d;onRemote();}).catch(()=>{});
+  refetch();roomWatch('live',refetch);
+  openRoomStream();
 }
 // Firebase는 빈 값(null, 빈 배열)을 지워서 보내므로 모양을 다시 맞춰요
 function normRemote(d){
@@ -1315,9 +1322,7 @@ function subscribePaid(){
     d=d||{};PAID={names:d.names&&typeof d.names==='object'?d.names:{},since:d.since||PAID.since||Date.now()};savePaid();
     const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
   }).catch(()=>{});
-  refetch();
-  if(typeof EventSource==='undefined')return;
-  try{const es=new EventSource(payURL(''));es.addEventListener('put',refetch);es.addEventListener('patch',refetch);}catch(e){}
+  refetch();roomWatch('paid',refetch);
 }
 function resetPaid(){
   if(!UI.admin)return;
