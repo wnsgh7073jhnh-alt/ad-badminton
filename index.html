@@ -668,7 +668,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v52';
+const APP_VER='v53';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -2075,7 +2075,7 @@ function pickChipsHtml(){
 function attendHtml(){
   const L=attendList();
   const rows=L.length?L.map((n,i)=>`<div class="ar"><span class="no">${i+1}</span>${ckDot(n,UI.admin)}<span class="an">${esc(n)}</span>${lvBadge(n)}
-    ${payBtn(n)}<span class="rbtns"><button type="button" class="ghost small" title="위로" onclick="attendMove(${i},-1)">▲</button><button type="button" class="ghost small" title="아래로" onclick="attendMove(${i},1)">▼</button><button type="button" class="small danger" title="빼기" onclick="attendRemove(${i})">✕</button></span></div>`).join('')
+    ${payBtn(n)}<span class="rbtns"><button type="button" class="small danger" title="빼기" onclick="attendRemove(${i})">✕</button></span></div>`).join('')
     :'<div class="preview-empty">아래 선수 목록에서 오늘 온 사람을 누르면 1번부터 순서대로 들어가요.</div>';
   return `<div class="card">
   <div class="attendee-head"><h2>오늘 참석자 명단</h2><span class="pills">${L.length?paySummary(L):''}<span class="count-pill">${L.length}명</span></span></div>
