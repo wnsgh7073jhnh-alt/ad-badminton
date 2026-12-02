@@ -499,19 +499,22 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
+const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
     if(UI.mpass)localStorage.setItem(PASSKEY,'1');
     if(UI.admin){if(!localStorage.getItem(ASESSKEY))localStorage.setItem(ASESSKEY,String(Date.now()));}
     else localStorage.removeItem(ASESSKEY);
+    if(['main','admin','history','posts'].includes(UI.view))localStorage.setItem(VIEWKEY,UI.view);
   }catch(e){}
 }
 function restoreLogin(){
   try{
     if(localStorage.getItem(PASSKEY)==='1')UI.mpass=true;
     const t=+localStorage.getItem(ASESSKEY)||0;
-    if(t&&Date.now()-t<ADMIN_TTL){UI.mpass=true;UI.admin=true;UI.view='admin';}
+    if(t&&Date.now()-t<ADMIN_TTL){UI.mpass=true;UI.admin=true;UI.view='main';}
+    // 새로고침 전에 보던 화면으로 돌아가요
+    const v=localStorage.getItem(VIEWKEY);if(UI.mpass&&['main','admin','history','posts'].includes(v)&&(v!=='admin'||UI.admin))UI.view=v;
     else localStorage.removeItem(ASESSKEY);
   }catch(e){}
 }
