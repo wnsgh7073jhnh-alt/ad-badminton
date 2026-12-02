@@ -101,6 +101,16 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .gchip.on{border-color:#16a34a;background:#f0fdf4}
 .gchip a{cursor:pointer}.gchip small{font-size:11px;color:var(--sub);font-weight:700}
 .gx-del{border:0;background:transparent;color:#b91c1c;padding:0 2px;font-size:13px;cursor:pointer;box-shadow:none}
+.posts-wrap{max-width:760px;margin:0 auto}
+.posts-wrap textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);background:#fffdf8;resize:vertical}
+.post{padding:12px 0;border-bottom:1px solid var(--line)}.post:last-child{border-bottom:0}
+.post-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.post-t{font-weight:700;font-size:16px}.post-d{font-size:12px;color:var(--sub)}
+.post-b{margin-top:6px;font-size:15px;line-height:1.6;color:#3a2a30;word-break:keep-all;overflow-wrap:anywhere}
+.post-a{display:flex;gap:6px;margin-top:8px}
+.pin{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--navy);color:var(--navy);border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:2px}
+.post.pinned{background:#f6efe2;margin:0 -18px;padding:12px 18px}
+.newdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d23b3b;margin-left:2px;align-self:flex-start}
 .navtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.22);padding:6px;border-radius:16px;margin-bottom:16px}
 .navtabs button{border:0;border-radius:12px;padding:14px 8px;font-size:17px;font-weight:800;background:transparent;color:var(--cream);box-shadow:none}
 .navtabs button.on{background:var(--cream);color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -289,6 +299,85 @@ tr.exempt{background:var(--green-weak)}
 @media(min-width:760px) and (max-width:1000px) and (orientation:portrait){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1000px){.cols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.cols.setup-cols{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}}
 @media(max-width:480px){main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.logo{width:44px;height:44px;border-radius:12px}h1{font-size:17px!important;line-height:1.25}.brand h1{white-space:normal;word-break:keep-all}.topbar{gap:8px}.brand-sub{font-size:10px;letter-spacing:2px}.topbar button.small{padding:7px 9px;font-size:12.5px}.pr{padding:6px 7px;gap:6px}.topbar .lbl{display:none}.topbar button.small{font-size:17px;padding:8px 11px}.pr{flex-wrap:wrap}.pr .pctl{width:100%;padding-left:36px}.pr .pctl select{flex:1}.plist-head{display:none}.mr .pctl{width:100%;padding-left:38px}.mr .pctl select{flex:1}.tabs button{font-size:14px;padding:11px 6px}.pr select{padding:7px 4px}.card{padding:15px;border-radius:15px}h1{font-size:20px}.row{gap:8px}.team{gap:7px}.team input{width:76px}.names{font-size:13px}}
+
+/* ===== 테마 v2: 차분한 클럽 스타일 ===== */
+:root{--bg:#6e1233;--bg-deep:#5c0e2a;--card:#fbf7ef;--line:#e2d6c3;--text:#26131b;--sub:#7b6a6f;--navy:#6e1233;--cream:#f3eadb;--soft:#f3ede2;--shadow:none}
+body::before{background:var(--bg)}
+body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.1px}
+h1{font-weight:700;letter-spacing:-.3px}
+.brand-sub{font-weight:600;letter-spacing:3px;color:rgba(243,234,219,.55)}
+.logo{border-radius:10px;box-shadow:none;outline:1px solid rgba(243,234,219,.25)}
+h2{font-size:15px;font-weight:700;color:var(--text);letter-spacing:0;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.card{border-radius:8px;box-shadow:none;border-color:var(--line);padding:16px 18px}
+.stack .card{padding:14px 16px}
+button{border-radius:6px;font-weight:600;transition:background .12s,border-color .12s;box-shadow:none}
+button:active{transform:none;filter:brightness(.95)}
+button.primary,button.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+button.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+button.ghost:hover{background:var(--soft)}
+button.danger,button.ghost.danger{background:transparent;color:#a3241c;border-color:#e3c1bc}
+input,select,textarea{border-radius:6px!important}
+.topbar button{display:inline-flex;align-items:center;gap:6px}
+.topbar button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.topbar button.navy{background:var(--cream);color:var(--navy);border-color:var(--cream)}
+.topbar button.ghost{background:transparent;color:var(--cream);border-color:rgba(243,234,219,.35)}
+.topbar button.ghost:hover{background:rgba(255,255,255,.06)}
+.topbar button.admin-on{background:#e9c46a;border-color:#e9c46a;color:#3b2506}
+@media(max-width:480px){.topbar button.small{padding:9px 10px}.topbar button svg{width:19px;height:19px}}
+/* 배지·태그 */
+.lv{border-radius:3px;font-weight:700;padding:0 4px;background:transparent!important;border:1px solid currentColor;font-size:10px}
+.lv.M{color:#2f5c9e}.lv.F{color:#a8336a}
+.fx,.gx{border-radius:3px;font-weight:700}
+.fx{background:var(--navy);color:var(--cream)}.gx{background:transparent;color:#8a6a1f;border:1px solid #d9c38f}
+.count-pill{border-radius:4px;background:var(--soft);color:var(--sub);font-weight:700}
+.pay-pill{background:transparent;border:1px solid #e3c1bc;color:#a3241c}.pay-pill.all{border-color:#a9d3b6;color:#1f6b3d;background:transparent}
+.tag{border-radius:4px;font-weight:700}
+/* 입금 */
+.pay{border-radius:4px;font-weight:700;font-size:12.5px;padding:5px 9px}
+.pay.ok{background:#1f7a46;border-color:#1f7a46;color:#fff}
+.pay.bad{background:#fff;border-color:#e3c1bc;color:#a3241c}
+.paycell{border-radius:6px}
+.paycell.ok{background:#f2f8f3;border-color:#bfdcc8}.paycell.no{background:#fff;border-color:var(--line)}
+/* 목록·탭 */
+.ar .no,.mr .no,.pr .no{border-radius:4px;background:transparent;color:var(--sub);border:1px solid var(--line);font-weight:600}
+.tabs button{border-radius:6px;font-weight:600}
+.tabs button.on{font-weight:700}
+.tabs button span{border-radius:3px}
+.navtabs{border-radius:8px}
+.court{border-radius:6px;background:#f6f0e5}
+.rest-box{border-radius:6px;background:#fbf3e2;border-color:#ead6ae;color:#6b4a12}
+.hint{border-radius:6px;background:#eef4ef;color:#1f5a37}
+/* 관리자 바 */
+.admin-bar{border-radius:8px;background:var(--cream);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.ab-title{font-size:17px;font-weight:700}
+.ab-btns button{background:#fff;border-color:var(--line);color:var(--text)}
+.ab-btns button.primary-lite{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ab-warn{color:#8a3b12;font-weight:600}
+/* 진행 현황 */
+.live-head{margin-bottom:12px}
+.lh-title{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.lh-sub{font-weight:500;opacity:.75}
+.me-chip{border-radius:6px;background:transparent;border:1px solid rgba(243,234,219,.35);font-weight:600}
+.live-head .ab-btns button{background:transparent;color:var(--cream);border-color:rgba(243,234,219,.35)}
+.live-box{border-radius:8px;background:#4a0c22;box-shadow:none}
+.live-round{font-size:19px;font-weight:700}
+.bd-chip{border-radius:4px}
+.bd-rest{border-radius:6px!important;background:#e9c46a;color:#3b2506;font-weight:700}
+.bcourt{border-radius:2px;box-shadow:none}
+.bslot span{border-radius:3px;font-weight:700}
+.bteam{border-radius:3px}
+.mystatus{border-radius:6px;box-shadow:none;border:1px solid var(--line)}
+.mystatus.play{border-left:4px solid #1f7a46}.mystatus.rest{border-left:4px solid #c99a2e}
+.notice-banner{border-radius:8px;background:#e9c46a;color:#2f1d04;box-shadow:none;font-weight:700}
+.notice-banner .nb-ic{font-size:12px!important;font-weight:800;letter-spacing:1px;background:#2f1d04;color:#e9c46a;border-radius:3px;padding:3px 7px;align-self:flex-start;margin-top:4px}
+.notice-banner.big .nb-ic{font-size:13px!important}
+.nbtns button{border-radius:6px;font-weight:600}
+.swap-hint{font-weight:500}
+.login-logo img{border-radius:14px;box-shadow:none}
+.gchip{border-radius:4px}
+table th{font-weight:600}
+.pick{border-radius:6px}.pick.on .lv{color:var(--cream)!important;border-color:rgba(243,234,219,.6)}.pick.on .gx{color:var(--cream);border-color:rgba(243,234,219,.6)}
+.notice-banner.big{border-radius:8px}
 </style>
 </head>
 <body>
@@ -414,7 +503,7 @@ function renderMLogin(){
   <label>휴대폰 번호</label><input id="mPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" onkeydown="mKey(event)">
   <div class="msg" id="mMsg"></div>
   <div class="btns"><button class="primary" onclick="memberLogin()">로그인</button></div>
-  <div class="btns"><button class="ghost full" onclick="openAdmin()">⚙️ 관리자로 로그인</button></div>
+  <div class="btns"><button class="ghost full" onclick="openAdmin()">관리자로 로그인</button></div>
   <p class="sub" style="text-align:center">한 번 로그인하면 이 기기에서는 다시 묻지 않아요.</p>
   </div></div>`;
 }
@@ -439,13 +528,13 @@ function customNotice(){const el=$('noticeText');const t=(el&&el.value||'').trim
 function currentNotice(){return shouldPublish()||!REMOTE?NOTICE:(REMOTE.notice||null);}
 function noticeBanner(big){
   const n=currentNotice();if(!n||!n.text)return '';
-  return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">📢</span><span class="nb-tx">${esc(n.text)}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
+  return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">공지</span><span class="nb-tx">${esc(n.text)}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
 }
 function noticeCardHtml(){
   const n=NOTICE;
   return `<div class="card"><h2>공지 띄우기</h2>
   <p class="sub">누르면 로그인한 모든 사람의 화면 맨 위에 크게 표시돼요.</p>
-  <div class="nbtns"><button onclick="setNotice('☕ 쉬는 시간이에요! 잠시 쉬었다가 다시 시작해요')">☕ 쉬는 시간</button><button onclick="setNotice('🏸 다음 게임 곧 시작해요. 코트로 모여 주세요')">🏸 곧 시작</button><button onclick="setNotice('💧 물 마시고 오세요 (5분)')">💧 5분 휴식</button><button onclick="setNotice('🏁 오늘 운동 끝! 수고하셨어요')">🏁 운동 끝</button></div>
+  <div class="nbtns"><button onclick="setNotice('쉬는 시간이에요! 잠시 쉬었다가 다시 시작해요')">쉬는 시간</button><button onclick="setNotice('다음 게임 곧 시작해요. 코트로 모여 주세요')">곧 시작</button><button onclick="setNotice('물 마시고 오세요 (5분)')">5분 휴식</button><button onclick="setNotice('오늘 운동 끝! 수고하셨어요')">운동 끝</button></div>
   <div class="addrow"><input id="noticeText" type="text" maxlength="120" placeholder="직접 입력 (예: 9시에 마무리해요)"><button class="small navy" onclick="customNotice()">띄우기</button></div>
   ${n&&n.text?`<div class="hint">지금 공지: <b>${esc(n.text)}</b> <button class="ghost small" onclick="setNotice(null)">공지 내리기</button></div>`:'<p class="sub">지금 떠 있는 공지가 없어요.</p>'}
   </div>`;
@@ -500,7 +589,52 @@ function cloudStateText(){
   if(!CLOUD_URL)return '⚪ 서버 미연결 (이 기기 안에서만 동작)';
   return {ok:'🟢 실시간 연결됨',connecting:'🟡 연결 중…',error:'🔴 연결 끊김 · 자동으로 다시 연결해요'}[CLOUD_STATE]||'';
 }
+/* ---------- 공지사항 게시판 ---------- */
+const POKEY='badminton-posts-v1',POSEEN='badminton-posts-seen-v1';
+let POSTS=(()=>{try{return JSON.parse(localStorage.getItem(POKEY)||'[]')||[];}catch(e){return [];}})();
+function normPosts(v){const a=Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);return a.filter(x=>x&&x.id&&(x.t||x.b)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);}
+function setPosts(v,push){
+  POSTS=normPosts(v);try{localStorage.setItem(POKEY,JSON.stringify(POSTS));}catch(e){}
+  if(push&&CLOUD_URL)fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/posts.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(POSTS)}).catch(()=>alert('공지사항을 서버에 올리지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+const hasNewPost=()=>{let seen=0;try{seen=+localStorage.getItem(POSEEN)||0;}catch(e){}return POSTS.some(p=>p.at>seen);};
+function markPostsSeen(){try{localStorage.setItem(POSEEN,String(Date.now()));}catch(e){}}
+function openPosts(){UI.view='posts';UI.postEdit=null;markPostsSeen();render();window.scrollTo(0,0);}
+function savePost(){
+  if(!UI.admin)return;
+  const t=($('postT').value||'').trim().slice(0,80),b=($('postB').value||'').trim().slice(0,2000),pin=$('postPin').checked;
+  if(!t&&!b){alert('제목이나 내용을 입력해 주세요.');return;}
+  const id=UI.postEdit||(Date.now()+'-'+Math.random().toString(36).slice(2,6));
+  const old=POSTS.find(x=>x.id===id);
+  const list=POSTS.filter(x=>x.id!==id);list.push({id,t,b,pin,at:old?old.at:Date.now(),ed:old?Date.now():0});
+  UI.postEdit=null;setPosts(list,true);markPostsSeen();render();
+}
+function editPost(id){UI.postEdit=id;render();const el=$('postT');if(el)el.focus();}
+function deletePost(id){if(!UI.admin||!confirm('이 공지사항을 지울까요?'))return;setPosts(POSTS.filter(x=>x.id!==id),true);render();}
+function renderPosts(){
+  const ed=UI.postEdit?POSTS.find(x=>x.id===UI.postEdit):null;
+  const form=UI.admin?`<div class="card"><h2>${ed?'공지사항 수정':'공지사항 쓰기'}</h2>
+    <input id="postT" type="text" maxlength="80" placeholder="제목" value="${esc(ed?ed.t:'')}">
+    <textarea id="postB" rows="5" maxlength="2000" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px">${esc(ed?ed.b:'')}</textarea>
+    <label class="chk"><input type="checkbox" id="postPin"${ed&&ed.pin?' checked':''}> 맨 위에 고정</label>
+    <div class="btns"><button class="primary" onclick="savePost()">${ed?'수정 저장':'올리기'}</button>${ed?'<button class="ghost" onclick="UI.postEdit=null;render()">취소</button>':''}</div></div>`:'';
+  const list=POSTS.length?POSTS.map(x=>`<article class="post${x.pin?' pinned':''}">
+      <div class="post-h"><span class="post-t">${x.pin?'<span class="pin">고정</span>':''}${esc(x.t||'(제목 없음)')}</span><span class="post-d">${fmtTime(x.at)}${x.ed?' · 수정됨':''}</span></div>
+      ${x.b?`<div class="post-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}
+      ${UI.admin?`<div class="post-a"><button class="ghost small" onclick="editPost('${x.id}')">수정</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`:''}
+    </article>`).join(''):'<p class="sub">아직 올라온 공지사항이 없어요.</p>';
+  return `<div class="posts-wrap">${form}<div class="card"><h2>공지사항</h2>${list}</div></div>`;
+}
+function subscribePosts(){
+  if(!CLOUD_URL)return;
+  const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/posts.json`;
+  const refetch=()=>fetch(url).then(r=>r.json()).then(d=>{setPosts(d||[]);const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();}).catch(()=>{});
+  refetch();
+  if(typeof EventSource==='undefined')return;
+  try{const es=new EventSource(url);es.addEventListener('put',()=>refetch());es.addEventListener('patch',()=>refetch());}catch(e){}
+}
 function subscribe(){
+  subscribePosts();
   if(!CLOUD_URL||typeof EventSource==='undefined')return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   let es;
@@ -603,8 +737,8 @@ function handleSwapReq(){
 }
 function myStatus(d,me){
   if(!me||!d||!d.courts||!d.courts.length)return '';
-  for(const c of d.courts)for(let i=0;i<2;i++)if((c.teams[i]||[]).some(m=>dn(m.n)===me))return `<div class="mystatus play">🏸 <b>${esc(me)}</b> 님은 <b>${c.name} ${c.tn[i]}번 팀</b>이에요</div>`;
-  if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest">😴 <b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
+  for(const c of d.courts)for(let i=0;i<2;i++)if((c.teams[i]||[]).some(m=>dn(m.n)===me))return `<div class="mystatus play"><b>${esc(me)}</b> 님은 <b>${c.name} ${c.tn[i]}번 팀</b>이에요</div>`;
+  if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest"><b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
   return '';
 }
 function liveSection(d,withRank){try{return liveSection_(d,withRank);}catch(e){console.error(e);return '<div class="live-box"><div class="live-empty">진행 상황을 불러오는 중이에요…</div></div>';}}
@@ -612,8 +746,8 @@ function liveSection_(d,withRank){
   SWAP_LOCAL=!!(d&&d.local&&d.live&&S.phase==='play'&&S.current&&UI.view==='main'&&UI.editIdx==null);
   SWAP_ON=SWAP_LOCAL||!!(d&&!d.local&&d.live&&UI.admin&&UI.view==='main'&&CLOUD_URL);
   d=d||{};const me=ME&&ME.n;
-  const head=`<div class="live-head"><div><div class="lh-title">🏸 게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
-    <div class="ab-btns">${loggedIn()?`<span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
+  const head=`<div class="live-head"><div><div class="lh-title">게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
+    <div class="ab-btns">${loggedIn()?`<span class="me-chip">${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
   let body;
   if(!d.courts||!d.courts.length){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
@@ -621,8 +755,8 @@ function liveSection_(d,withRank){
     const courts=d.courts.map(c=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
       return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me)}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me)}</div></div>`;}).join('');
     body=`<div class="live-round"><span>${d.no}라운드</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
-      ${SWAP_ON?`<div class="swap-hint">${UI.swapSel?`<b>${esc(UI.swapSel)}</b> 님과 바꿀 사람을 눌러 주세요 · <a onclick="pickSwap(null)">취소</a>`:'✋ 이름을 누르고, 바꿀 사람을 누르면 자리가 바뀌어요 (휴식자 포함)'}</div>`:''}
-      ${(d.rest||[]).length?`<div class="bd-rest">😴 휴식 · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'>${esc(dn(m.n))} <small>${lvLabel(m)}</small></span>`:`${esc(dn(m.n))} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
+      ${SWAP_ON?`<div class="swap-hint">${UI.swapSel?`<b>${esc(UI.swapSel)}</b> 님과 바꿀 사람을 눌러 주세요 · <a onclick="pickSwap(null)">취소</a>`:'이름을 누르고, 바꿀 사람을 누르면 자리가 바뀌어요 (휴식자 포함)'}</div>`:''}
+      ${(d.rest||[]).length?`<div class="bd-rest">휴식 · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'>${esc(dn(m.n))} <small>${lvLabel(m)}</small></span>`:`${esc(dn(m.n))} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
       <div class="live-courts">${courts}</div>`;
   }
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${d.uneven?'평균':'합계'}</th><th>경기</th></tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}</td><td class="total">${x.v}</td><td>${x.g}</td></tr>`).join('')}</table></div></div>`:'';
@@ -634,13 +768,13 @@ function mainLiveData(){
   if(S.phase!=='setup'){const keep=REMOTE;REMOTE=null;const d=liveData();REMOTE=keep;return d;}
   return liveData();
 }
-function liveHeadOnly(){return `<div class="live-head"><div></div><div class="ab-btns"><span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button></div></div>`;}
+function liveHeadOnly(){return `<div class="live-head"><div></div><div class="ab-btns"><span class="me-chip">${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button></div></div>`;}
 function openMain(){UI.view='main';render();window.scrollTo(0,0);}
 function openLive(){openMain();}
 function hostCardHtml(){
   return `<div class="card"><h2>실시간 공유</h2>
   <p class="sub" id="cloudState">${cloudStateText()}</p>
-  ${isHost()?`<div class="hint">✅ 이 기기가 <b>진행용 기기</b>예요. 여기서 추첨·점수·공지를 하면 로그인한 모든 사람에게 실시간으로 보여요.</div><div class="btns"><button class="ghost small" onclick="setHost(false)">진행용 기기 해제</button></div>`
+  ${isHost()?`<div class="hint">이 기기가 <b>진행용 기기</b>예요. 여기서 추첨·점수·공지를 하면 로그인한 모든 사람에게 실시간으로 보여요.</div><div class="btns"><button class="ghost small" onclick="setHost(false)">진행용 기기 해제</button></div>`
     :`<p class="sub">모임을 진행하는 패드에서 아래 버튼을 한 번 눌러 주세요. 그 기기의 진행 상황이 모두에게 공유돼요.</p><div class="btns"><button class="primary" onclick="setHost(true)">이 기기를 진행용 기기로 설정</button></div>`}
   </div>`;
 }
@@ -707,7 +841,7 @@ let PAID=loadPaid();
 function savePaid(){try{localStorage.setItem(PKEY,JSON.stringify(PAID));}catch(e){}}
 const isPaid=n=>!!PAID.names[n];
 function togglePaid(n){
-  if(!UI.admin){alert('입금 체크는 관리자 메뉴에서 할 수 있어요. 오른쪽 위 ⚙️ 관리자를 눌러 로그인해 주세요.');return;}
+  if(!UI.admin){alert('입금 체크는 관리자 메뉴에서 할 수 있어요. 오른쪽 위 관리자를 눌러 로그인해 주세요.');return;}
   if(isPaid(n))delete PAID.names[n];else PAID.names[n]=Date.now();
   savePaid();render();
 }
@@ -743,7 +877,7 @@ function payCardHtml(list,title,noReset){
   <div class="paygrid">${list.map(n=>`<div class="paycell ${isPaid(n)?'ok':'no'}"><span class="pn">${esc(n)}</span>${payBtn(n)}</div>`).join('')}</div>
   ${unpaid.length?`<p class="sub">미입금 ${unpaid.length}명: ${unpaid.map(esc).join(', ')}</p>`:'<p class="sub" style="color:var(--green);font-weight:700">모두 입금했어요 ✔</p>'}
   ${noReset?'':UI.admin?`${resetBtns()}<p class="sub">마지막 초기화: ${fmtTime(PAID.since)}</p>`
-    :'<p class="sub">입금 체크와 초기화는 ⚙️ 관리자 메뉴에서 할 수 있어요.</p>'}</div>`;
+    :'<p class="sub">입금 체크와 초기화는 관리자 메뉴에서 할 수 있어요.</p>'}</div>`;
 }
 const canEdit=n=>UI.admin||!isFixed(n);
 function fixedBadge(n){return isFixed(n)?'<span class="fx" title="고정 멤버">고정</span>':isRegularGuest(n)?`<span class="gx" title="자주 오는 게스트">단골 게스트 ${guestVisits(n)}회</span>`:'<span class="gx" title="게스트 (초기화하면 지워져요)">게스트</span>';}
@@ -1046,7 +1180,7 @@ function markLeft(i){
   const p=S.players[i],c=S.current,inGame=!!(c&&c.assign[p]!=null);
   if(inGame&&c.orig){alert('지금은 지난 라운드 점수를 다시 입력하는 중이에요. 먼저 점수를 저장하거나 돌아가기를 취소한 뒤 이탈 처리해 주세요.');return;}
   let m=`${p} 님을 이탈 처리할까요?\n다음 추첨부터 빠지고, 지금까지 기록은 경기당 평균 점수로 순위에 남아요.`;
-  if(inGame)m+=`\n\n⚠️ ${p} 님이 이번 라운드 경기에 배정돼 있어서, 이번 라운드는 남은 인원으로 다시 추첨돼요.\n(경기 도중 다친 거라면 취소를 누르고 점수를 먼저 저장해 주세요.)`;
+  if(inGame)m+=`\n\n${p} 님이 이번 라운드 경기에 배정돼 있어서, 이번 라운드는 남은 인원으로 다시 추첨돼요.\n(경기 도중 다친 거라면 취소를 누르고 점수를 먼저 저장해 주세요.)`;
   if(!confirm(m))return;
   S.left[p]=S.rounds.length;
   if(c){
@@ -1326,7 +1460,7 @@ function boardRankHtml(){
   if(!S.rounds.length)return '<div class="bd-empty">아직 저장된 라운드가 없어요.</div>';
   const list=ranking(),u=uneven(),done=S.phase==='done',medal=['🥇','🥈','🥉'];
   return `<div class="bd-rank">${list.map(x=>`<div class="brank-row${S.exempt.includes(x.rank)?' ex':''}">
-    <span class="br-rank">${x.rank<=3?medal[x.rank-1]:x.rank}</span>
+    <span class="br-rank">${x.rank}</span>
     <span class="br-name">${esc(x.name)}${x.left?'<small>이탈</small>':''}</span>
     <span class="br-score">${u?x.avg.toFixed(1):x.total}<small>${u?'평균':'점'}</small></span>
     ${u?`<span class="br-sub">${x.games}경기</span>`:''}${done?`<span class="br-sub">${won(x.fee)}</span>`:''}
@@ -1348,7 +1482,7 @@ function renderDisplay(){
       chip=d.live?'경기 중':(done?'마지막 라운드':'결과');chipCls=d.live?'live':'';
       let courts='';
       for(let k=0;k<T/2;k++)courts+=boardCourt(r,k,d.live);
-      body=(rest.length?`<div class="bd-rest">😴 휴식 · ${rest.map(esc).join(' · ')}</div>`:'')+`<div class="bd-courts" id="bcourts">${courts}</div>`;
+      body=(rest.length?`<div class="bd-rest">휴식 · ${rest.map(esc).join(' · ')}</div>`:'')+`<div class="bd-courts" id="bcourts">${courts}</div>`;
       if(d.live){
         const filled=Array.from({length:T},(_,i)=>r.scores[i+1]).filter(hasVal).length;
         foot=filled===T?`<button class="bd-main" onclick="boardSave()">${d.no}라운드 점수 저장</button>`
@@ -1590,7 +1724,7 @@ function attendHtml(){
 function membersHtml(){
   const M=members();
   const rows=M.length?M.map((n,i)=>{const x=ROSTER[n],q=esc(JSON.stringify(n));
-    if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">🔒</span></div>`;
+    if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">잠김</span></div>`;
     return `<div class="mr"><span class="no">${i+1}</span>
     <span class="mn">${esc(n)}${fixedBadge(n)}</span>
     <input class="age-in" type="number" inputmode="numeric" min="1" max="129" placeholder="나이" value="${x.a??''}" onchange='memSet(${esc(JSON.stringify(n))},"a",this.value)'>
@@ -1603,7 +1737,7 @@ function membersHtml(){
   return `<div class="card">
   <div class="attendee-head"><h2>${UI.admin?'고정 멤버 등록':'게스트 등록'}</h2>${UI.admin?'':'<span class="count-pill">일반 모드</span>'}</div>
   ${UI.admin?'<div class="hint"><b>고정 멤버</b>로 등록한 사람은 계속 남아 있고, 관리자만 고치거나 지울 수 있어요. 체크를 풀면 게스트(오늘만)로 등록돼요.</div>'
-    :'<div class="hint">여기서 등록하면 <b>게스트</b>(오늘만)로 들어가고, 새 모임을 시작하면 지워져요. 고정 멤버 등록·수정은 오른쪽 위 <b>⚙️ 관리자</b> 메뉴에서 할 수 있어요.</div>'}
+    :'<div class="hint">여기서 등록하면 <b>게스트</b>(오늘만)로 들어가고, 새 모임을 시작하면 지워져요. 고정 멤버 등록·수정은 오른쪽 위 <b>관리자</b> 메뉴에서 할 수 있어요.</div>'}
   <div class="memform">
     <div class="mf-name"><label>이름</label><input id="memName" type="text" autocomplete="off" enterkeyhint="done" placeholder="예) 김철수" onkeydown="memKey(event)"></div>
     <div class="mf-age"><label>나이</label><input id="memAge" type="number" inputmode="numeric" placeholder="나이" onkeydown="memKey(event)"></div>
@@ -1630,7 +1764,7 @@ function setupLeftHtml(){return UI.setupTab==='members'?membersHtml():attendHtml
 function previewInfo(){}
 function renderSetup(){
   const tab=UI.setupTab==='members'?'members':'attend';
-  return `<div class="tabs"><button class="${tab==='attend'?'on':''}" onclick="setupTab('attend')">📋 오늘 참석자 명단 <span>${attendList().length}</span></button><button class="${tab==='members'?'on':''}" onclick="setupTab('members')">👤 선수 등록 · 관리 <span>${members().length}</span></button></div>
+  return `<div class="tabs"><button class="${tab==='attend'?'on':''}" onclick="setupTab('attend')">오늘 참석자 명단 <span>${attendList().length}</span></button><button class="${tab==='members'?'on':''}" onclick="setupTab('members')">선수 등록 · 관리 <span>${members().length}</span></button></div>
   <div class="cols setup-cols"><div class="col" id="setupLeft">${setupLeftHtml()}</div>
   <div class="col"><div class="card">
   <h2>경기 방식</h2>
@@ -1665,18 +1799,18 @@ function courtsHtml(assign,scores,handler){
 function renderRound(){
   const c=S.current,rest=c.rest||[],rn=S.rounds.length+1,again=!!c.orig;
   let h=`<div class="card"><h2>${rn}라운드 ${again?'점수 다시 입력':'추첨 결과'}</h2>`;
-  if(rest.length)h+=`<div class="rest-box">😴 이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
+  if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
   h+=courtsHtml(c.assign,c.scores,'setScore');
   const back=again?'← 돌아가기 취소':(S.rounds.length?'← 추첨 취소':'← 설정으로 돌아가기');
   return h+`<p class="sub">경기가 끝나면 팀 점수만 입력하세요. 팀원 모두에게 같은 점수가 기록돼요.</p>
   <div class="msg" id="msg"></div>
   <div class="btns"><button class="primary" onclick="saveRound()">${rn}라운드 점수 저장</button></div>
-  <div class="btns"><button class="ghost" onclick="cancelDraw()">${back}</button><button class="ghost" onclick="redraw()">🔄 다시 추첨</button><button class="ghost" onclick="toggleManage()">⚙️ 참석자 · 설정</button></div></div>`;
+  <div class="btns"><button class="ghost" onclick="cancelDraw()">${back}</button><button class="ghost" onclick="redraw()">다시 추첨</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div></div>`;
 }
 function renderEdit(){
   const i=UI.editIdx,r=S.rounds[i];
   let h=`<div class="card"><h2>${i+1}라운드 점수 수정</h2>`;
-  if((r.rest||[]).length)h+=`<div class="rest-box">😴 이 라운드 휴식: <b>${r.rest.map(esc).join(', ')}</b></div>`;
+  if((r.rest||[]).length)h+=`<div class="rest-box">이 라운드 휴식: <b>${r.rest.map(esc).join(', ')}</b></div>`;
   h+=courtsHtml(r.assign,UI.editScores,'setEditScore');
   return h+`<p class="sub">팀 배정은 그대로 두고 점수만 바뀌어요.</p><div class="msg" id="msg"></div>
   <div class="btns"><button class="primary" onclick="saveEdit()">수정 저장</button></div>
@@ -1684,10 +1818,10 @@ function renderEdit(){
 }
 function fairHint(){
   const n=active().length;
-  if(n<4)return `<div class="rest-box">⚠️ 남은 인원이 ${n}명이라 더 이상 추첨할 수 없어요. 이탈 처리를 되돌리거나 모임을 종료해 주세요.</div>`;
+  if(n<4)return `<div class="rest-box">남은 인원이 ${n}명이라 더 이상 추첨할 수 없어요. 이탈 처리를 되돌리거나 모임을 종료해 주세요.</div>`;
   if(!uneven())return '';
   const k=roundsUntilEven();
-  if(k===0)return `<div class="hint">✅ 지금은 남아 있는 사람 모두가 같은 경기 수를 뛰었어요. 여기서 끝내는 게 가장 공정해요.</div>`;
+  if(k===0)return `<div class="hint">지금은 남아 있는 사람 모두가 같은 경기 수를 뛰었어요. 여기서 끝내는 게 가장 공정해요.</div>`;
   if(k)return `<div class="hint">ℹ️ 남아 있는 사람 모두가 같은 경기 수가 되려면 <b>${S.rounds.length+k}라운드</b>에서 끝내면 돼요 (${k}라운드 더). 중간에 끝내도 경기당 평균 점수로 순위를 매기니까 괜찮아요.</div>`;
   return `<div class="hint">ℹ️ 사람마다 경기 수가 달라서 경기당 평균 점수로 순위를 매겨요.</div>`;
 }
@@ -1696,7 +1830,7 @@ function renderBetween(){
   return `<div class="card"><h2>${n}라운드 저장 완료</h2>${fairHint()}
   ${canDraw?`<div class="btns"><button class="primary" onclick="draw()">${n+1}라운드 추첨</button></div>`:''}
   <div class="btns"><button class="full" onclick="finish()">모든 라운드 종료 · 순위 보기</button></div>
-  <div class="btns"><button class="ghost" onclick="goBackLast()">← ${n}라운드로 돌아가기</button><button class="ghost" onclick="toggleManage()">⚙️ 참석자 · 설정</button></div>
+  <div class="btns"><button class="ghost" onclick="goBackLast()">← ${n}라운드로 돌아가기</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>
   <div class="edit-rounds"><span class="sub">라운드 점수 수정:</span>${S.rounds.map((_,i)=>`<button class="ghost small" onclick="openEdit(${i})">${i+1}R</button>`).join('')}</div></div>`;
 }
 function renderManage(){
@@ -1737,7 +1871,7 @@ function renderLiveRank(){
   const list=ranking(),u=uneven(),medal=['🥇','🥈','🥉'];
   let h=`<div class="card"><div class="attendee-head"><h2>현재 순위</h2><span class="count-pill">${S.rounds.length}라운드 기준</span></div>
   <div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${u?'평균':'합계'}</th>${u?'<th>합계</th>':''}<th>경기</th><th>승</th><th>예상 입금</th></tr>`;
-  list.forEach(x=>{h+=`<tr class="${S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank<=3?medal[x.rank-1]:x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
+  list.forEach(x=>{h+=`<tr class="${S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
     <td class="total">${u?x.avg.toFixed(1):x.total}</td>${u?`<td>${x.total}</td>`:''}<td>${x.games}</td><td>${wins(x.name)}</td><td>${won(x.fee)}</td></tr>`;});
   return h+`</table></div><p class="sub">점수를 저장할 때마다 바로 바뀌어요. ${u?'경기 수가 달라서 경기당 평균 점수로 순위를 매겨요. ':''}초록색 줄은 지금 기준 면제 등수(${fmtRanks(S.exempt)}위)예요.</p></div>`;
 }
@@ -1809,8 +1943,8 @@ function renderAdmin(){
   const today=S.phase==='setup'?attendList():S.players.filter(n=>!isLeft(n));
   const others=members().filter(n=>isFixed(n)&&!today.includes(n));
   const fixedN=members().filter(isFixed).length;
-  return `<div class="admin-bar"><div><div class="ab-title">⚙️ 관리자 메뉴</div><div class="ab-sub">고정 멤버 ${fixedN}명 · 오늘 입금 ${today.filter(isPaid).length}/${today.length}</div>${usingDefaultPw()?'<div class="ab-warn">⚠️ 처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}</div>
-    <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="lockAdmin()">🔒 잠그고 나가기</button></div></div>
+  return `<div class="admin-bar"><div><div class="ab-title">관리자 메뉴</div><div class="ab-sub">고정 멤버 ${fixedN}명 · 오늘 입금 ${today.filter(isPaid).length}/${today.length}</div>${usingDefaultPw()?'<div class="ab-warn">처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}</div>
+    <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="lockAdmin()">잠그고 나가기</button></div></div>
   <div class="cols"><div class="col">${today.length?payCardHtml(today,S.phase==='setup'?'입금 관리 · 오늘 참석자':'입금 관리 · 오늘 모임'):'<div class="card"><h2>입금 관리</h2><p class="sub">오늘 참석자 명단이 비어 있어요. 아래 고정 멤버 입금은 바로 체크할 수 있어요.</p></div>'}
   ${others.length?payCardHtml(others,'그 외 고정 멤버 입금',true):''}
   ${noticeCardHtml()}${hostCardHtml()}
@@ -1821,6 +1955,15 @@ function renderAdmin(){
   <div class="msg" id="msg"></div></div></div>
   <div class="col">${guestCardHtml()}${membersHtml()}</div></div>`;
 }
+
+// 단색 선 아이콘
+const IC={
+  board:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>',
+  hist:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  post:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+};
 function render(){
   if(S.phase==='play'&&!S.current&&!S.rounds.length)S.phase='setup';
   if(UI.view==='admin'&&!UI.admin)UI.view='login';
@@ -1832,6 +1975,7 @@ function render(){
   else if(UI.view==='login')h=renderLogin();
   else if(UI.view==='admin')h=renderAdmin();
   else if(UI.view==='history')h=renderHistory();
+  else if(UI.view==='posts')h=renderPosts();
   else if(S.phase==='setup'){
     const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin));
     h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(loggedIn()?liveHeadOnly():''))+renderSetup();
@@ -1845,9 +1989,9 @@ function render(){
   if(UI.board)h+=renderDisplay();
   if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
   $('app').innerHTML=h;
-  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(S.phase!=='setup'&&UI.view==='main'?'<button class="small navy" onclick="openBoard()">📺<span class="lbl"> 전광판</span></button>':'')
-    +'<button class="ghost small" onclick="openHistory()">📁<span class="lbl"> 지난 기록</span></button>'
-    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">🏠<span class="lbl"> 메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">⚙️<span class="lbl"> 관리자 메뉴</span></button>':'<button class="ghost small" onclick="openAdmin()">⚙️<span class="lbl"> 관리자</span></button>'));
+  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>')
+    +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
+    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자 메뉴</span></button>':'<button class="ghost small" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자</span></button>'));
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
