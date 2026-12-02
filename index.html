@@ -62,21 +62,24 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .mr .ph-in{width:150px;flex-shrink:0;padding:7px 8px;font-size:16px}
 .notice-banner{display:flex;align-items:center;gap:10px;background:#facc15;color:#422006;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:800;box-shadow:var(--shadow)}
 .notice-banner .nb-ic{font-size:22px}.notice-banner .nb-tx{flex:1;font-size:17px}.notice-banner .nb-at{font-size:12px;opacity:.7;white-space:nowrap}
-.notice-banner.big{padding:20px 22px;border-radius:18px}.notice-banner.big .nb-tx{font-size:clamp(20px,3.4vw,32px)}.notice-banner.big .nb-ic{font-size:clamp(26px,4vw,40px)}
+.notice-banner.big{padding:14px 18px;border-radius:16px}.notice-banner.big .nb-tx{font-size:clamp(17px,2.4vw,24px)}.notice-banner.big .nb-ic{font-size:26px}
 @keyframes nbIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 .nbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .nbtns button{font-size:15px;padding:13px 8px}
 .live-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--cream)}
 .lh-title{font-size:22px;font-weight:900}.lh-sub{font-size:13px;opacity:.8;font-weight:700}
 .me-chip{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12);color:var(--cream);font-weight:800;font-size:14px}
-.mystatus{border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:18px;background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.mystatus{border-radius:14px;padding:11px 14px;margin-bottom:12px;font-size:16px;background:var(--card);color:var(--text);box-shadow:var(--shadow)}
 .mystatus.play{border-left:6px solid #22c55e}.mystatus.rest{border-left:6px solid #facc15}
-.live-box{background:#3a0a1d;border-radius:18px;padding:16px;box-shadow:var(--shadow);color:#fdf6ea;--court-line:rgba(255,255,255,.92)}
-.live-round{display:flex;align-items:center;gap:10px;font-size:clamp(22px,3vw,34px);font-weight:900;margin-bottom:12px}
-.live-box .bd-rest{margin-bottom:14px}.live-box .bd-rest small{font-size:.6em;opacity:.75}
-.live-courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
-.live-courts .bcourt-wrap{--court-w:min(560px,calc(100vw - 72px));width:100%}
-@media(min-width:900px){.live-courts .bcourt-wrap{--court-w:min(560px,calc(50vw - 80px))}}
+.live-box{background:#3a0a1d;border-radius:18px;padding:14px;box-shadow:var(--shadow);color:#fdf6ea;--court-line:rgba(255,255,255,.92)}
+.live-round{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;margin-bottom:10px}
+.live-box .bd-rest{margin-bottom:12px;font-size:16px;padding:8px 14px;border-radius:12px}.live-box .bd-rest small{font-size:.6em;opacity:.75}
+.live-courts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;justify-items:center}
+.live-courts .bcourt-wrap{--court-w:min(400px,calc(100vw - 72px));width:100%;max-width:400px}
+@media(min-width:700px){.live-courts .bcourt-wrap{--court-w:min(400px,calc(33vw - 50px))}}
+@supports(container-type:inline-size){.live-courts .bcourt-wrap{container-type:inline-size}.live-courts .bcourt-wrap>*{--court-w:100cqw}}
+.live-courts .bslot span{font-size:calc(var(--court-w,400px)*.052);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.live-courts .bcourt-label{font-size:15px}
 .live-empty{text-align:center;padding:60px 10px;font-size:20px;color:#d1b3b9;line-height:1.6}
 .bslot span.me{outline:3px solid #fde047;outline-offset:2px}
 .login-wrap{display:flex;justify-content:center;padding-top:4vh}
@@ -412,7 +415,7 @@ function setHost(on){
   if(on)publishSoon(true);render();
 }
 let REMOTE=null,CLOUD_STATE=CLOUD_URL?'connecting':'off',pubTimer=null;
-function lvOf(n){const x=info(n);return {n,lv:x.lv,g:x.g};}
+function lvOf(n){const x=info(n);return {n:dn(n),lv:x.lv,g:x.g};}
 async function buildSnapshot(){
   const d=S.phase!=='setup'?displayRound():null;
   let courts=[],rest=[],no=0,live=false;
@@ -426,7 +429,7 @@ async function buildSnapshot(){
   }
   const members=[];
   for(const n of members_()){const x=ROSTER[n];if(x.ph)members.push({h:await memberKey(n,x.ph)});}
-  const rank=S.rounds.length?ranking().slice(0,30).map(x=>({rank:x.rank,n:x.name,v:uneven()?+x.avg.toFixed(1):x.total,g:x.games})):[];
+  const rank=S.rounds.length?ranking().slice(0,30).map(x=>({rank:x.rank,n:dn(x.name),v:uneven()?+x.avg.toFixed(1):x.total,g:x.games})):[];
   return {v:1,at:Date.now(),phase:S.phase,no,live,courts,rest,notice:NOTICE,members,rank,uneven:uneven(),attend:S.phase==='setup'?attendList().length:S.players.filter(p=>!isLeft(p)).length};
 }
 const members_=()=>Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n]));
@@ -477,24 +480,26 @@ function liveData(){
     const r=d.r,T=teamCount(r),courts=[];
     for(let k=0;k<T/2;k++){const t1=2*k+1,t2=2*k+2,team=t=>S.players.filter(p=>r.assign[p]===t).map(lvOf);
       courts.push({name:courtName(k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2]});}
-    const rank=S.rounds.length?ranking().map(x=>({rank:x.rank,n:x.name,v:uneven()?+x.avg.toFixed(1):x.total,g:x.games})):[];
+    const rank=S.rounds.length?ranking().map(x=>({rank:x.rank,n:dn(x.name),v:uneven()?+x.avg.toFixed(1):x.total,g:x.games})):[];
     return {phase:S.phase,no:d.no,live:d.live,courts,rest:(r.rest||[]).map(lvOf),rank,uneven:uneven(),notice:NOTICE,local:true};
   }
   return REMOTE;
 }
+// 혹시 이름에 번호·급수가 섞여 있어도 화면에는 이름만 보여요
+function dn(n){n=String(n||'');if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(n))return n;return parseMemberLine(n).name||n;}
 function lvLabel(m){const l=LEVELS.find(x=>x.v===m.lv);return (m.g==='F'?'여':'남')+(l?l.short:'');}
 function liveHalf(team,tn,side,score,win,meName){
   return `<div class="bhalf ${side}" style="--team:${COLORS[(tn-1)%COLORS.length]}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
     <span class="bteam">${tn}번</span>
-    ${[0,1].map(i=>{const m=team[i];return `<div class="bslot ${i?'bottom':'top'}"><span class="${m&&m.n===meName?'me':''}">${m?esc(m.n)+`<small>${lvLabel(m)}</small>`:''}</span></div>`;}).join('')}
+    ${[0,1].map(i=>{const m=team[i];return `<div class="bslot ${i?'bottom':'top'}"><span class="${m&&dn(m.n)===meName?'me':''}">${m?esc(dn(m.n))+`<small>${lvLabel(m)}</small>`:''}</span></div>`;}).join('')}
     <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
   </div>`;
 }
 function myStatus(d,me){
   if(!me||!d||!d.courts||!d.courts.length)return '';
-  for(const c of d.courts)for(let i=0;i<2;i++)if((c.teams[i]||[]).some(m=>m.n===me))return `<div class="mystatus play">🏸 <b>${esc(me)}</b> 님은 <b>${c.name} ${c.tn[i]}번 팀</b>이에요</div>`;
-  if((d.rest||[]).some(m=>m.n===me))return `<div class="mystatus rest">😴 <b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
+  for(const c of d.courts)for(let i=0;i<2;i++)if((c.teams[i]||[]).some(m=>dn(m.n)===me))return `<div class="mystatus play">🏸 <b>${esc(me)}</b> 님은 <b>${c.name} ${c.tn[i]}번 팀</b>이에요</div>`;
+  if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest">😴 <b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
   return '';
 }
 function renderLive(){
@@ -508,10 +513,10 @@ function renderLive(){
     const courts=d.courts.map(c=>{const [a,b]=c.scores,win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
       return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me)}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me)}</div></div>`;}).join('');
     body=`<div class="live-round"><span>${d.no}라운드</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
-      ${(d.rest||[]).length?`<div class="bd-rest">😴 휴식 · ${d.rest.map(m=>`${esc(m.n)} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
+      ${(d.rest||[]).length?`<div class="bd-rest">😴 휴식 · ${d.rest.map(m=>`${esc(dn(m.n))} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
       <div class="live-courts">${courts}</div>`;
   }
-  const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${d.uneven?'평균':'합계'}</th><th>경기</th></tr>${d.rank.map(x=>`<tr class="${x.n===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.n)}</td><td class="total">${x.v}</td><td>${x.g}</td></tr>`).join('')}</table></div></div>`:'';
+  const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${d.uneven?'평균':'합계'}</th><th>경기</th></tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}</td><td class="total">${x.v}</td><td>${x.g}</td></tr>`).join('')}</table></div></div>`:'';
   return head+noticeBanner(true)+myStatus(d,me)+`<div class="live-box">${body}</div>`+rank;
 }
 function openMain(){if(UI.view==='admin')UI.admin=false;UI.view='main';render();window.scrollTo(0,0);}
