@@ -416,6 +416,8 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .fwaits{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .fwait{padding:7px 10px;background:#fff;border:1.5px solid;font-size:14px;text-align:left}
 .fwait.g-M{border-color:#93a8e8;color:#1e40af}.fwait.g-F{border-color:#f0a3c6;color:#be185d}
+.ck-pay{width:100%;margin-top:8px;padding:12px;font-size:15px;border:1.5px solid var(--navy)!important;color:var(--navy)!important}
+.pay-me{margin-top:8px}.pay-me .pay{pointer-events:none}
 </style>
 </head>
 <body>
@@ -517,7 +519,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v40';
+const APP_VER='v41';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -693,7 +695,9 @@ function checkinCardHtml(){
     :at?`<div class="ck-me on"><span class="ckdot on"></span><b>도착 완료</b><span class="ck-t">${fmtClock(at)}</span><button class="ghost small" onclick="myArrive(false)">취소</button></div>`
     :`<button class="primary ck-btn" onclick="myArrive(true)">체육관 도착했어요</button>`;
   const list=today.length?`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,!!UI.admin)}${esc(n)}</span>`).join('')}</div>`:'';
-  return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}</span>`:''}</div>${btn}${list}</div>`;
+  const pay=ME&&inList?(isPaid(me)?`<div class="ck-me on pay-me"><span class="pay ok">✔ 입금</span><b>회비 입금 완료</b><span class="ck-t">${fmtClock(paidAt(me))}</span></div>`
+    :`<button class="ghost ck-pay" onclick="myPaid()">회비 입금했어요</button>`):'';
+  return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}</span>`:''}</div>${btn}${pay}${list}</div>`;
 }
 /* ---------- 공지사항 게시판 ---------- */
 const POKEY='badminton-posts-v1',POSEEN='badminton-posts-seen-v1';
@@ -740,7 +744,7 @@ function subscribePosts(){
   try{const es=new EventSource(url);es.addEventListener('put',()=>refetch());es.addEventListener('patch',()=>refetch());}catch(e){}
 }
 function subscribe(){
-  subscribePosts();subscribeCheckin();
+  subscribePosts();subscribeCheckin();subscribePaid();
   if(!CLOUD_URL||typeof EventSource==='undefined')return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   let es;
@@ -945,17 +949,45 @@ const PKEY='badminton-paid-v1';
 function loadPaid(){try{const x=JSON.parse(localStorage.getItem(PKEY)||'null');if(x&&x.names&&typeof x.names==='object')return x;}catch(e){}return {names:{},since:Date.now()};}
 let PAID=loadPaid();
 function savePaid(){try{localStorage.setItem(PKEY,JSON.stringify(PAID));}catch(e){}}
-const isPaid=n=>!!PAID.names[n];
+const isPaid=n=>!!(PAID.names[n]||PAID.names[dn(n)]);
+const paidAt=n=>PAID.names[n]||PAID.names[dn(n)]||0;
+// 서버(/paid)에 같이 저장해서 관리자 기기와 회원 폰이 같은 입금 상태를 봐요
+const payURL=path=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/paid${path}.json`;
+function payPut(path,val){if(!CLOUD_URL)return;fetch(payURL(path),{method:val==null?'DELETE':'PUT',headers:{'Content-Type':'application/json'},body:val==null?undefined:JSON.stringify(val)}).catch(()=>alert('입금 표시를 서버에 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));}
+function pushPaidAll(){payPut('',{names:PAID.names,since:PAID.since});}
 function togglePaid(n){
-  if(!UI.admin){alert('입금 체크는 관리자 메뉴에서 할 수 있어요. 오른쪽 위 관리자를 눌러 로그인해 주세요.');return;}
-  if(isPaid(n))delete PAID.names[n];else PAID.names[n]=Date.now();
+  if(!UI.admin){
+    // 회원은 본인 것만, 한 번 누르면 취소할 수 없어요 (수정은 관리자만)
+    if(!ME||dn(n)!==ME.n){alert('입금 체크는 본인 것만 할 수 있어요.');return;}
+    myPaid();return;
+  }
+  const k=dn(n);
+  if(isPaid(n)){delete PAID.names[n];delete PAID.names[k];payPut('/names/'+ckKey(k),null);}
+  else{PAID.names[k]=Date.now();payPut('/names/'+ckKey(k),PAID.names[k]);}
   savePaid();render();
+}
+function myPaid(){
+  if(!ME)return;const k=ME.n;
+  if(isPaid(k)){alert('이미 입금 완료로 표시됐어요. 잘못 눌렀으면 관리자에게 말해 주세요.');return;}
+  if(!confirm('회비 입금 완료로 표시할까요?\n한 번 누르면 직접 취소할 수 없어요. (수정은 관리자만 할 수 있어요)'))return;
+  PAID.names[k]=Date.now();savePaid();render();payPut('/names/'+ckKey(k),PAID.names[k]);
+}
+function subscribePaid(){
+  if(!CLOUD_URL)return;let first=true;
+  const refetch=()=>fetch(payURL('')).then(r=>r.json()).then(d=>{
+    if(first){first=false;if(!d&&UI.admin&&Object.keys(PAID.names).length){pushPaidAll();return;}}  // 예전에 이 기기에만 있던 입금 체크를 서버로 올려요
+    d=d||{};PAID={names:d.names&&typeof d.names==='object'?d.names:{},since:d.since||PAID.since||Date.now()};savePaid();
+    const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
+  }).catch(()=>{});
+  refetch();
+  if(typeof EventSource==='undefined')return;
+  try{const es=new EventSource(payURL(''));es.addEventListener('put',refetch);es.addEventListener('patch',refetch);}catch(e){}
 }
 function resetPaid(){
   if(!UI.admin)return;
   const c=Object.keys(PAID.names).length;
   if(!confirm(`입금 체크를 모두 초기화할까요?\n지금 입금 완료로 표시된 ${c}명이 모두 미입금(✕)으로 바뀌어요.\n다음 운동 입금을 새로 받을 때 눌러 주세요.`))return;
-  PAID={names:{},since:Date.now()};savePaid();render();
+  PAID={names:{},since:Date.now()};savePaid();render();pushPaidAll();
 }
 function resetAttend(){
   if(!UI.admin)return;
@@ -972,7 +1004,7 @@ const resetBtns=()=>`<div class="btns"><button class="ghost danger" onclick="res
 function fmtTime(ts){const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;}
 function payBtn(n){
   const ok=isPaid(n),q=esc(JSON.stringify(n));
-  const title=ok?`입금 확인 ${fmtTime(PAID.names[n])}`:'미입금';
+  const title=ok?`입금 확인 ${fmtTime(paidAt(n))}`:'미입금';
   return `<button type="button" class="pay ${ok?'ok':'bad'}${UI.admin?'':' ro'}" title="${title}" onclick='togglePaid(${q})'>${ok?'✔ 입금':'✕ 미입금'}</button>`;
 }
 function paySummary(list){const k=list.filter(isPaid).length;return `<span class="count-pill pay-pill${k===list.length&&k?' all':''}">입금 ${k}/${list.length}</span>`;}
@@ -1707,7 +1739,7 @@ function fixMessyNames(){
     if(P.ph&&!merged.ph)merged.ph=P.ph;
     if(src&&src.fixed)merged.fixed=true;
     ROSTER[nn]=merged;if(old in ROSTER)delete ROSTER[old];
-    if(PAID.names&&PAID.names[old]){PAID.names[nn]=PAID.names[nn]||PAID.names[old];delete PAID.names[old];}
+    if(PAID.names&&PAID.names[old]){PAID.names[nn]=PAID.names[nn]||PAID.names[old];delete PAID.names[old];pushPaidAll();}
     if(!(S.players||[]).includes(nn)&&!(S.attend||[]).includes(nn)){
       sj=sj.split(JSON.stringify(old)).join(JSON.stringify(nn));
     }
@@ -1786,7 +1818,7 @@ function memRename(n){
   const nn=cleanName(v);if(!nn||nn===n)return;
   if(validInfo(ROSTER[nn])){alert('이미 등록된 이름이에요.');return;}
   ROSTER[nn]=ROSTER[n];delete ROSTER[n];saveRoster(ROSTER);
-  if(PAID.names[n]){PAID.names[nn]=PAID.names[n];delete PAID.names[n];savePaid();}
+  if(PAID.names[n]){PAID.names[nn]=PAID.names[n];delete PAID.names[n];savePaid();pushPaidAll();}
   const L=attendList(),i=L.indexOf(n);if(i>=0)L[i]=nn;
   save();refreshSetup();
 }
