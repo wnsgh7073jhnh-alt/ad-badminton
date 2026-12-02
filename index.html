@@ -399,6 +399,7 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .ptr-ic{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;transition:transform .15s}
 #ptr.ready .ptr-ic{transform:rotate(180deg)}#ptr.spin .ptr-ic{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+.app-ver{text-align:center;font-size:11px;color:rgba(243,234,219,.4);margin:18px 0 6px;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -499,6 +500,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
+const APP_VER='v35';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -663,6 +665,7 @@ function todayNames(){
   return out;
 }
 function memberFoot(){return `<div class="member-foot"><button class="ghost small" onclick="openAdmin()">관리자 로그인</button></div>`;}
+const verTag=()=>`<div class="app-ver">버전 ${APP_VER}</div>`;
 function checkinCardHtml(){
   if(!loggedIn())return '';
   const me=ME?ME.n:'',today=todayNames(),inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
@@ -2103,7 +2106,7 @@ function render(){
   else h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${renderResult()}${payCardHtml(S.players,'입금 확인')}${renderBoard()}</div>`;
   if(UI.board)h+=renderDisplay();
   if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}</div>`+h;
-  $('app').innerHTML=h;
+  $('app').innerHTML=h+verTag();
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>')
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
     +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자 메뉴</span></button>':''));
@@ -2121,7 +2124,14 @@ if(isHost()||S.phase!=='setup')setTimeout(publishToday,1500);
 
 /* ---------- 앱 설치 (오프라인 지원) ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+  // 새 버전이 올라오면 바로 받아서 한 번 새로고침해요 (휴대폰이 예전 화면에 머무르지 않도록)
+  let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload();});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const up=()=>reg.update().catch(()=>{});up();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up();});
+    setInterval(up,5*60*1000);
+  }).catch(()=>{});});
 }
 </script>
 <div id="ptr" aria-hidden="true"><span class="ptr-ic"></span><span class="ptr-t">당겨서 새로고침</span></div>
