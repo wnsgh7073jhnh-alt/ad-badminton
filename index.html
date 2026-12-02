@@ -555,6 +555,7 @@ const clubExpired=()=>CLUB.status==='paused'||(CLUB.expiresAt&&Date.now()>CLUB.e
 const clubDaysLeft=()=>CLUB.expiresAt?Math.ceil((CLUB.expiresAt-Date.now())/864e5):null;
 // 기능이 이 모임에서 켜져 있는지: feat('checkin'). 목록에 없는 새 기능은 꺼진 것으로 봐요.
 const feat=name=>!!(CLUB.features&&CLUB.features[name]);
+const noFee=()=>S.play==='free'||!feat('fines'); // 벌금 기능 꺼짐 또는 자율 게임이면 면제·금액 없음
 (function applyClub(){
   const xcss=CLUB.css||(CLUB.tone==='cool'?CLUBS.wave.css:'');
   if(xcss){const st=document.createElement('style');st.textContent=xcss;document.head.appendChild(st);}
@@ -666,9 +667,9 @@ async function memberLogin(){
 }
 function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
-const loggedIn=()=>!!ME||UI.mpass;
+const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v53';
+const APP_VER='v54';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -856,7 +857,7 @@ function checkinCardHtml(){
   if(!loggedIn())return '';
   const me=ME?ME.n:'',today=todayNames(),inList=!!me&&today.includes(me),at=me?arrivedAt(me):0;
   const arrivedN=today.filter(n=>arrivedAt(n)).length;
-  const btn=!ME?(UI.admin?'':`<div class="ck-none"><p class="sub">내 "체육관 도착했어요" 버튼은 회원 로그인(이름 + 휴대폰 번호)을 해야 나와요.</p><button class="ghost small" onclick="UI.view='mlogin';render();window.scrollTo(0,0)">회원 로그인</button></div>`)
+  const btn=!ME?(UI.admin||!feat('memberLogin')?'':`<div class="ck-none"><p class="sub">내 "체육관 도착했어요" 버튼은 회원 로그인(이름 + 휴대폰 번호)을 해야 나와요.</p><button class="ghost small" onclick="UI.view='mlogin';render();window.scrollTo(0,0)">회원 로그인</button></div>`)
     :!today.length?`<p class="sub">관리자가 오늘 참석자 명단을 올리면 여기에 도착 버튼이 나와요.</p>`
     :!inList?`<p class="sub">아직 오늘 참석자 명단에 없어요. 참석하려면 단톡방에 알려 주세요.</p>`
     :at?`<div class="ck-me on"><span class="ckdot on"></span><b>도착 완료</b><span class="ck-t">${fmtClock(at)}</span><button class="ghost small" onclick="myArrive(false)">취소</button></div>`
@@ -1024,11 +1025,11 @@ function myStatus(d,me){
 }
 function liveSection(d,withRank){try{return liveSection_(d,withRank);}catch(e){console.error(e);return '<div class="live-box"><div class="live-empty">진행 상황을 불러오는 중이에요…</div></div>';}}
 function liveSection_(d,withRank){
-  SWAP_LOCAL=!!(d&&d.local&&d.live&&S.phase==='play'&&S.current&&UI.view==='main'&&UI.editIdx==null);
-  SWAP_ON=SWAP_LOCAL||!!(d&&!d.local&&d.live&&UI.admin&&UI.view==='main'&&CLOUD_URL);
+  SWAP_LOCAL=feat('swap')&&!!(d&&d.local&&d.live&&S.phase==='play'&&S.current&&UI.view==='main'&&UI.editIdx==null);
+  SWAP_ON=SWAP_LOCAL||feat('swap')&&!!(d&&!d.local&&d.live&&UI.admin&&UI.view==='main'&&CLOUD_URL);
   d=d||{};const me=ME&&ME.n;
   const head=`<div class="live-head"><div><div class="lh-title">게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
-    <div class="ab-btns">${loggedIn()?`<span class="me-chip">${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
+    <div class="ab-btns">${ME||UI.mpass?`<span class="me-chip">${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
   let body;
   if(!d.courts||!d.courts.length){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
@@ -1617,13 +1618,13 @@ function ranking(){
     // 공동 순위 다음은 건너뛰지 않고 바로 다음 번호 (1, 2, 2, 3 …)
     const pv=list[i-1];
     x.rank=i===0?1:(pv.short===x.short&&Math.abs(key(x)-key(pv))<1e-9?pv.rank:pv.rank+1);
-    x.fee=S.play==='free'?0:(S.exempt.includes(x.rank)?S.feeLow:S.feeHigh);
+    x.fee=noFee()?0:(S.exempt.includes(x.rank)?S.feeLow:S.feeHigh);
   });
   return list;
 }
 function snapshot(){
   const list=ranking();
-  return {id:S.id,date:S.date,roundCount:S.rounds.length,uneven:uneven(),free:S.play==='free',exempt:S.play==='free'?[]:S.exempt.slice(),feeLow:S.feeLow,feeHigh:S.feeHigh,
+  return {id:S.id,date:S.date,roundCount:S.rounds.length,uneven:uneven(),free:noFee(),exempt:noFee()?[]:S.exempt.slice(),feeLow:S.feeLow,feeHigh:S.feeHigh,
     sum:list.reduce((a,x)=>a+x.fee,0),
     rows:list.map(x=>({rank:x.rank,name:x.name,left:x.left,total:x.total,games:x.games,avg:x.avg,fee:x.fee,cmp:x.cmp,base:x.base,drop:x.drop,short:x.short,
       per:S.rounds.map(r=>r.assign[x.name]!=null?r.scores[r.assign[x.name]]:((r.rest||[]).includes(x.name)?'휴':'-'))}))};
@@ -1809,11 +1810,11 @@ function boardCourt(r,k,live){
 function boardRankHtml(){
   if(!S.rounds.length)return '<div class="bd-empty">아직 저장된 라운드가 없어요.</div>';
   const list=ranking(),u=uneven(),done=S.phase==='done',medal=['🥇','🥈','🥉'];
-  return `<div class="bd-rank">${list.map(x=>`<div class="brank-row${S.play!=='free'&&S.exempt.includes(x.rank)?' ex':''}">
+  return `<div class="bd-rank">${list.map(x=>`<div class="brank-row${!noFee()&&S.exempt.includes(x.rank)?' ex':''}">
     <span class="br-rank">${x.rank}</span>
     <span class="br-name">${esc(x.name)}${x.left?'<small>이탈</small>':''}</span>
     <span class="br-score">${x.short?'부족':x.cmp}<small>${u&&x.base?x.base+'경기':'점'}</small></span>
-    ${u?`<span class="br-sub">${x.games}경기${x.drop?` · ${x.drop} 제외`:''}</span>`:''}${done&&S.play!=='free'?`<span class="br-sub">${won(x.fee)}</span>`:''}
+    ${u?`<span class="br-sub">${x.games}경기${x.drop?` · ${x.drop} 제외`:''}</span>`:''}${done&&!noFee()?`<span class="br-sub">${won(x.fee)}</span>`:''}
   </div>`).join('')}</div>`;
 }
 function renderDisplay(){
@@ -1822,7 +1823,7 @@ function renderDisplay(){
   if(view==='rank'){
     title=done?'최종 순위':'현재 순위';chip=`${S.rounds.length}라운드 기준`;
     body=boardRankHtml();
-    foot=`<span>초록색 = ${done?'':'지금 기준 '}면제 등수 (${fmtRanks(S.exempt)}위)</span>`;
+    foot=noFee()?'':`<span>초록색 = ${done?'':'지금 기준 '}면제 등수 (${fmtRanks(S.exempt)}위)</span>`;
   }else{
     const d=displayRound();
     if(!d){title='코트 배정';body='<div class="bd-empty">아직 추첨한 라운드가 없어요.</div>';}
@@ -2156,12 +2157,13 @@ function renderSetup(){
   <div${S.play==='free'?' hidden':''}>
   <label>팀 배정 방식</label>${modeSelect('mode',S.mode).replace('<select','<select onchange="setupSettingsChanged()"')}
   <div class="input-hint">실력별 코트: 비슷한 급수끼리 같은 코트에서 치고, 두 팀 실력 합도 맞춰요. 골고루 섞기: 고수와 초심이 한 팀이 되도록 섞되 두 팀 실력 합은 맞춰요. 두 방식 모두 같은 파트너가 반복되지 않게 돌려요.</div>
+  <div${feat('fines')?'':' hidden'}>
   <label>벌금 면제 등수 (쉼표로 구분, 범위는 2-4처럼 입력 · 비우면 면제 없음)</label>
   <input id="exempt" type="text" inputmode="text" placeholder="예) 1, 3 또는 1-2, 5" value="${esc(S.exempt.join(', '))}" onchange="const v=parseRanks(this.value);if(v){S.exempt=v;save();}">
   <div class="row">
     <div><label>면제 등수 금액</label><input id="feeLow" type="number" inputmode="numeric" value="${S.feeLow}" onchange="const v=parseInt(this.value,10);if(v>=0){S.feeLow=v;save();}"></div>
     <div><label>나머지 금액</label><input id="feeHigh" type="number" inputmode="numeric" value="${S.feeHigh}" onchange="const v=parseInt(this.value,10);if(v>=0){S.feeHigh=v;save();}"></div>
-  </div></div>
+  </div></div></div>
   <div class="msg" id="msg"></div>
   <div class="btns"><button class="primary" onclick="start()">${S.play==='free'?'모임 시작 · 1라운드 코트 배정':'모임 시작 · 1라운드 추첨'}</button></div></div></div></div>`;
 }
@@ -2311,12 +2313,13 @@ function renderManage(){
   </div>
   <div${S.play==='free'?' hidden':''}>
   <label>팀 배정 방식</label>${modeSelect('mode2',S.mode)}
+  <div${feat('fines')?'':' hidden'}>
   <label>벌금 면제 등수</label>
   <input id="exempt2" type="text" placeholder="예) 1, 3 또는 1-2, 5" value="${esc(S.exempt.join(', '))}">
   <div class="row">
     <div><label>면제 등수 금액</label><input id="feeLow2" type="number" inputmode="numeric" value="${S.feeLow}"></div>
     <div><label>나머지 금액</label><input id="feeHigh2" type="number" inputmode="numeric" value="${S.feeHigh}"></div>
-  </div></div>
+  </div></div></div>
   <div class="msg" id="setMsg"></div>
   <div class="btns"><button class="full" onclick="saveSettings()">설정 저장</button></div>
   <div class="btns"><button class="ghost danger" onclick="reset()">기록 지우고 처음부터</button></div></div>`;
@@ -2328,10 +2331,10 @@ function renderLiveRank(){
   if(!S.rounds.length)return '';
   const list=ranking(),u=uneven(),B=u?(list[0]&&list[0].base)||0:0;
   let h=`<div class="card"><div class="attendee-head"><h2>현재 순위</h2><span class="count-pill">${S.rounds.length}라운드${B?` · ${B}경기 기준`:''}</span></div>
-  <div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${B?`${B}경기 합계`:'합계'}</th>${B?'<th>전체 합계</th>':''}<th>경기</th>${B?'<th>제외</th>':''}<th>승</th>${S.play==='free'?'':'<th>예상 입금</th>'}</tr>`;
-  list.forEach(x=>{h+=`<tr class="${S.play!=='free'&&S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
-    ${B?cmpCell(x):`<td class="total">${x.total}</td>`}${B?`<td>${x.total}</td>`:''}<td>${x.games}</td>${B?`<td>${x.drop||'-'}</td>`:''}<td>${wins(x.name)}</td>${S.play==='free'?'':`<td>${won(x.fee)}</td>`}</tr>`;});
-  return h+`</table></div>${B?baseNote(B):''}<p class="sub">점수를 저장할 때마다 바로 바뀌어요.${S.play==='free'?'':` 초록색 줄은 지금 기준 면제 등수(${fmtRanks(S.exempt)}위)예요.`}</p></div>`;
+  <div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${B?`${B}경기 합계`:'합계'}</th>${B?'<th>전체 합계</th>':''}<th>경기</th>${B?'<th>제외</th>':''}<th>승</th>${noFee()?'':'<th>예상 입금</th>'}</tr>`;
+  list.forEach(x=>{h+=`<tr class="${!noFee()&&S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
+    ${B?cmpCell(x):`<td class="total">${x.total}</td>`}${B?`<td>${x.total}</td>`:''}<td>${x.games}</td>${B?`<td>${x.drop||'-'}</td>`:''}<td>${wins(x.name)}</td>${noFee()?'':`<td>${won(x.fee)}</td>`}</tr>`;});
+  return h+`</table></div>${B?baseNote(B):''}<p class="sub">점수를 저장할 때마다 바로 바뀌어요.${noFee()?'':` 초록색 줄은 지금 기준 면제 등수(${fmtRanks(S.exempt)}위)예요.`}</p></div>`;
 }
 function renderBoard(){
   if(!S.rounds.length)return '';
@@ -2456,7 +2459,7 @@ function render(){
   else if(UI.view==='posts')h=renderPosts();
   else if(S.phase==='setup'){
     const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin));
-    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(loggedIn()?liveHeadOnly():''))+checkinCardHtml()+(UI.admin?renderSetup():memberFoot());
+    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(ME||UI.mpass?liveHeadOnly():''))+checkinCardHtml()+(UI.admin?renderSetup():memberFoot());
   }
   else if(S.phase==='play'){
     let left=(UI.editIdx!=null&&S.rounds[UI.editIdx])?renderEdit():(S.current?renderRound():renderBetween());
