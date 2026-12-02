@@ -422,6 +422,18 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .role-b{position:absolute;top:-1.45em;right:-1.1em;font-style:normal;font-size:calc(var(--court-w,400px)*.024);font-weight:800;line-height:1;white-space:nowrap;background:#fff7e0;color:#5b3a00;border:1px solid #e9c46a;border-radius:999px;padding:.25em .5em;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2;pointer-events:none}
 .role-in{width:92px;padding:6px 8px;font-size:13px}
 .role-tag{font-size:12px;font-weight:700;color:#7a5200;white-space:nowrap}
+.admin-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.admin-tabs button{padding:10px 4px;font-size:14px;white-space:nowrap}
+@media(max-width:480px){.admin-tabs{grid-template-columns:repeat(3,1fr)}}
+.admin-one{max-width:760px;margin:0 auto}
+.mr.compact{cursor:pointer;flex-wrap:nowrap}.mr.compact .mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr.compact:hover{background:#fbf3e6}
+.mr-edit{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:3px 8px;flex-shrink:0}
+.no-ph{font-size:11px;color:#a3241c;white-space:nowrap}
+.mr.open{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.more-pay summary{cursor:pointer;font-weight:700;color:var(--sub)}.more-pay .card{border:0;padding:10px 0 0;margin:0}
+.paycell .pn{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mr.open .rbtns button{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -523,7 +535,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v42';
+const APP_VER='v43';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1814,6 +1826,7 @@ function memFix(n,on){
   ROSTER[n].fixed=!!on;saveRoster(ROSTER);refreshSetup();
 }
 function memKey(e){if(e.key==='Enter'){e.preventDefault();addMember();}}
+function memOpen(n){UI.memOpen=n;render();}
 function memSet(n,k,v){
   const x=ROSTER[n];if(!x)return;
   if(!canEdit(n)){alert('고정 멤버 정보는 관리자만 바꿀 수 있어요.');refreshSetup();return;}
@@ -1902,14 +1915,16 @@ function membersHtml(){
   const M=members();
   const rows=M.length?M.map((n,i)=>{const x=ROSTER[n],q=esc(JSON.stringify(n));
     if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">잠김</span></div>`;
-    return `<div class="mr"><span class="no">${i+1}</span>
+    // 평소에는 한 줄로 짧게, 누르면 펼쳐서 수정
+    if(UI.memOpen!==n)return `<div class="mr compact" onclick='memOpen(${q})'><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}${x.role?`<span class="role-tag">${roleEmoji(x.role)} ${esc(x.role)}</span>`:''}${UI.admin&&!x.ph?'<span class="no-ph">번호 없음</span>':''}<span class="mr-edit">수정</span></div>`;
+    return `<div class="mr open"><span class="no">${i+1}</span>
     <span class="mn">${esc(n)}${fixedBadge(n)}</span>
     <input class="age-in" type="number" inputmode="numeric" min="1" max="129" placeholder="나이" value="${x.a??''}" onchange='memSet(${esc(JSON.stringify(n))},"a",this.value)'>
     ${UI.admin?`<input class="ph-in" type="tel" inputmode="tel" placeholder="휴대폰 번호" value="${esc(fmtPhone(x.ph||''))}" onchange='memSet(${esc(JSON.stringify(n))},"ph",this.value)'>`:''}
     ${UI.admin?`<input class="role-in" list="roleList" placeholder="역할" maxlength="10" value="${esc(x.role||'')}" onchange='memSet(${esc(JSON.stringify(n))},"role",this.value.trim())'>`:(x.role?`<span class="role-tag">${roleEmoji(x.role)} ${esc(x.role)}</span>`:'')}
     <span class="pctl">${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`memSet(${esc(JSON.stringify(n))},'g','$1')`)}
     <select onchange='memSet(${esc(JSON.stringify(n))},"lv",this.value)'>${levelOptions(x.lv)}</select>
-    <span class="rbtns">${UI.admin?(isFixed(n)?`<button type="button" class="ghost small wide" title="게스트로 바꾸기" onclick='memFix(${q},false)'>고정 해제</button>`:`<button type="button" class="small navy wide" title="고정 멤버로" onclick='memFix(${q},true)'>고정</button>`):''}<button type="button" class="ghost small" title="이름 수정" onclick='memRename(${esc(JSON.stringify(n))})'>✎</button><button type="button" class="small danger" title="삭제" onclick='memDelete(${esc(JSON.stringify(n))})'>✕</button></span></span></div>`;}).join('')
+    <span class="rbtns">${UI.admin?(isFixed(n)?`<button type="button" class="ghost small wide" title="게스트로 바꾸기" onclick='memFix(${q},false)'>고정 해제</button>`:`<button type="button" class="small navy wide" title="고정 멤버로" onclick='memFix(${q},true)'>고정</button>`):''}<button type="button" class="ghost small" title="이름 수정" onclick='memRename(${esc(JSON.stringify(n))})'>✎</button><button type="button" class="small danger" title="삭제" onclick='memDelete(${esc(JSON.stringify(n))})'>✕</button><button type="button" class="small navy" onclick='memOpen(null)'>완료</button></span></span></div>`;}).join('')
     :'<div class="preview-empty">아직 등록된 선수가 없어요.</div>';
   const fixedN=M.filter(isFixed).length;
   return `<div class="card">
@@ -2211,15 +2226,26 @@ function renderAdmin(){
   const fixedN=members().filter(isFixed).length;
   return `<div class="admin-bar"><div><div class="ab-title">관리자 메뉴</div><div class="ab-sub">고정 멤버 ${fixedN}명 · 오늘 입금 ${today.filter(isPaid).length}/${today.length}</div>${usingDefaultPw()?'<div class="ab-warn">처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}</div>
     <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="lockAdmin()">잠그고 나가기</button></div></div>
-  <div class="cols"><div class="col">${today.length?payCardHtml(today,S.phase==='setup'?'입금 관리 · 오늘 참석자':'입금 관리 · 오늘 모임'):'<div class="card"><h2>입금 관리</h2><p class="sub">오늘 참석자 명단이 비어 있어요. 아래 고정 멤버 입금은 바로 체크할 수 있어요.</p></div>'}
-  ${others.length?payCardHtml(others,'그 외 고정 멤버 입금',true):''}
-  ${noticeCardHtml()}${hostCardHtml()}
-  <div class="card"><h2>데이터 백업</h2>
+  ${adminTabs(fixedN)}${adminBody(today,others)}`;
+}
+function adminTabs(fixedN){
+  const T=[['pay','입금'],['members',`고정 멤버 <span>${fixedN}</span>`],['guest','게스트'],['notice','공지 · 진행'],['data','백업']];
+  const cur=UI.adminTab||'pay';
+  return `<div class="tabs admin-tabs">${T.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="UI.adminTab='${k}';UI.memOpen=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>`;
+}
+function adminBody(today,others){
+  const t=UI.adminTab||'pay';
+  if(t==='members')return `<div class="admin-one">${membersHtml()}</div>`;
+  if(t==='guest')return `<div class="admin-one">${guestCardHtml()}</div>`;
+  if(t==='notice')return `<div class="admin-one">${noticeCardHtml()}${hostCardHtml()}</div>`;
+  if(t==='data')return `<div class="admin-one"><div class="card"><h2>데이터 백업</h2>
   <p class="sub">고정 멤버와 지난 기록은 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</p>
   <div class="btns"><button class="ghost" onclick="exportBackup()">백업 파일 저장</button><button class="ghost" onclick="$('importFile').click()">백업 불러오기</button></div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
-  <div class="msg" id="msg"></div></div></div>
-  <div class="col">${guestCardHtml()}${membersHtml()}</div></div>`;
+  <div class="msg" id="msg"></div></div>
+  <div class="card"><h2>관리자 비밀번호</h2><div class="btns"><button class="ghost" onclick="changePin()">비밀번호 변경</button></div></div></div>`;
+  return `<div class="admin-one">${today.length?payCardHtml(today,S.phase==='setup'?'입금 관리 · 오늘 참석자':'입금 관리 · 오늘 모임'):'<div class="card"><h2>입금 관리</h2><p class="sub">오늘 참석자 명단이 비어 있어요. 아래 고정 멤버 입금은 바로 체크할 수 있어요.</p></div>'}
+  ${others.length?`<details class="card more-pay"><summary>그 외 고정 멤버 입금 (${others.length}명) 보기</summary>${payCardHtml(others,'그 외 고정 멤버 입금',true)}</details>`:''}</div>`;
 }
 
 // 단색 선 아이콘
