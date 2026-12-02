@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ADDICTION</title>
-<meta name="theme-color" content="#79133a">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>
-/* 주소 ?c=wave 로 열면 TEAM WAVE용 설치 정보(앱 이름·아이콘)로 바꿔요. 모임 목록은 아래 CLUBS와 같이 맞춰 주세요. */
-(function(){var c=(new URLSearchParams(location.search).get('c')||'').toLowerCase();if(c!=='wave')return;
-var q=function(s){return document.querySelector(s);};
-q('link[rel="manifest"]').href='manifest-wave.json';q('link[rel="icon"]').href='icon-wave-192.png';q('link[rel="apple-touch-icon"]').href='apple-touch-icon-wave.png';
-q('meta[name="theme-color"]').content='#0b5394';document.title='TEAM WAVE';})();
+/* 모임별 설치 정보(앱 이름·아이콘·시작 주소)를 페이지를 읽는 순간에 써 넣어요.
+   아이폰 '홈 화면에 추가'는 처음 읽은 설치 정보를 쓰기 때문에, 나중에 바꾸면 다른 모임(ADDICTION)으로 열려요.
+   모임 목록은 아래 CLUBS와 같이 맞춰 주세요. */
+(function(){var c=((new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''))||'addiction';
+var M={addiction:{t:'ADDICTION',col:'#79133a',man:'manifest.json',ic:'icon-192.png',ap:'apple-touch-icon.png'},
+       wave:{t:'TEAM WAVE',col:'#0b5394',man:'manifest-wave.json',ic:'icon-wave-192.png',ap:'apple-touch-icon-wave.png'}};
+var m=M[c];var h='';
+if(m){h+='<title>'+m.t+'</title><meta name="theme-color" content="'+m.col+'"><link rel="manifest" href="'+m.man+'"><link rel="icon" type="image/png" sizes="192x192" href="'+m.ic+'"><link rel="apple-touch-icon" href="'+m.ap+'"><meta name="apple-mobile-web-app-title" content="'+m.t+'">';}
+// 운영자 사이트에서 만든 모임: 설치 정보 파일을 두지 않아서, 아이폰은 지금 주소(?c=코드) 그대로 홈 화면에 추가돼요
+else{h+='<title>배드민턴</title><meta name="theme-color" content="#1f4e8c"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="'+c.toUpperCase()+'">';}
+document.write(h);})();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ADDICTION">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#79133a;--bg-deep:#5a0c2a;--card:#fffaf0;--line:#ecdcc4;--text:#2e0f1c;--sub:#86656b;--navy:#7a1538;--navy2:#9b2a4c;--cream:#f4e8d0;--soft:#f8efdf;--green:#168653;--green-weak:#e8f5ee;--warn:#b45309;--shadow:0 10px 28px rgba(40,4,18,.28)}
@@ -592,10 +592,10 @@ const noFee=()=>S.play==='free'||!feat('fines'); // 벌금 기능 꺼짐 또는 
   document.title=CLUB.name;
   if(!CLUBS[CLUB_CODE]||(CLUB.fromServer&&CLUB_SERVER&&CLUB_SERVER.logo)){
     // 운영자 사이트에서 만든 모임: 홈 화면 아이콘·이름을 이 모임 것으로 바꿔요
-    const ic=document.querySelector('link[rel="icon"]'),ap=document.querySelector('link[rel="apple-touch-icon"]');if(ic)ic.href=CLUB.logo;if(ap)ap.href=CLUB.logo;
+    const ic=document.querySelector('link[rel="icon"]');let ap=document.querySelector('link[rel="apple-touch-icon"]');if(!ap){ap=document.createElement('link');ap.rel='apple-touch-icon';document.head.appendChild(ap);}if(ic)ic.href=CLUB.logo;if(ap)ap.href=CLUB.logo;
     try{const base=location.href.split('?')[0].replace(/[^/]*$/,'');const icon=/^data:/.test(CLUB.logo)?CLUB.logo:new URL(CLUB.logo,base).href;
       const m={name:CLUB.fullName||CLUB.name,short_name:CLUB.name,start_url:base+'index.html?c='+CLUB_CODE,id:base+'index.html?c='+CLUB_CODE,scope:base,display:'standalone',background_color:CLUB.themeColor,theme_color:CLUB.themeColor,icons:[{src:icon,sizes:'512x512',type:'image/png',purpose:'any'}]};
-      const ml=document.querySelector('link[rel="manifest"]');if(ml)ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));}catch(e){}
+      let ml=document.querySelector('link[rel="manifest"]');if(!ml){ml=document.createElement('link');ml.rel='manifest';document.head.appendChild(ml);}ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));}catch(e){}
   }
   if(clubExpired()){
     document.body.insertAdjacentHTML('beforeend',`<div style="position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--bg);color:#fff;z-index:99;padding:24px;text-align:center"><img src="${CLUB.logo}" alt="" style="width:84px;height:84px;border-radius:14px;background:#fff"><div style="font-size:20px;font-weight:700">${CLUB.status==='paused'?'잠시 멈춘 모임이에요':'이용 기간이 끝났어요'}</div><div style="font-size:15px;opacity:.85;line-height:1.6">기록은 그대로 보관돼 있어요.<br>운영자에게 문의해 주세요.${CLUB.contact?'<br>'+String(CLUB.contact).replace(/[<>&]/g,''):''}</div></div>`);
@@ -696,7 +696,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v61';
+const APP_VER='v62';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
