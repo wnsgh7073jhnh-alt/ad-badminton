@@ -517,7 +517,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v39';
+const APP_VER='v40';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1999,10 +1999,16 @@ function resetGame(){
   save();publish();render();window.scrollTo(0,0);
 }
 const resetGameBtn=()=>UI.admin?`<div class="btns"><button class="ghost danger" onclick="resetGame()">게임 리셋 (처음부터 다시)</button></div>`:'';
+// 설정한 코트 수보다 적게 쓰는 경우 이유 안내 (코트당 4명)
+function courtShortHint(used,n){
+  if(!(S.courts>used))return '';
+  return `<div class="hint">코트를 <b>${S.courts}개</b>로 설정했지만 지금 인원이 <b>${n}명</b>이라 <b>${used}코트</b>만 채울 수 있어요. 한 코트에 4명이 필요해서 ${S.courts}코트를 다 쓰려면 ${S.courts*4}명이 있어야 해요.${n-used*4?` 남는 ${n-used*4}명은 돌아가며 쉬어요.`:''}</div>`;
+}
 function renderRound(){
   if(S.current&&S.current.free)return renderFree();
   const c=S.current,rest=c.rest||[],rn=S.rounds.length+1,again=!!c.orig;
   let h=`<div class="card"><h2>${rn}라운드 ${again?'점수 다시 입력':'추첨 결과'}</h2>`;
+  h+=courtShortHint(teamCount(c)/2,active().length);
   if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}${guestTag(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
   h+=courtsHtml(c.assign,c.scores,'setScore');
   const back=again?'← 돌아가기 취소':(S.rounds.length?'← 추첨 취소':'← 설정으로 돌아가기');
