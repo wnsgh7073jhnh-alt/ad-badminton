@@ -434,6 +434,7 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .more-pay summary{cursor:pointer;font-weight:700;color:var(--sub)}.more-pay .card{border:0;padding:10px 0 0;margin:0}
 .paycell .pn{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mr.open .rbtns button{white-space:nowrap}
+.warn-hint{background:#fdf0ef!important;color:#8a2a1f!important}
 </style>
 </head>
 <body>
@@ -535,7 +536,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass;
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v43';
+const APP_VER='v44';
 const VIEWKEY='badminton-view-v1',PASSKEY='badminton-pass-v1',ASESSKEY='badminton-adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1256,9 +1257,15 @@ function makeBalancedAssignment(playing){
   return assign;
 }
 
+// 도착(초록불)한 사람만 게임에 들어가요. 오늘 아무도 도착 체크를 안 했으면(체크를 안 쓰는 날) 전원 대상
+const ckInUse=()=>active().some(p=>arrivedAt(p));
+const canPlay=p=>!ckInUse()||!!arrivedAt(p);
+const ready=()=>active().filter(canPlay);
+const notArrived=()=>ckInUse()?active().filter(p=>!arrivedAt(p)):[];
+function arriveHint(){const na=notArrived();return na.length?`<div class="hint warn-hint">아직 도착 안 한 <b>${na.length}명</b>은 이번 추첨에서 빠져요: ${na.map(esc).join(', ')}. 도착하면 다음 라운드부터 들어가요. (관리자는 입금 칸의 빨간 점을 눌러 대신 도착 처리할 수 있어요)</div>`:'';}
 function draw(){
-  const act=active(),r=restNeeded(act.length);
-  if(act.length<4){alert('남은 인원이 4명 미만이라 추첨할 수 없어요.');return;}
+  const act=ready(),r=restNeeded(act.length);
+  if(act.length<4){alert(notArrived().length?`도착한 사람이 ${act.length}명이라 추첨할 수 없어요 (4명 이상 필요).\n아직 도착 안 한 사람: ${notArrived().join(', ')}`:'남은 인원이 4명 미만이라 추첨할 수 없어요.');return;}
   let rest=[];
   if(r){
     // 쉬는 사람 고르기: ① 경기를 가장 많이 한 사람부터 ② 직전 라운드에 쉰 사람은 최대한 제외
@@ -1994,7 +2001,7 @@ function courtsHtml(assign,scores,handler){
   return h+'</div>';
 }
 /* ---------- 자율 게임: 코트에 직접 넣기 ---------- */
-function freeWaiting(){const c=S.current,inC=new Set();Object.values(c.slots).forEach(a=>a.forEach(n=>n&&inC.add(n)));return active().filter(p=>!inC.has(p));}
+function freeWaiting(){const c=S.current,inC=new Set();Object.values(c.slots).forEach(a=>a.forEach(n=>n&&inC.add(n)));return ready().filter(p=>!inC.has(p));}
 function freeSlot(t,i){
   const c=S.current,cur=c.slots[t][i];
   if(cur){c.slots[t][i]=null;UI.freeSel=null;save();render();return;}   // 이미 있는 사람을 누르면 대기로 빼요
@@ -2023,7 +2030,7 @@ function freeDone(){
   if(part.length){alert(`${part.join(', ')}에 4명이 다 차지 않았어요. 채우거나 비워 주세요.`);return;}
   if(!full.length){alert('코트에 사람을 넣어 주세요.');return;}
   const assign={};full.forEach((k,j)=>{c.slots[2*k+1].forEach(n=>assign[n]=2*j+1);c.slots[2*k+2].forEach(n=>assign[n]=2*j+2);});
-  S.current={assign,rest:active().filter(p=>assign[p]==null),scores:{}};UI.freeSel=null;
+  S.current={assign,rest:ready().filter(p=>assign[p]==null),scores:{}};UI.freeSel=null;
   save();render();window.scrollTo(0,0);
 }
 function renderFree(){
@@ -2036,7 +2043,7 @@ function renderFree(){
   const waitHtml=wait.length?wait.map(p=>{const x=info(p);return `<button class="fwait g-${x.g==='F'?'F':'M'}" onclick='freePick(${esc(JSON.stringify(p))})'>${esc(p)}${guestTag(p)} <small>${lvLabel({g:x.g,lv:x.lv})} · ${played(p)}경기</small></button>`;}).join(''):'<p class="sub">모두 코트에 들어갔어요.</p>';
   return `<div class="card"><div class="attendee-head"><h2>${rn}라운드 자율 게임 · 코트 배정</h2><span class="count-pill">대기 ${wait.length}명</span></div>
   <p class="sub">빈 자리를 누르고 아래 대기 명단에서 이름을 누르면 들어가요. 빈 자리를 안 고르고 이름을 누르면 앞에서부터 채워져요. 들어간 사람을 다시 누르면 대기로 빠져요.</p>
-  <div class="fcourts">${courts}</div>
+  ${arriveHint()}<div class="fcourts">${courts}</div>
   <div class="btns"><button class="ghost small" onclick="freeCourts(1)">+ 코트 추가</button>${c.nc>1?'<button class="ghost small" onclick="freeCourts(-1)">− 코트 빼기</button>':''}</div>
   <h2 style="margin-top:14px">대기 명단</h2><div class="fwaits">${waitHtml}</div>
   <p class="sub">다 넣으면 '배정 완료'를 누르세요. 코트에 못 들어간 사람은 이번 라운드 휴식이 돼요. 빈 코트는 빠져요.</p>
@@ -2069,7 +2076,7 @@ function renderRound(){
   if(S.current&&S.current.free)return renderFree();
   const c=S.current,rest=c.rest||[],rn=S.rounds.length+1,again=!!c.orig;
   let h=`<div class="card"><h2>${rn}라운드 ${again?'점수 다시 입력':'추첨 결과'}</h2>`;
-  h+=courtShortHint(teamCount(c)/2,active().length);
+  h+=courtShortHint(teamCount(c)/2,ready().length)+(c.orig?'':arriveHint());
   if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}${guestTag(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
   h+=courtsHtml(c.assign,c.scores,'setScore');
   const back=again?'← 돌아가기 취소':(S.rounds.length?'← 추첨 취소':'← 설정으로 돌아가기');
@@ -2097,8 +2104,8 @@ function fairHint(){
   return `<div class="hint">ℹ️ 사람마다 경기 수가 달라서, 모두 같은 경기 수 기준으로 비교해요. 더 많이 한 사람은 점수가 가장 낮은 경기를 빼요.</div>`;
 }
 function renderBetween(){
-  const n=S.rounds.length,canDraw=active().length>=4;
-  return `<div class="card"><h2>${n}라운드 저장 완료</h2>${fairHint()}
+  const n=S.rounds.length,canDraw=ready().length>=4;
+  return `<div class="card"><h2>${n}라운드 저장 완료</h2>${fairHint()}${arriveHint()}
   ${canDraw?`<div class="btns"><button class="primary" onclick="draw()">${n+1}라운드 ${S.play==='free'?'코트 배정':'추첨'}</button></div>`:''}
   <div class="btns"><button class="full" onclick="finish()">모든 라운드 종료 · 순위 보기</button></div>
   <div class="btns"><button class="ghost" onclick="goBackLast()">← ${n}라운드로 돌아가기</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>
