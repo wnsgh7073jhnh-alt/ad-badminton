@@ -395,6 +395,10 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .bslot span.g-M{background:rgba(29,78,216,.82)}.bslot span.g-F{background:rgba(219,39,119,.85)}
 .bslot span.sel{background:rgba(14,116,144,.95)}
 .rest-g-M{color:#1e40af}.rest-g-F{color:#be185d}
+#ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-60px);opacity:0;z-index:9999;display:flex;align-items:center;gap:8px;background:var(--cream);color:var(--navy);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;margin-top:env(safe-area-inset-top)}
+.ptr-ic{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;transition:transform .15s}
+#ptr.ready .ptr-ic{transform:rotate(180deg)}#ptr.spin .ptr-ic{animation:ptrspin .7s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -2116,6 +2120,20 @@ if(isHost()||S.phase!=='setup')setTimeout(publishToday,1500);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
+</script>
+<div id="ptr" aria-hidden="true"><span class="ptr-ic"></span><span class="ptr-t">당겨서 새로고침</span></div>
+<script>
+// 화면 맨 위에서 아래로 당기면 새로고침 (홈 화면 앱에서도 동작)
+(function(){
+  const el=document.getElementById('ptr'),T=70;let y0=null,dy=0,busy=false;
+  const blocked=t=>UI.board||document.body.style.overflow==='hidden'||(t&&t.closest&&t.closest('input,textarea,select,.bd-wrap,.scroll'));
+  const set=d=>{el.style.transform=`translate(-50%,${Math.min(d,T+30)-60}px)`;el.style.opacity=Math.min(1,d/T);el.classList.toggle('ready',d>=T);el.querySelector('.ptr-t').textContent=d>=T?'놓으면 새로고침':'당겨서 새로고침';};
+  addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||window.scrollY>0||blocked(e.target)){y0=null;return;}y0=e.touches[0].clientY;dy=0;},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;dy=(e.touches[0].clientY-y0)*0.5;if(dy<=0||window.scrollY>0){el.style.opacity=0;return;}set(dy);if(e.cancelable)e.preventDefault();},{passive:false});
+  addEventListener('touchend',()=>{if(y0==null)return;y0=null;
+    if(dy>=T){busy=true;el.classList.add('spin');el.querySelector('.ptr-t').textContent='새로고침 중…';setTimeout(()=>location.reload(),150);}
+    else{el.style.transition='transform .2s,opacity .2s';set(0);setTimeout(()=>el.style.transition='',220);}dy=0;});
+})();
 </script>
 </body>
 </html>
