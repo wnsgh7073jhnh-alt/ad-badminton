@@ -687,8 +687,17 @@ async function memberLogin(){
   const n=cleanName($('mName').value),ph=normPhone($('mPhone').value),msg=$('mMsg');
   if(!n||ph.length<10){msg.textContent='이름과 휴대폰 번호를 정확히 입력해 주세요.';return;}
   let ok=!!(ROSTER[n]&&ROSTER[n].ph&&ROSTER[n].ph===ph);
-  if(!ok&&REMOTE&&Array.isArray(REMOTE.members)){const h=await memberKey(n,ph);ok=REMOTE.members.some(m=>m.h===h);}
-  if(!ok){msg.textContent=REMOTE||!CLOUD_URL?'등록된 이름/번호가 아니에요. 관리자에게 번호 등록을 부탁해 주세요.':'서버에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.';return;}
+  let list=null,netErr=false;
+  if(!ok&&CLOUD_URL){
+    // 회원 명단(번호는 암호화된 값만)을 서버에서 바로 받아서 확인해요
+    msg.textContent='확인하는 중…';
+    try{const r=await fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/members.json`,{cache:'no-store'});list=r.ok?await r.json():null;if(!r.ok)netErr=true;}catch(e){netErr=true;}
+    let hs=Array.isArray(list)?list:(list&&typeof list==='object'?Object.values(list):[]);
+    if(!hs.length&&REMOTE&&Array.isArray(REMOTE.members))hs=REMOTE.members;
+    if(hs.length){const h=await memberKey(n,ph);ok=hs.some(m=>m&&m.h===h);}
+    else if(!netErr){msg.textContent='아직 회원 명단이 서버에 없어요. 관리자가 앱에서 관리자로 한 번 로그인하면 명단이 올라가요.';return;}
+  }
+  if(!ok){msg.textContent=netErr?'인터넷 연결을 확인한 뒤 다시 눌러 주세요.':'등록된 이름/번호가 아니에요. 관리자에게 번호 등록을 부탁해 주세요.';return;}
   ME={n,at:Date.now()};try{localStorage.setItem(MEKEY,JSON.stringify(ME));}catch(e){}
   UI.view='live';render();window.scrollTo(0,0);
 }
@@ -696,7 +705,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v62';
+const APP_VER='v63';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -805,6 +814,17 @@ async function buildSnapshot(){
   return {v:1,at:Date.now(),phase:S.phase,no,live,courts,rest,notice:NOTICE,members,rank,uneven:uneven(),attend:S.phase==='setup'?attendList().length:S.players.filter(p=>!isLeft(p)).length};
 }
 const members_=()=>Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n]));
+// 관리자 기기는 회원 명단(이름+번호를 암호화한 값)을 따로 서버에 올려요 → 진행용 기기가 없어도 회원 로그인이 돼요
+let memLast='',memTimer=null;
+function publishMembers(){
+  if(!CLOUD_URL||!UI.admin)return;
+  clearTimeout(memTimer);memTimer=setTimeout(async()=>{
+    try{const hs=[];for(const n of members_()){const x=ROSTER[n];if(x.ph)hs.push({h:await memberKey(n,x.ph)});}
+      if(!hs.length)return;const v=JSON.stringify(hs);if(v===memLast)return;
+      const r=await fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/members.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:v});if(r.ok)memLast=v;
+    }catch(e){}
+  },800);
+}
 // 게임을 진행 중인 기기는 진행용 기기 설정을 안 해도 자동으로 공유해요
 const shouldPublish=()=>isHost()||S.phase!=='setup';
 function publishSoon(now){
@@ -2577,6 +2597,7 @@ function render(){
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
+  if(UI.admin)publishMembers();
   navSync();
   if(showBack())$('app').insertAdjacentHTML('afterbegin',backBar());
 }
