@@ -376,6 +376,14 @@ input,select,textarea{border-radius:6px!important}
 .login-logo img{border-radius:14px;box-shadow:none}
 .gchip{border-radius:4px}
 table th{font-weight:600}
+.ckdot{display:inline-block;width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-right:6px;vertical-align:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ckdot.off{background:#d64545}.ckdot.on{background:#22a35a}
+.ckdot.tap{cursor:pointer;width:14px;height:14px}
+.ck-btn{font-size:18px;padding:16px}
+.ck-me{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid #bfdcc8;background:#f2f8f3;border-radius:6px;font-size:17px}
+.ck-me .ck-t{color:var(--sub);font-size:14px;margin-right:auto}
+.ck-list{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px}
+.ck-item{display:inline-flex;align-items:center}.ck-item.me{font-weight:800}
 .gtag{display:inline-block;margin-left:4px;font-size:10px;font-weight:700;color:#8a6a1f;border:1px solid #d9c38f;border-radius:3px;padding:0 4px;vertical-align:1px;white-space:nowrap;background:#fffaf0}
 .pick.on .gtag{background:transparent;color:var(--cream);border-color:rgba(243,234,219,.6)}
 .pick{border-radius:6px}.pick.on .lv{color:var(--cream)!important;border-color:rgba(243,234,219,.6)}.pick.on .gx{color:var(--cream);border-color:rgba(243,234,219,.6)}
@@ -404,14 +412,14 @@ if(!S.date)S.date=Date.now();
 if(!S.info||typeof S.info!=='object')S.info={};
 if(S.courts==null)S.courts=0;
 if(!S.mode)S.mode='level';
-if(S.fOffset==null)S.fOffset=1;
+S.fOffset=0;
 // 화면 전용 상태 (저장하지 않음)
 const UI={mpass:false,admin:false,setupTab:'attend',q:'',view:'main',histIdx:null,editIdx:null,editScores:null,manage:false,board:false,boardView:'court'};
 
 function newId(){return Date.now().toString(36)+randInt(1e6).toString(36);}
-function newState(){return{phase:'setup',players:[],info:{},courts:0,mode:'level',fOffset:1,exempt:[1,2],feeLow:4000,feeHigh:5000,rounds:[],current:null,left:{},id:newId(),date:Date.now()};}
+function newState(){return{phase:'setup',players:[],info:{},courts:0,mode:'level',fOffset:0,exempt:[1,2],feeLow:4000,feeHigh:5000,rounds:[],current:null,left:{},id:newId(),date:Date.now()};}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof publishSoon==='function')publishSoon();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof publishSoon==='function')publishSoon();try{publishToday();}catch(e){}}
 function loadHistory(){try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
 function saveHistory(h){try{localStorage.setItem(HKEY,JSON.stringify(h));}catch(e){alert('기록 저장 공간이 부족해요. 백업 파일을 저장한 뒤 오래된 기록을 지워 주세요.');}}
 const $=id=>document.getElementById(id);
@@ -591,6 +599,55 @@ function cloudStateText(){
   if(!CLOUD_URL)return '⚪ 서버 미연결 (이 기기 안에서만 동작)';
   return {ok:'🟢 실시간 연결됨',connecting:'🟡 연결 중…',error:'🔴 연결 끊김 · 자동으로 다시 연결해요'}[CLOUD_STATE]||'';
 }
+/* ---------- 도착 체크 (빨간불 / 초록불) ---------- */
+// 서버 /rooms/<ROOM>/checkin : { today:[이름...], arrive:{키:{n,at}} }
+let CHECKIN={today:[],arrive:{}};
+const ckKey=n=>encodeURIComponent(dn(n)).replace(/\./g,'%2E');
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
+function arrivedAt(n){const a=CHECKIN.arrive&&CHECKIN.arrive[ckKey(n)];return a&&a.at>=dayStart()?a.at:0;}
+const ckURL=path=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/checkin${path}.json`;
+function setArrive(n,on){
+  const k=ckKey(n);CHECKIN.arrive=CHECKIN.arrive||{};
+  if(on)CHECKIN.arrive[k]={n:dn(n),at:Date.now()};else delete CHECKIN.arrive[k];
+  render();
+  if(CLOUD_URL)fetch(ckURL('/arrive/'+k),{method:on?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:on?JSON.stringify(CHECKIN.arrive[k]):undefined}).catch(()=>alert('도착 표시를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+function myArrive(on){if(!ME)return;if(!on&&!confirm('도착 표시를 취소할까요?'))return;setArrive(ME.n,on);}
+function adminArrive(n){if(!UI.admin)return;setArrive(n,!arrivedAt(n));}
+// 관리자 기기의 오늘 명단을 서버에 올려요
+let ckTimer=null,ckLast='';
+function publishToday(){
+  if(!CLOUD_URL)return;
+  let list=null;
+  if(S.phase==='setup'){if(UI.admin)list=attendList();}
+  else if(shouldPublish())list=S.players.filter(p=>!isLeft(p));
+  if(!list)return;
+  const v=JSON.stringify(list.map(dn));if(v===ckLast)return;ckLast=v;
+  clearTimeout(ckTimer);ckTimer=setTimeout(()=>{fetch(ckURL('/today'),{method:'PUT',headers:{'Content-Type':'application/json'},body:v}).catch(()=>{ckLast='';});},500);
+}
+function clearCheckin(){CHECKIN={today:[],arrive:{}};ckLast='';if(CLOUD_URL)fetch(ckURL(''),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({today:[]})}).catch(()=>{});}
+function subscribeCheckin(){
+  if(!CLOUD_URL)return;
+  const refetch=()=>fetch(ckURL('')).then(r=>r.json()).then(d=>{
+    d=d||{};CHECKIN={today:Array.isArray(d.today)?d.today.filter(Boolean):(d.today?Object.values(d.today):[]),arrive:d.arrive&&typeof d.arrive==='object'?d.arrive:{}};
+    const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
+  }).catch(()=>{});
+  refetch();
+  if(typeof EventSource==='undefined')return;
+  try{const es=new EventSource(ckURL(''));es.addEventListener('put',refetch);es.addEventListener('patch',refetch);}catch(e){}
+}
+const ckDot=(n,clickable)=>{const at=arrivedAt(n);return `<span class="ckdot ${at?'on':'off'}${clickable?' tap':''}" title="${at?'도착 '+fmtClock(at):'아직 도착 전'}"${clickable?` onclick='event.stopPropagation();adminArrive(${esc(JSON.stringify(n))})'`:''}></span>`;};
+const fmtClock=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+function checkinCardHtml(){
+  if(!ME)return '';
+  const me=ME.n,today=CHECKIN.today||[],inList=today.includes(me),at=arrivedAt(me);
+  const arrivedN=today.filter(n=>arrivedAt(n)).length;
+  const btn=!inList?`<p class="sub">아직 오늘 참석자 명단에 없어요. 참석하려면 단톡방에 알려 주세요.</p>`
+    :at?`<div class="ck-me on"><span class="ckdot on"></span><b>도착 완료</b><span class="ck-t">${fmtClock(at)}</span><button class="ghost small" onclick="myArrive(false)">취소</button></div>`
+    :`<button class="primary ck-btn" onclick="myArrive(true)">체육관 도착했어요</button>`;
+  const list=today.length?`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,false)}${esc(n)}</span>`).join('')}</div>`:'';
+  return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}</span>`:''}</div>${btn}${list}</div>`;
+}
 /* ---------- 공지사항 게시판 ---------- */
 const POKEY='badminton-posts-v1',POSEEN='badminton-posts-seen-v1';
 let POSTS=(()=>{try{return JSON.parse(localStorage.getItem(POKEY)||'[]')||[];}catch(e){return [];}})();
@@ -636,7 +693,7 @@ function subscribePosts(){
   try{const es=new EventSource(url);es.addEventListener('put',()=>refetch());es.addEventListener('patch',()=>refetch());}catch(e){}
 }
 function subscribe(){
-  subscribePosts();
+  subscribePosts();subscribeCheckin();
   if(!CLOUD_URL||typeof EventSource==='undefined')return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   let es;
@@ -860,7 +917,7 @@ function resetAttend(){
   const m=playing?`지금 진행 중인 게임이 있어요.\n오늘 참석 인원(${n}명)을 초기화하면 이번 게임 기록이 지워지고 처음 화면으로 돌아가요.\n(종료한 모임만 지난 기록에 남아요)\n계속할까요?`
     :`오늘 참석 인원 ${n}명을 모두 비울까요?\n등록된 선수 목록과 입금 체크는 그대로 남아요.`;
   if(!confirm(m))return;
-  countGuestVisits(S.phase==='setup'?attendList():S.players);clearGuests();
+  countGuestVisits(S.phase==='setup'?attendList():S.players);clearGuests();clearCheckin();
   S={...newState(),players:[],attend:[],info:{},courts:S.courts,mode:S.mode,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;UI.swapSel=null;save();render();window.scrollTo(0,0);
 }
@@ -876,7 +933,7 @@ function payCardHtml(list,title,noReset){
   if(!list.length)return '';
   const unpaid=list.filter(n=>!isPaid(n));
   return `<div class="card"><div class="attendee-head"><h2>${title}</h2>${paySummary(list)}</div>
-  <div class="paygrid">${list.map(n=>`<div class="paycell ${isPaid(n)?'ok':'no'}"><span class="pn">${esc(n)}${guestTag(n)}</span>${payBtn(n)}</div>`).join('')}</div>
+  <div class="paygrid">${list.map(n=>`<div class="paycell ${isPaid(n)?'ok':'no'}"><span class="pn">${ckDot(n,UI.admin)}${esc(n)}${guestTag(n)}</span>${payBtn(n)}</div>`).join('')}</div>
   ${unpaid.length?`<p class="sub">미입금 ${unpaid.length}명: ${unpaid.map(n=>esc(n)+(isGuestName(n)?'(게스트)':'')).join(', ')}</p>`:'<p class="sub" style="color:var(--green);font-weight:700">모두 입금했어요 ✔</p>'}
   ${noReset?'':UI.admin?`${resetBtns()}<p class="sub">마지막 초기화: ${fmtTime(PAID.since)}</p>`
     :'<p class="sub">입금 체크와 초기화는 관리자 메뉴에서 할 수 있어요.</p>'}</div>`;
@@ -941,8 +998,10 @@ function guestCardHtml(){
   <div class="glist"><div class="gl-t">자주 오는 게스트 (${GUEST_KEEP}회 이상)</div>${regs.length?regs.map(n=>`<span class="gchip${today.includes(n)?' on':''}"><a onclick='guestToToday(${esc(JSON.stringify(n))})'>${today.includes(n)?'✓ ':'+ '}${esc(n)}</a> ${lvBadge(n)}<small>${guestVisits(n)}회</small><button class="gx-del" title="지우기" onclick='forgetGuest(${esc(JSON.stringify(n))})'>✕</button></span>`).join(''):'<p class="sub">아직 없어요.</p>'}</div>
   </div>`;
 }
-// 여성은 같은 급수의 남성보다 fOffset 단계 낮은 실력으로 계산 (설정에서 0~2단계 조절)
-function rating(p){const x=info(p);return LEVELS.findIndex(l=>l.v===x.lv)+1-(x.g==='F'?Number(S.fOffset)||0:0);}
+// 남녀 구분 없이 같은 급수는 같은 실력으로 계산해요
+// 여성은 같은 급수 남성보다 한 단계 낮게 계산 (여성 A = 남성 B, 여성 B = 남성 C …) · 고정값
+const F_OFFSET=1;
+function rating(p){const x=info(p);return LEVELS.findIndex(l=>l.v===x.lv)+1-(x.g==='F'?F_OFFSET:0);}
 const isGuestName=n=>!!n&&!(ROSTER[n]&&ROSTER[n].fixed);
 const guestTag=n=>isGuestName(n)?'<span class="gtag">게스트</span>':'';
 function lvBadge(p){const x=info(p),l=LEVELS.find(l=>l.v===x.lv);return `<span class="lv ${x.g}">${x.g==='F'?'여':'남'}${l.short}</span>`+guestTag(p);}
@@ -1708,7 +1767,7 @@ function pickChipsHtml(){
 }
 function attendHtml(){
   const L=attendList();
-  const rows=L.length?L.map((n,i)=>`<div class="ar"><span class="no">${i+1}</span><span class="an">${esc(n)}</span>${lvBadge(n)}
+  const rows=L.length?L.map((n,i)=>`<div class="ar"><span class="no">${i+1}</span>${ckDot(n,UI.admin)}<span class="an">${esc(n)}</span>${lvBadge(n)}
     ${payBtn(n)}<span class="rbtns"><button type="button" class="ghost small" title="위로" onclick="attendMove(${i},-1)">▲</button><button type="button" class="ghost small" title="아래로" onclick="attendMove(${i},1)">▼</button><button type="button" class="small danger" title="빼기" onclick="attendRemove(${i})">✕</button></span></div>`).join('')
     :'<div class="preview-empty">아래 선수 목록에서 오늘 온 사람을 누르면 1번부터 순서대로 들어가요.</div>';
   return `<div class="card">
@@ -1774,7 +1833,6 @@ function renderSetup(){
   <h2>경기 방식</h2>
   <div class="row">
     <div><label>코트 수</label>${courtSelect('courts',S.courts).replace('<select','<select onchange="setupSettingsChanged()"')}</div>
-    <div><label>여성 급수 보정</label>${offsetSelect('fOffset',S.fOffset).replace('<select','<select onchange="setupSettingsChanged()"')}</div>
   </div>
   <label>팀 배정 방식</label>${modeSelect('mode',S.mode).replace('<select','<select onchange="setupSettingsChanged()"')}
   <div class="input-hint">실력별 코트: 비슷한 급수끼리 같은 코트에서 치고, 두 팀 실력 합도 맞춰요. 골고루 섞기: 고수와 초심이 한 팀이 되도록 섞되 두 팀 실력 합은 맞춰요. 두 방식 모두 같은 파트너가 반복되지 않게 돌려요.</div>
@@ -1854,7 +1912,6 @@ function renderManage(){
   <div class="addrow"><input id="newName" type="text" placeholder="이름">${genderSeg(NEWP.g,'setNewG')}<select id="newLv" onchange="NEWP.lv=this.value">${levelOptions(NEWP.lv)}</select><button class="small navy" onclick="addPlayer()">추가</button></div>
   <div class="row">
     <div><label>코트 수</label>${courtSelect('courts2',S.courts)}</div>
-    <div><label>여성 급수 보정</label>${offsetSelect('fOffset2',S.fOffset)}</div>
   </div>
   <label>팀 배정 방식</label>${modeSelect('mode2',S.mode)}
   <label>벌금 면제 등수</label>
@@ -1982,12 +2039,12 @@ function render(){
   else if(UI.view==='posts')h=renderPosts();
   else if(S.phase==='setup'){
     const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin));
-    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(loggedIn()?liveHeadOnly():''))+renderSetup();
+    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(loggedIn()?liveHeadOnly():''))+checkinCardHtml()+renderSetup();
   }
   else if(S.phase==='play'){
     let left=(UI.editIdx!=null&&S.rounds[UI.editIdx])?renderEdit():(S.current?renderRound():renderBetween());
     if(UI.manage)left+=renderManage();
-    h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${left}${payCardHtml(active(),'오늘 입금 확인')}${cols(renderLiveRank(),renderBoard())}</div>`;
+    h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${checkinCardHtml()}${left}${payCardHtml(active(),'오늘 입금 확인')}${cols(renderLiveRank(),renderBoard())}</div>`;
   }
   else h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${renderResult()}${payCardHtml(S.players,'입금 확인')}${renderBoard()}</div>`;
   if(UI.board)h+=renderDisplay();
