@@ -392,6 +392,9 @@ table th{font-weight:600}
 .total.short{color:var(--sub);font-weight:600}
 td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .member-foot{display:flex;justify-content:center;margin:22px 0 8px}.member-foot button{background:transparent;color:rgba(243,234,219,.6);border-color:rgba(243,234,219,.25);font-size:12.5px}
+.bslot span.g-M{background:rgba(29,78,216,.82)}.bslot span.g-F{background:rgba(219,39,119,.85)}
+.bslot span.sel{background:rgba(14,116,144,.95)}
+.rest-g-M{color:#1e40af}.rest-g-F{color:#be185d}
 </style>
 </head>
 <body>
@@ -609,11 +612,12 @@ function cloudStateText(){
 let CHECKIN={today:[],arrive:{}};
 const ckKey=n=>encodeURIComponent(dn(n)).replace(/\./g,'%2E');
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
-function arrivedAt(n){const a=CHECKIN.arrive&&CHECKIN.arrive[ckKey(n)];return a&&a.at>=dayStart()?a.at:0;}
+// 서버는 주소의 %인코딩을 풀어서 저장하므로, 원래 이름 키와 인코딩 키, 저장된 이름(n) 모두로 찾아요
+function arrivedAt(n){const A=CHECKIN.arrive||{},k=dn(n);const a=A[k]||A[ckKey(n)]||Object.values(A).find(x=>x&&x.n===k);return a&&a.at>=dayStart()?a.at:0;}
 const ckURL=path=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/checkin${path}.json`;
 function setArrive(n,on){
   const k=ckKey(n);CHECKIN.arrive=CHECKIN.arrive||{};
-  if(on)CHECKIN.arrive[k]={n:dn(n),at:Date.now()};else delete CHECKIN.arrive[k];
+  if(on)CHECKIN.arrive[k]={n:dn(n),at:Date.now()};else{const A=CHECKIN.arrive;Object.keys(A).forEach(x=>{if(x===k||x===dn(n)||(A[x]&&A[x].n===dn(n)))delete A[x];});}
   render();
   if(CLOUD_URL)fetch(ckURL('/arrive/'+k),{method:on?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:on?JSON.stringify(CHECKIN.arrive[k]):undefined}).catch(()=>alert('도착 표시를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
 }
@@ -768,7 +772,7 @@ function liveHalf(team,tn,side,score,win,meName){
   return `<div class="bhalf ${side}" style="--team:${COLORS[(tn-1)%COLORS.length]}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
     <span class="bteam">${tn}번</span>
-    ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><span class="${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+`<small>${lvLabel(m)}</small>`:''}</span></div>`;}).join('')}
+    ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><span class="${m?'g-'+(m.g==='F'?'F':'M')+' ':''}${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+`<small>${lvLabel(m)}</small>`:''}</span></div>`;}).join('')}
     <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
   </div>`;
 }
@@ -831,7 +835,7 @@ function liveSection_(d,withRank){
       return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me)}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me)}</div></div>`;}).join('');
     body=`<div class="live-round"><span>${d.no}라운드</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
       ${SWAP_ON?`<div class="swap-hint">${UI.swapSel?`<b>${esc(UI.swapSel)}</b> 님과 바꿀 사람을 눌러 주세요 · <a onclick="pickSwap(null)">취소</a>`:'이름을 누르고, 바꿀 사람을 누르면 자리가 바뀌어요 (휴식자 포함)'}</div>`:''}
-      ${(d.rest||[]).length?`<div class="bd-rest">휴식 · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'>${esc(dn(m.n))} <small>${lvLabel(m)}</small></span>`:`${esc(dn(m.n))} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
+      ${(d.rest||[]).length?`<div class="bd-rest">휴식 · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'><b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b> <small>${lvLabel(m)}</small></span>`:`<b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b> <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
       <div class="live-courts">${courts}</div>`;
   }
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${(d.rank[0]&&d.rank[0].b)?d.rank[0].b+'경기 합계':d.uneven?'평균':'합계'}</th><th>경기</th>${(d.rank[0]&&d.rank[0].b)?'<th>제외</th>':''}</tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}${x.gs?'<span class="gtag">게스트</span>':''}</td><td class="total">${esc(String(x.v))}</td><td>${x.g}</td>${(d.rank[0]&&d.rank[0].b)?`<td>${x.x||'-'}</td>`:''}</tr>`).join('')}</table></div>${(d.rank[0]&&d.rank[0].b)?`<p class="sub">경기 수가 달라서 모두 ${d.rank[0].b}경기 기준이에요. 더 많이 한 사람은 점수가 가장 낮은 경기를 뺐어요.</p>`:''}</div>`:'';
