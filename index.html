@@ -685,7 +685,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v57';
+const APP_VER='v58';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -899,7 +899,7 @@ function setPosts(v,push){
 }
 const hasNewPost=()=>{let seen=0;try{seen=+localStorage.getItem(POSEEN)||0;}catch(e){}return POSTS.some(p=>p.at>seen);};
 function markPostsSeen(){try{localStorage.setItem(POSEEN,String(Date.now()));}catch(e){}}
-function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;UI.postPinNew=false;markPostsSeen();render();window.scrollTo(0,0);}
+function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;UI.postPinNew=false;UI.postFormOpen=false;markPostsSeen();render();window.scrollTo(0,0);}
 function savePost(){
   if(!UI.admin)return;
   const t=($('postT').value||'').trim(),b=($('postB').value||'').trim(),pin=$('postPin').checked;
@@ -907,9 +907,11 @@ function savePost(){
   const id=UI.postEdit||(Date.now()+'-'+Math.random().toString(36).slice(2,6));
   const old=POSTS.find(x=>x.id===id);
   const list=POSTS.filter(x=>x.id!==id);list.push({id,t,b,pin,at:old?old.at:Date.now(),ed:old?Date.now():0});
-  UI.postEdit=null;UI.postPinNew=false;setPosts(list,true);markPostsSeen();render();
+  UI.postEdit=null;UI.postPinNew=false;UI.postFormOpen=false;setPosts(list,true);markPostsSeen();render();
 }
-function editPost(id){UI.postEdit=id;render();const b=$('postB');if(b)autoGrow(b);const el=$('postT');if(el)el.focus();}
+function openPostForm(){UI.postFormOpen=true;render();const f=$('postForm');if(f)f.scrollIntoView({block:'start'});const el=$('postT');if(el)el.focus({preventScroll:true});}
+function closePostForm(){UI.postFormOpen=false;UI.postEdit=null;UI.postPinNew=false;render();}
+function editPost(id){UI.postEdit=id;UI.postFormOpen=true;render();const b=$('postB');if(b)autoGrow(b);const f=$('postForm');if(f)f.scrollIntoView({block:'start'});const el=$('postT');if(el)el.focus({preventScroll:true});}
 function deletePost(id){if(!UI.admin||!confirm('이 공지사항을 지울까요?'))return;setPosts(POSTS.filter(x=>x.id!==id),true);render();}
 // 메인 화면 맨 위 공지 (게시판에서 '메인 화면 공지'로 체크한 글, 여러 개)
 const topPosts=()=>feat('posts')?POSTS.filter(x=>x.pin):[];
@@ -918,7 +920,7 @@ function topNoticesHtml(){
   return `<div class="tn-box"><div class="tn-head"><span>공지사항 ${L.length}</span><a onclick="openPosts()">전체 보기</a></div>${L.map(x=>`<details class="tn-row"><summary><span class="tn-tag">공지</span><span class="tn-t">${esc(x.t||'(제목 없음)')}</span><span class="tn-d">${fmtTime(x.at)}</span></summary>${x.b?`<div class="tn-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}</details>`).join('')}</div>`;
 }
 function setPin(id,on){if(!UI.admin)return;setPosts(POSTS.map(x=>x.id===id?{...x,pin:!!on}:x),true);render();}
-function newTopPost(){UI.postEdit=null;UI.postPinNew=true;UI.view='posts';render();window.scrollTo(0,0);const el=$('postT');if(el)el.focus();}
+function newTopPost(){UI.postEdit=null;UI.postPinNew=true;UI.view='posts';openPostForm();}
 function topNoticeAdminHtml(){
   if(!feat('posts'))return '';
   const L=topPosts();
@@ -929,17 +931,19 @@ function topNoticeAdminHtml(){
 }
 function renderPosts(){
   const ed=UI.postEdit?POSTS.find(x=>x.id===UI.postEdit):null;
-  const form=UI.admin?`<div class="card"><h2>${ed?'공지사항 수정':'공지사항 쓰기'}</h2>
+  // 평소엔 버튼만, 누르면 쓰기 칸이 펼쳐져요 (목록 아래)
+  const open=UI.postFormOpen||!!ed;
+  const form=!UI.admin?'':!open?`<div class="card form-closed"><button class="primary" onclick="openPostForm()">＋ 공지사항 쓰기</button></div>`:`<div class="card" id="postForm"><div class="attendee-head"><h2>${ed?'공지사항 수정':'공지사항 쓰기'}</h2><button class="ghost small" onclick="closePostForm()">접기</button></div>
     <input id="postT" type="text" placeholder="제목" value="${esc(ed?ed.t:'')}">
     <textarea id="postB" rows="10" class="grow" oninput="autoGrow(this)" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px;min-height:240px">${esc(ed?ed.b:'')}</textarea>
     <label class="chk"><input type="checkbox" id="postPin"${(ed?ed.pin:UI.postPinNew)?' checked':''}> 메인 화면 맨 위에 공지로 띄우기 (여러 개 가능)</label>
-    <div class="btns"><button class="primary" onclick="savePost()">${ed?'수정 저장':'올리기'}</button>${ed?'<button class="ghost" onclick="UI.postEdit=null;render()">취소</button>':''}</div></div>`:'';
+    <div class="btns"><button class="primary" onclick="savePost()">${ed?'수정 저장':'올리기'}</button><button class="ghost" onclick="closePostForm()">취소</button></div></div>`;
   const list=POSTS.length?POSTS.map(x=>`<article class="post${x.pin?' pinned':''}">
       <div class="post-h"><span class="post-t">${x.pin?'<span class="pin">메인 공지</span>':''}${esc(x.t||'(제목 없음)')}</span><span class="post-d">${fmtTime(x.at)}${x.ed?' · 수정됨':''}</span></div>
       ${x.b?`<div class="post-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}
       ${UI.admin?`<div class="post-a"><button class="ghost small" onclick="setPin('${x.id}',${x.pin?'false':'true'})">${x.pin?'메인에서 내리기':'메인에 띄우기'}</button><button class="ghost small" onclick="editPost('${x.id}')">수정</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`:''}
     </article>`).join(''):'<p class="sub">아직 올라온 공지사항이 없어요.</p>';
-  return `<div class="posts-wrap">${form}<div class="card"><h2>공지사항</h2>${list}</div></div>`;
+  return `<div class="posts-wrap"><div class="card"><h2>공지사항</h2>${list}</div>${form}</div>`;
 }
 function subscribePosts(){
   if(!CLOUD_URL)return;
