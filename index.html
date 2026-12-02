@@ -65,7 +65,24 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .plist-head{display:flex;gap:8px;font-size:12px;font-weight:700;color:var(--sub);padding:0 9px 6px}
 .plist-head span:nth-child(1){width:30px}.plist-head span:nth-child(2){flex:1}.plist-head span:nth-child(3){width:64px;text-align:center}.plist-head span:nth-child(4){width:auto;min-width:190px}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
-.memform .mf-ph,.memform .mf-role{grid-column:1/-1}
+.memform .mf-ph,.memform .mf-role,.memform .mf-tm{grid-column:1/-1}
+.memform .mf-tm .seg{display:flex}.memform .mf-tm .seg button{flex:1;padding:11px 0;font-size:16px}
+.tmtag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;vertical-align:middle;line-height:1.5}
+.tmtag.tmA{background:#d64545}.tmtag.tmB{background:#2f6fd6}
+.tmseg button.on.tmA{background:#d64545;border-color:#d64545;color:#fff}.tmseg button.on.tmB{background:#2f6fd6;border-color:#2f6fd6;color:#fff}
+.tmscore{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-weight:800;font-size:16px;flex-wrap:wrap}
+.tmscore .tA{color:#d64545}.tmscore .tB{color:#2f6fd6}.tmscore b{font-size:24px;margin:0 4px}.tmscore small{width:100%;text-align:center;font-weight:600;font-size:12px;color:var(--sub)}
+.live-box .tmscore{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}.live-box .tmscore .tA{color:#ff8a8a}.live-box .tmscore .tB{color:#8ab6ff}.live-box .tmscore small{color:inherit;opacity:.7}
+.sortbar{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px;align-items:center}
+.sortbar button{padding:6px 11px;font-size:13px;border-radius:999px;border:1px solid var(--line);font-weight:700;min-height:0}
+.sortbar button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.sortbar .sb-sep{width:1px;height:20px;background:var(--line);margin:0 2px}
+.dimrow{opacity:.45}
+.gc{display:inline-block;font-size:11px;font-weight:800;color:var(--sub);margin-left:5px;white-space:nowrap}
+.fq{margin-top:10px}.fq-row{display:flex;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.fq-no{font-weight:800;color:var(--navy);white-space:nowrap}.fq-m{flex:1;min-width:180px}.fq-m .vsx{color:var(--sub);margin:0 6px;font-weight:700}
+.court .fin{margin-top:6px;display:flex;justify-content:flex-end}
+.bd-queue{margin-top:12px;font-size:13px;line-height:1.6}.bd-queue .q-t{font-weight:800;margin-bottom:2px;opacity:.85}.bd-queue .q-row b{margin-right:6px}
 .mr .ph-in{width:150px;flex-shrink:0;padding:7px 8px;font-size:16px}
 .notice-banner{display:flex;align-items:center;gap:10px;background:#facc15;color:#422006;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:800;box-shadow:var(--shadow)}
 .notice-banner .nb-ic{font-size:26px}.notice-banner .nb-tx{flex:1;font-size:21px;line-height:1.3}
@@ -515,7 +532,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:false},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:false,teamMode:false,flowPlay:false,attendTools:false},
     keyPrefix:'badminton-'
   },
   wave:{
@@ -532,7 +549,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false},
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
     css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}'
@@ -633,6 +650,7 @@ function saveHistory(h){try{localStorage.setItem(HKEY,JSON.stringify(h));}catch(
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const cName=(r,k)=>courtName(r&&r.cn&&r.cn[k]!=null?r.cn[k]:k);
 const courtName=i=>String.fromCharCode(65+i)+'코트';
 const pad=n=>String(n).padStart(2,'0');
 const hasVal=v=>v!==''&&v!=null&&!isNaN(v);
@@ -708,7 +726,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v69';
+const APP_VER='v70';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -790,7 +808,7 @@ function setHost(on){
   if(on)publishSoon(true);render();
 }
 let REMOTE=null,CLOUD_STATE=CLOUD_URL?'connecting':'off',pubTimer=null;
-function lvOf(n){const x=info(n);const o={n:dn(n),lv:x.lv,g:x.g};if(isGuestName(n))o.gs=1;const ro=roleOf(n);if(ro)o.r=ro;return o;}
+function lvOf(n){const x=info(n);const o={n:dn(n),lv:x.lv,g:x.g};if(teamOn()&&tmOf(n))o.tm=tmOf(n);if(isGuestName(n))o.gs=1;const ro=roleOf(n);if(ro)o.r=ro;return o;}
 /* ---------- 모임 역할 (회장, 운영실장 …) ---------- */
 const ROLES=CLUB.roles;
 function roleOf(n){const x=ROSTER[n]||ROSTER[dn(n)];return x&&x.role?String(x.role).trim().slice(0,10):'';}
@@ -807,14 +825,22 @@ async function buildSnapshot(){
     const r=d.r,T=teamCount(r);no=d.no;live=d.live;
     for(let k=0;k<T/2;k++){
       const t1=2*k+1,t2=2*k+2,team=t=>S.players.filter(p=>r.assign[p]===t).map(lvOf);
-      courts.push({name:courtName(k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2]});
+      courts.push({name:r.court!=null?courtName(r.court):cName(r,k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2],...(r.tm&&r.tm[t1]?{tl:[r.tm[t1],r.tm[t2]]}:{})});
     }
-    rest=(r.rest||[]).map(lvOf);
+    rest=(r.rest||[]).filter(p=>!(r.flow&&r.queue.some(g=>g.assign[p]!=null))).map(lvOf);
   }
   const members=[];
   for(const n of members_()){const x=ROSTER[n];if(x.ph)members.push({h:await memberKey(n,x.ph)});}
   const rank=S.rounds.length?ranking().slice(0,30).map(x=>({rank:x.rank,n:dn(x.name),gs:isGuestName(x.name)?1:0,v:x.short?'부족':x.cmp,g:x.games,b:x.base||0,x:x.drop||0})):[];
-  return {v:1,at:Date.now(),phase:S.phase,no,live,courts,rest,notice:NOTICE,members,rank,uneven:uneven(),attend:S.phase==='setup'?attendList().length:S.players.filter(p=>!isLeft(p)).length};
+  return {v:1,at:Date.now(),phase:S.phase,no,live,courts,rest,notice:NOTICE,members,rank,uneven:uneven(),...liveExtra(),attend:S.phase==='setup'?attendList().length:S.players.filter(p=>!isLeft(p)).length};
+}
+// 실시간 공유에 더 싣는 값: 코트 순환 대기 게임, 팀 점수, 사람별 게임 수
+function liveExtra(){
+  const o={},c=S.phase==='play'?S.current:null;
+  if(c&&c.flow){o.flow=1;o.done=S.rounds.length;o.queue=c.queue.map(g=>[1,2].map(sd=>flowGameNames(g,sd).map(lvOf)));}
+  const ts=teamOn()?teamScore():null;if(ts)o.tsc=ts;
+  if(feat('attendTools')&&S.phase!=='setup')o.gc=S.players.map(p=>[dn(p),played(p)]);
+  return o;
 }
 const members_=()=>Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n]));
 // 관리자 기기는 회원 명단(이름+번호를 암호화한 값)을 따로 서버에 올려요 → 진행용 기기가 없어도 회원 로그인이 돼요
@@ -1017,9 +1043,9 @@ function checkinCardHtml(){
     :`<button class="primary ck-btn" onclick="myArrive(true)">체육관 도착했어요</button>`;
   // 관리자는 이름을 눌러서 누구든 도착/미도착을 바로 바꿔요
   const list=today.length?(UI.admin
-    ?`${AP?`<label class="ck-start">모임 시작 시각 <input type="time" value="${esc(CHECKIN.start||'')}" onchange="setStartTime(this.value)"> <span>이 시각보다 늦게 누르면 '지각'으로 표시돼요</span></label>`:''}${pendL.length?`<div class="ck-pend"><h3>도착 확인 대기 ${pendL.length}명 · 직접 보고 확인해 주세요</h3>${pendL.map(n=>`<div class="pr-row"><span class="ckdot pend"></span><b>${esc(n)}</b><span>${fmtClock(pendingAt(n))}에 누름${lateTag(pendingAt(n))}</span><button class="small navy" onclick='approveArrive(${esc(JSON.stringify(n))},true)'>확인</button><button class="ghost small danger" onclick='approveArrive(${esc(JSON.stringify(n))},false)'>거절</button></div>`).join('')}${pendL.length>1?'<div class="btns"><button class="ghost small" onclick="approveAll()">모두 확인</button></div>':''}</div>`:''}<p class="sub ck-admin-hint">관리자: 이름을 누르면 도착(초록) ↔ 미도착(빨강)이 바로 바뀌어요.${AP?' 노란색은 회원이 도착을 눌러서 확인을 기다리는 사람이에요 (누르면 확인).':''}</p><div class="ck-list admin">${today.map(n=>`<button type="button" class="ck-chip ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}${n===me?' me':''}" onclick='adminArrive(${esc(JSON.stringify(n))})'><span class="ckdot ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}"></span>${esc(n)}${arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:pendingAt(n)?`<small>대기 ${fmtClock(pendingAt(n))}</small>`:''}</button>`).join('')}</div>
+    ?`${AP?`<label class="ck-start">모임 시작 시각 <input type="time" value="${esc(CHECKIN.start||'')}" onchange="setStartTime(this.value)"> <span>이 시각보다 늦게 누르면 '지각'으로 표시돼요</span></label>`:''}${pendL.length?`<div class="ck-pend"><h3>도착 확인 대기 ${pendL.length}명 · 직접 보고 확인해 주세요</h3>${pendL.map(n=>`<div class="pr-row"><span class="ckdot pend"></span><b>${esc(n)}</b><span>${fmtClock(pendingAt(n))}에 누름${lateTag(pendingAt(n))}</span><button class="small navy" onclick='approveArrive(${esc(JSON.stringify(n))},true)'>확인</button><button class="ghost small danger" onclick='approveArrive(${esc(JSON.stringify(n))},false)'>거절</button></div>`).join('')}${pendL.length>1?'<div class="btns"><button class="ghost small" onclick="approveAll()">모두 확인</button></div>':''}</div>`:''}<p class="sub ck-admin-hint">관리자: 이름을 누르면 도착(초록) ↔ 미도착(빨강)이 바로 바뀌어요.${AP?' 노란색은 회원이 도착을 눌러서 확인을 기다리는 사람이에요 (누르면 확인).':''}</p>${sortBar()}<div class="ck-list admin">${sortedIdx(today).map(([n])=>`<button type="button" class="ck-chip ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}${n===me?' me':''}${sortMiss(n)?' dimrow':''}" onclick='adminArrive(${esc(JSON.stringify(n))})'><span class="ckdot ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}"></span>${esc(n)}${gcTag(n)}${arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:pendingAt(n)?`<small>대기 ${fmtClock(pendingAt(n))}</small>`:''}</button>`).join('')}</div>
       <div class="btns"><button class="ghost small" onclick="adminArriveAll(true)">모두 도착 처리</button><button class="ghost small" onclick="adminArriveAll(false)">모두 해제</button></div>`
-    :`<div class="ck-list">${today.map(n=>`<span class="ck-item${n===me?' me':''}">${ckDot(n,false)}${esc(n)}${AP&&arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:AP&&pendingAt(n)?'<small>확인 대기</small>':''}</span>`).join('')}</div>`):(UI.admin?'<p class="sub">오늘 참석자 명단이 비어 있어요. 참석자를 먼저 넣어 주세요.</p>':'');
+    :`${sortBar()}<div class="ck-list">${sortedIdx(today).map(([n])=>`<span class="ck-item${n===me?' me':''}${sortMiss(n)?' dimrow':''}">${ckDot(n,false)}${esc(n)}${gcTag(n)}${AP&&arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:AP&&pendingAt(n)?'<small>확인 대기</small>':''}</span>`).join('')}</div>`):(UI.admin?'<p class="sub">오늘 참석자 명단이 비어 있어요. 참석자를 먼저 넣어 주세요.</p>':'');
   const pay=feat('paid')&&ME&&inList?(isPaid(me)?`<div class="ck-me on pay-me"><span class="pay ok">✔ 입금</span><b>회비 입금 완료</b><span class="ck-t">${fmtClock(paidAt(me))}</span></div>`
     :`<button class="ghost ck-pay" onclick="myPaid()">회비 입금했어요</button>`):'';
   return `<div class="card ck-card"><div class="attendee-head"><h2>오늘 참석 확인</h2>${today.length?`<span class="count-pill">도착 ${arrivedN}/${today.length}${pendL.length?` · 대기 ${pendL.length}`:''}</span>`:''}</div>${AP&&!UI.admin&&CHECKIN.start?`<p class="sub">오늘 시작 시각 ${esc(CHECKIN.start)}</p>`:''}${btn}${pay}${list}</div>`;
@@ -1119,8 +1145,9 @@ function normRemote(d){
   d.courts=arr(d.courts).filter(Boolean).map((c,k)=>{
     const sc=arr(c.scores),raw=c.scores&&!Array.isArray(c.scores)?c.scores:null;
     const g=i=>raw?(raw[i]??null):(sc[i]??null);
-    return {name:c.name||courtName(k),teams:[arr(arr(c.teams)[0]).filter(Boolean),arr(arr(c.teams)[1]).filter(Boolean)],scores:[g(0),g(1)],tn:arr(c.tn).length===2?arr(c.tn):[2*k+1,2*k+2]};
+    return {name:c.name||courtName(k),teams:[arr(arr(c.teams)[0]).filter(Boolean),arr(arr(c.teams)[1]).filter(Boolean)],scores:[g(0),g(1)],tn:arr(c.tn).length===2?arr(c.tn):[2*k+1,2*k+2],tl:arr(c.tl).length===2?arr(c.tl):null};
   });
+  d.queue=arr(d.queue).map(q=>arr(q).map(t=>arr(t).filter(Boolean)));d.gc=arr(d.gc).filter(x=>Array.isArray(x));
   d.rest=arr(d.rest).filter(Boolean);d.rank=arr(d.rank).filter(Boolean);d.members=arr(d.members).filter(Boolean);
   if(d.notice&&typeof d.notice!=='object')d.notice=null;
   return d;
@@ -1144,19 +1171,19 @@ function liveData(){
     if(!d)return {phase:S.phase,no:0,courts:[],rest:[],rank:[],notice:NOTICE,local:true};
     const r=d.r,T=teamCount(r),courts=[];
     for(let k=0;k<T/2;k++){const t1=2*k+1,t2=2*k+2,team=t=>S.players.filter(p=>r.assign[p]===t).map(lvOf);
-      courts.push({name:courtName(k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2]});}
+      courts.push({name:r.court!=null?courtName(r.court):cName(r,k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2],...(r.tm&&r.tm[t1]?{tl:[r.tm[t1],r.tm[t2]]}:{})});}
     const rank=S.rounds.length?ranking().map(x=>({rank:x.rank,n:dn(x.name),gs:isGuestName(x.name)?1:0,v:x.short?'부족':x.cmp,g:x.games,b:x.base||0,x:x.drop||0})):[];
-    return {phase:S.phase,no:d.no,live:d.live,courts,rest:(r.rest||[]).map(lvOf),rank,uneven:uneven(),notice:NOTICE,local:true};
+    return {phase:S.phase,no:d.no,live:d.live,courts,rest:(r.rest||[]).filter(p=>!(r.flow&&r.queue.some(g=>g.assign[p]!=null))).map(lvOf),rank,uneven:uneven(),notice:NOTICE,local:true,...liveExtra()};
   }
   return REMOTE;
 }
 // 혹시 이름에 번호·급수가 섞여 있어도 화면에는 이름만 보여요
 function dn(n){n=String(n||'');if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(n))return n;return parseMemberLine(n).name||n;}
 function lvLabel(m){const l=LEVELS.find(x=>x.v===m.lv);return (m.g==='F'?'여':'남')+(l?l.short:'')+(m.gs?' · 게스트':'');}
-function liveHalf(team,tn,side,score,win,meName){
-  return `<div class="bhalf ${side}" style="--team:${COLORS[(tn-1)%COLORS.length]}">
+function liveHalf(team,tn,side,score,win,meName,tl){
+  return `<div class="bhalf ${side}" style="--team:${tl?TMC[tl]:COLORS[(tn-1)%COLORS.length]}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
-    <span class="bteam">${tn}번</span>
+    <span class="bteam">${tl?tl+'팀':tn+'번'}</span>
     ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><div class="bchip"><span class="${m?'g-'+(m.g==='F'?'F':'M')+' ':''}${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+`<small>${lvLabel(m)}</small>`:''}</span>${m?roleBadge(m.r):''}</div></div>`;}).join('')}
     <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
   </div>`;
@@ -1165,7 +1192,8 @@ function liveHalf(team,tn,side,score,win,meName){
 let SWAP_ON=false,SWAP_LOCAL=false;
 const rawName=n=>S.players.find(p=>p===n||dn(p)===n)||n;
 function doSwap(a,b){
-  const c=S.current;if(!c||a===b)return false;
+  const c=S.current;if(!c||a===b||c.flow)return false;
+  if(c.tm&&tmOf(a)!==tmOf(b)){alert('팀전에서는 같은 팀 사람끼리만 바꿀 수 있어요.');return false;}
   const ta=c.assign[a],tb=c.assign[b];c.rest=c.rest||[];
   if(ta&&tb){if(ta===tb)return false;c.assign[a]=tb;c.assign[b]=ta;}
   else if(ta&&!tb&&c.rest.includes(b)){c.assign[b]=ta;delete c.assign[a];c.rest=c.rest.map(x=>x===b?a:x);}
@@ -1201,14 +1229,17 @@ function handleSwapReq(){
 }
 function myStatus(d,me){
   if(!me||!d||!d.courts||!d.courts.length)return '';
-  for(const c of d.courts)for(let i=0;i<2;i++)if((c.teams[i]||[]).some(m=>dn(m.n)===me))return `<div class="mystatus play"><b>${esc(me)}</b> 님은 <b>${c.name} ${c.tn[i]}번 팀</b>이에요</div>`;
-  if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest"><b>${esc(me)}</b> 님은 이번 라운드 <b>휴식</b>이에요</div>`;
+  const tl=(c,i)=>c.tl&&c.tl[i]?c.tl[i]+'팀':c.tn[i]+'번 팀';
+  for(const c of d.courts)for(let i=0;i<2;i++)if((c.teams[i]||[]).some(m=>dn(m.n)===me))return `<div class="mystatus play"><b>${esc(me)}</b> 님은 <b>${c.name} ${tl(c,i)}</b>이에요</div>`;
+  const qi=d.flow?(d.queue||[]).findIndex(q=>q.some(t=>(t||[]).some(m=>dn(m.n)===me))):-1;
+  if(qi>=0)return `<div class="mystatus rest"><b>${esc(me)}</b> 님은 <b>대기 ${qi+1}번 게임</b>이에요. 코트가 비면 들어가요</div>`;
+  if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest"><b>${esc(me)}</b> 님은 ${d.flow?'지금 <b>쉬는 중</b>이에요':'이번 라운드 <b>휴식</b>이에요'}</div>`;
   return '';
 }
 function liveSection(d,withRank){try{return liveSection_(d,withRank);}catch(e){console.error(e);return '<div class="live-box"><div class="live-empty">진행 상황을 불러오는 중이에요…</div></div>';}}
 function liveSection_(d,withRank){
-  SWAP_LOCAL=feat('swap')&&!!(d&&d.local&&d.live&&S.phase==='play'&&S.current&&UI.view==='main'&&UI.editIdx==null);
-  SWAP_ON=SWAP_LOCAL||feat('swap')&&!!(d&&!d.local&&d.live&&UI.admin&&UI.view==='main'&&CLOUD_URL);
+  SWAP_LOCAL=feat('swap')&&!!(d&&d.local&&d.live&&!d.flow&&S.phase==='play'&&S.current&&!S.current.flow&&UI.view==='main'&&UI.editIdx==null);
+  SWAP_ON=SWAP_LOCAL||feat('swap')&&!!(d&&!d.local&&d.live&&!d.flow&&UI.admin&&UI.view==='main'&&CLOUD_URL);
   d=d||{};const me=ME&&ME.n;
   const head=`<div class="live-head"><div><div class="lh-title">게임 진행 현황</div><div class="lh-sub" id="cloudState">${cloudStateText()}</div></div>
     <div class="ab-btns">${ME||UI.mpass?`<span class="me-chip">${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button>`:''}</div></div>`;
@@ -1217,11 +1248,12 @@ function liveSection_(d,withRank){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
   }else{
     const courts=d.courts.map(c=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
-      return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me)}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me)}</div></div>`;}).join('');
-    body=`<div class="live-round"><span>${d.no}라운드</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
+      return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me,c.tl&&c.tl[0])}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me,c.tl&&c.tl[1])}</div></div>`;}).join('');
+    const qh=d.flow&&(d.queue||[]).length?`<div class="bd-queue"><div class="q-t">대기 게임 · 코트가 비면 1번부터 들어가요</div>${d.queue.map((q,i)=>`<div class="q-row"><b>대기 ${i+1}</b>${(q[0]||[]).map(m=>esc(dn(m.n))).join('·')} vs ${(q[1]||[]).map(m=>esc(dn(m.n))).join('·')}</div>`).join('')}</div>`:'';
+    body=`${teamScoreHtml(d.tsc)}<div class="live-round"><span>${d.flow?`코트 순환 · 끝난 경기 ${d.done||0}`:`${d.no}라운드`}</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
       ${SWAP_ON?`<div class="swap-hint">${UI.swapSel?`<b>${esc(UI.swapSel)}</b> 님과 바꿀 사람을 눌러 주세요 · <a onclick="pickSwap(null)">취소</a>`:'이름을 누르고, 바꿀 사람을 누르면 자리가 바뀌어요 (휴식자 포함)'}</div>`:''}
-      ${(d.rest||[]).length?`<div class="bd-rest">휴식 · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'><b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b> <small>${lvLabel(m)}</small></span>`:`<b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b> <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
-      <div class="live-courts">${courts}</div>`;
+      ${(d.rest||[]).length?`<div class="bd-rest">${d.flow?'쉬는 중':'휴식'} · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'><b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b> <small>${lvLabel(m)}</small></span>`:`<b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b> <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
+      <div class="live-courts">${courts}</div>${qh}`;
   }
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${(d.rank[0]&&d.rank[0].b)?d.rank[0].b+'경기 합계':d.uneven?'평균':'합계'}</th><th>경기</th>${(d.rank[0]&&d.rank[0].b)?'<th>제외</th>':''}</tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}${x.gs?'<span class="gtag">게스트</span>':''}</td><td class="total">${esc(String(x.v))}</td><td>${x.g}</td>${(d.rank[0]&&d.rank[0].b)?`<td>${x.x||'-'}</td>`:''}</tr>`).join('')}</table></div>${(d.rank[0]&&d.rank[0].b)?`<p class="sub">경기 수가 달라서 모두 ${d.rank[0].b}경기 기준이에요. 더 많이 한 사람은 점수가 가장 낮은 경기를 뺐어요.</p>`:''}</div>`:'';
   return head+noticeBanner(true)+topNoticesHtml()+myStatus(d,me)+`<div class="live-box">${body}</div>`+(withRank?rank:'');
@@ -1442,7 +1474,22 @@ const F_OFFSET=CLUB.femaleOffset;
 function rating(p){const x=info(p);return LEVELS.findIndex(l=>l.v===x.lv)+1-(x.g==='F'?F_OFFSET:0);}
 const isGuestName=n=>!!n&&!(ROSTER[n]&&ROSTER[n].fixed);
 const guestTag=n=>isGuestName(n)?'<span class="gtag">게스트</span>':'';
-function lvBadge(p){const x=info(p),l=LEVELS.find(l=>l.v===x.lv);return `<span class="lv ${x.g}">${x.g==='F'?'여':'남'}${l.short}</span>`+guestTag(p);}
+/* ---------- 팀전 모드 (A팀 / B팀) ---------- */
+const teamOn=()=>feat('teamMode');
+const tmOf=p=>{const t=(info(p)||{}).tm;return t==='A'||t==='B'?t:'';};
+const TMC={A:'#d64545',B:'#2f6fd6'};
+const tmTag=p=>teamOn()&&tmOf(p)?`<span class="tmtag tm${tmOf(p)}">${tmOf(p)}팀</span>`:'';
+function teamSeg(t,handler){return `<span class="seg tmseg"><button type="button" class="${t==='A'?'on tmA':''}" onclick="${handler}('A')">A팀</button><button type="button" class="${t==='B'?'on tmB':''}" onclick="${handler}('B')">B팀</button></span>`;}
+// 라운드(또는 코트 경기)에 기록된 팀 이름: 팀을 나중에 바꿔도 지난 기록은 그대로
+const teamLabel=(r,t)=>r&&r.tm&&r.tm[t]?r.tm[t]+'팀':t+'번';
+const teamColor=(r,t)=>r&&r.tm&&r.tm[t]?TMC[r.tm[t]]:COLORS[(t-1)%COLORS.length];
+function teamScore(){
+  const s={A:0,B:0,n:0};
+  S.rounds.forEach(r=>{if(!r.tm)return;const T=teamCount(r);for(let k=0;k<T/2;k++){const t1=2*k+1,t2=2*k+2;if(!r.tm[t1]||!r.tm[t2])continue;s.n++;const a=Number(r.scores[t1]),b=Number(r.scores[t2]);if(a!==b)s[a>b?r.tm[t1]:r.tm[t2]]++;}});
+  return s.n?s:null;
+}
+const teamScoreHtml=s=>s?`<div class="tmscore"><span class="tA">A팀<b>${s.A}</b></span>:<span class="tB"><b>${s.B}</b>B팀</span><small>팀전 · 이긴 경기 수 (${s.n}경기)</small></div>`:'';
+function lvBadge(p,noTm){const x=info(p),l=LEVELS.find(l=>l.v===x.lv);return `<span class="lv ${x.g}">${x.g==='F'?'여':'남'}${l.short}</span>`+(noTm?'':tmTag(p))+guestTag(p);}
 function lvShort(p){const x=info(p);return (x.g==='F'?'여':'남')+LEVELS.find(l=>l.v===x.lv).short;}
 const levelOptions=sel=>LEVELS.map(l=>`<option value="${l.v}"${l.v===sel?' selected':''}>${l.label}</option>`).join('');
 function genderSeg(g,handler){
@@ -1504,6 +1551,11 @@ function start(){
   if(ex===null){msg.textContent='면제 등수 형식을 확인해 주세요 (예: 1, 3, 5 또는 2-4).';return;}
   if(ex.some(v=>v>names.length)){msg.textContent=`면제 등수가 참석 인원(${names.length}명)보다 클 수 없어요.`;return;}
   if([lo,hi].some(v=>isNaN(v)||v<0)){msg.textContent='금액을 확인해 주세요.';return;}
+  if(teamOn()&&S.play!=='free'){
+    const t=teamSplit(names);
+    if(t.none.length){msg.textContent=`팀전이에요. 팀을 정하지 않은 사람이 있어요: ${t.none.join(', ')} ('선수 등록 · 관리'에서 A팀/B팀을 골라 주세요)`;return;}
+    if(t.A.length<2||t.B.length<2){msg.textContent=`팀전은 A팀과 B팀이 각각 2명 이상 있어야 해요. (지금 A팀 ${t.A.length}명, B팀 ${t.B.length}명)`;return;}
+  }
   readMatchSettings('');
   const inf={};names.forEach(n=>{inf[n]={...info(n)};});
   Object.assign(S,{info:inf,players:names,exempt:ex,feeLow:lo,feeHigh:hi,rounds:[],current:null,left:{},id:newId(),date:Date.now(),phase:'play'});
@@ -1547,9 +1599,29 @@ function assignWeights(){
     ?{team:150,spread:0,gender:60,partner:160,opp:20}
     :{team:150,spread:25,gender:60,partner:160,opp:20};
 }
-function makeBalancedAssignment(playing){
+// 쉬는 사람 고르기 (자동 추첨과 같은 규칙): 경기를 많이 한 사람 → 직전에 안 쉰 사람 → 휴식이 적은 사람
+function restPick(list,k){
+  if(k<=0)return [];
+  const prev=new Set(S.rounds.length?S.rounds[S.rounds.length-1].rest||[]:[]);
+  return list.map(p=>({p,g:played(p),last:prev.has(p)?1:0,c:restCount(p),k:randInt(1e6)})).sort((a,b)=>b.g-a.g||a.last-b.last||a.c-b.c||a.k-b.k).slice(0,k).map(x=>x.p);
+}
+const teamSplit=list=>({A:list.filter(p=>tmOf(p)==='A'),B:list.filter(p=>tmOf(p)==='B'),none:list.filter(p=>!tmOf(p))});
+// 팀전: 코트마다 A팀 2명 vs B팀 2명. 두 팀 인원이 다르면 많은 팀에서 더 쉬어요
+function teamDraw(act){
+  const {A,B,none}=teamSplit(act);
+  let C=Math.min(Math.floor(A.length/2),Math.floor(B.length/2));
+  if(S.courts>0)C=Math.min(C,S.courts);
+  if(C<1){alert(`팀전은 A팀과 B팀이 각각 2명 이상 있어야 해요.\n(지금 A팀 ${A.length}명, B팀 ${B.length}명${none.length?`, 팀 없음 ${none.length}명`:''})`);return null;}
+  const rA=restPick(A,A.length-2*C),rB=restPick(B,B.length-2*C);
+  const assign=makeBalancedAssignment(null,{A:A.filter(p=>!rA.includes(p)),B:B.filter(p=>!rB.includes(p))});
+  const tm={};for(let t=1;t<=2*C;t++)tm[t]=t%2?'A':'B';
+  return {assign,rest:[...rA,...rB,...none],tm};
+}
+function makeBalancedAssignment(playing,sides){
+  if(sides)playing=[...sides.A,...sides.B];
   const {partners,opponents}=matchupHistory();
-  const W=assignWeights(),R={},F={};
+  const W={...assignWeights()},R={},F={};
+  if(sides)W.gender=400; // 팀전: 남복 vs 남복, 여복 vs 여복, 혼복 vs 혼복이 되게 강하게 맞춰요
   playing.forEach(p=>{R[p]=rating(p);F[p]=info(p).g==='F'?1:0;});
   const seenP=(a,b)=>partners[pairKey(a,b)]||0,seenO=(a,b)=>opponents[pairKey(a,b)]||0;
   // o[4k],o[4k+1] = 한 팀, o[4k+2],o[4k+3] = 상대 팀
@@ -1567,7 +1639,10 @@ function makeBalancedAssignment(playing){
   let best=null,bestScore=Infinity;
   const restarts=Math.min(60,Math.max(25,playing.length*2));
   for(let t=0;t<restarts;t++){
-    const o=shuffled(playing),cc=[];
+    let o;
+    if(sides){const a=shuffled(sides.A),b=shuffled(sides.B);o=[];for(let k=0;k<a.length/2;k++)o.push(a[2*k],a[2*k+1],b[2*k],b[2*k+1]);}
+    else o=shuffled(playing);
+    const cc=[];
     for(let k=0;k<C;k++)cc.push(courtCost(o,k));
     let improved=true,guard=0;
     while(improved&&guard++<200){
@@ -1575,6 +1650,7 @@ function makeBalancedAssignment(playing){
       for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++){
         const ki=i>>2,kj=j>>2;
         if(ki===kj&&(i>>1)===(j>>1))continue; // 같은 팀 안 교환은 의미 없음
+        if(sides&&((i&3)<2)!==((j&3)<2))continue; // 팀전: A팀 자리끼리, B팀 자리끼리만 바꿔요
         [o[i],o[j]]=[o[j],o[i]];
         const ni=courtCost(o,ki),nj=ki===kj?ni:courtCost(o,kj);
         const delta=ki===kj?ni-cc[ki]:ni+nj-cc[ki]-cc[kj];
@@ -1602,6 +1678,11 @@ const notArrived=()=>ckInUse()?active().filter(p=>!arrivedAt(p)):[];
 function arriveHint(){const na=notArrived();return na.length?`<div class="hint warn-hint">아직 도착 안 한 <b>${na.length}명</b>은 이번 추첨에서 빠져요: ${na.map(esc).join(', ')}. 도착하면 다음 라운드부터 들어가요. (관리자는 입금 칸의 빨간 점을 눌러 대신 도착 처리할 수 있어요)</div>`:'';}
 function draw(){
   const act=ready(),r=restNeeded(act.length);
+  if(act.length>=4&&isFlow()){flowStart(act);return;}
+  if(act.length>=4&&teamOn()&&S.play!=='free'){
+    const t=teamDraw(act);if(!t)return;
+    S.current={assign:t.assign,rest:t.rest,scores:{},tm:t.tm};UI.editIdx=null;save();render();window.scrollTo(0,0);return;
+  }
   if(act.length<4){alert(notArrived().length?`도착한 사람이 ${act.length}명이라 추첨할 수 없어요 (4명 이상 필요).\n아직 도착 안 한 사람: ${notArrived().join(', ')}`:'남은 인원이 4명 미만이라 추첨할 수 없어요.');return;}
   let rest=[];
   if(r){
@@ -1638,7 +1719,7 @@ function cancelDraw(){
   const c=S.current;
   if(c.orig){
     if(!confirm('점수 수정을 취소하고 원래 점수로 되돌릴까요?'))return;
-    S.rounds.push({assign:c.assign,rest:c.rest||[],scores:{...c.orig}});
+    S.rounds.push({assign:c.assign,rest:c.rest||[],scores:{...c.orig},...(c.tm?{tm:c.tm}:{})});
   }else{
     if(!confirm(S.rounds.length?'이번 추첨을 취소할까요?':'추첨을 취소하고 설정 화면으로 돌아갈까요?'))return;
     if(!S.rounds.length)S.phase='setup';
@@ -1646,7 +1727,9 @@ function cancelDraw(){
   S.current=null;save();render();window.scrollTo(0,0);
 }
 
-function setScore(t,v){S.current.scores[t]=v===''?'':Number(v);save();}
+function setScore(t,v){const c=S.current,x=v===''?'':Number(v);c.scores[t]=x;
+  if(c.flow&&c.tmap&&c.tmap[t]){const [k,sd]=c.tmap[t];if(c.courts[k])c.courts[k].scores[sd]=x;}
+  save();}
 
 function checkScores(T,sc){
   for(let t=1;t<=T;t++){
@@ -1659,7 +1742,7 @@ function checkScores(T,sc){
 
 function commitRound(){
   const c=S.current;
-  S.rounds.push({assign:c.assign,rest:c.rest||[],scores:{...c.scores}});
+  S.rounds.push({assign:c.assign,rest:c.rest||[],scores:{...c.scores},...(c.tm?{tm:c.tm}:{})});
   S.current=null;save();render();
 }
 function saveRound(){
@@ -1672,7 +1755,7 @@ function goBackLast(){
   const n=S.rounds.length;
   if(!confirm(`${n}라운드로 돌아갈까요? 팀 배정과 휴식자는 그대로 두고 점수를 다시 입력할 수 있어요.`))return;
   const r=S.rounds.pop();
-  S.current={assign:r.assign,rest:r.rest||[],scores:{...r.scores},orig:{...r.scores}};
+  S.current={assign:r.assign,rest:r.rest||[],scores:{...r.scores},orig:{...r.scores},...(r.tm?{tm:r.tm}:{})};
   save();render();window.scrollTo(0,0);
 }
 
@@ -1695,6 +1778,11 @@ function markLeft(i){
   if(inGame&&c.orig){alert('지금은 지난 라운드 점수를 다시 입력하는 중이에요. 먼저 점수를 저장하거나 돌아가기를 취소한 뒤 이탈 처리해 주세요.');return;}
   let m=`${p} 님을 이탈 처리할까요?\n다음 추첨부터 빠지고, 지금까지 기록은 순위에 그대로 남아요.`;
   if(inGame)m+=`\n\n${p} 님이 이번 라운드 경기에 배정돼 있어서, 이번 라운드는 남은 인원으로 다시 추첨돼요.\n(경기 도중 다친 거라면 취소를 누르고 점수를 먼저 저장해 주세요.)`;
+  if(c&&c.flow){
+    const k=c.courts.findIndex(g=>g&&g.assign[p]!=null);
+    if(!confirm(`${p} 님을 이탈 처리할까요?\n지금까지 기록은 순위에 그대로 남아요.${k>=0?`\n\n${p} 님이 ${courtName(k)}에서 경기 중이라, 그 경기는 취소되고 대기 1번 게임이 들어가요.\n(경기 도중 다친 거라면 취소를 누르고 '경기 종료'로 점수를 먼저 저장해 주세요.)`:''}`))return;
+    S.left[p]=S.rounds.length;if(k>=0)c.courts[k]=null;flowFill(c);save();render();return;
+  }
   if(!confirm(m))return;
   S.left[p]=S.rounds.length;
   if(c){
@@ -1721,7 +1809,7 @@ function renamePlayer(i){
   S.players[i]=nn;
   if(S.info[old]){S.info[nn]=S.info[old];delete S.info[old];ROSTER[nn]=S.info[nn];saveRoster(ROSTER);}
   S.rounds.forEach(r=>{mv(r.assign);r.rest=rn(r.rest);});
-  if(S.current){mv(S.current.assign);S.current.rest=rn(S.current.rest);}
+  if(S.current){mv(S.current.assign);S.current.rest=rn(S.current.rest);if(S.current.flow){[...S.current.courts,...S.current.queue].forEach(g=>g&&mv(g.assign));flowView(S.current);}}
   mv(S.left);
   save();render();
 }
@@ -1743,6 +1831,8 @@ function readMatchSettings(sfx){
 }
 function setPlayerG(i,g){setInfo(S.players[i],{g});render();}
 function setPlayerLv(i,v){setInfo(S.players[i],{lv:v});render();}
+function setPlayerTm(i,t){setInfo(S.players[i],{tm:t});if(S.current&&S.current.flow){flowFill(S.current);save();}render();}
+function setNewTm(t){NEWP.tm=NEWP.tm===t?'':t;const name=$('newName')?$('newName').value:'';render();const el=$('newName');if(el){el.value=name;}}
 let NEWP={g:'M',lv:'D'};
 function setNewG(g){NEWP.g=g;const name=$('newName')?$('newName').value:'';render();const el=$('newName');if(el){el.value=name;}}
 function addPlayer(){
@@ -1752,7 +1842,10 @@ function addPlayer(){
   if(/[,，]/.test(nn)){msg.textContent='이름에 쉼표는 쓸 수 없어요.';return;}
   if(S.players.includes(nn)){msg.textContent='이미 있는 이름이에요.';return;}
   const lv=$('newLv').value;
-  S.players.push(nn);if(UI.admin){ROSTER[nn]={g:NEWP.g,lv,a:'',fixed:false};saveRoster(ROSTER);}setInfo(nn,{g:NEWP.g,lv});
+  if(teamOn()&&!NEWP.tm){msg.textContent='팀전 중이에요. A팀/B팀을 골라 주세요.';return;}
+  const tm=teamOn()?NEWP.tm:'';
+  S.players.push(nn);if(UI.admin){ROSTER[nn]={g:NEWP.g,lv,a:'',fixed:false,...(tm?{tm}:{})};saveRoster(ROSTER);}setInfo(nn,{g:NEWP.g,lv,...(tm?{tm}:{})});
+  if(S.current&&S.current.flow)flowFill(S.current);save();
   render();
   const m=$('setMsg');if(m){m.className='msg ok';m.textContent=`${nn} 님을 추가했어요. 다음 라운드부터 들어가고, 경기 수가 적은 만큼 먼저 들어가요.`;}
 }
@@ -1760,7 +1853,8 @@ function addPlayer(){
 function finish(){
   const zero=S.players.filter(p=>!played(p));
   if(zero.length&&!confirm(`아직 한 경기도 못 한 사람이 있어요: ${zero.join(', ')}\n이 사람들은 0점으로 계산돼요. 그래도 종료할까요?`))return;
-  if(!confirm('모든 라운드를 종료하고 순위를 계산할까요?'))return;
+  const fl=S.current&&S.current.flow&&S.current.courts.some(Boolean);
+  if(!confirm(fl?'모든 경기를 종료하고 순위를 계산할까요?\n지금 코트에서 진행 중인 경기(경기 종료를 안 누른 것)는 기록되지 않아요.':'모든 라운드를 종료하고 순위를 계산할까요?'))return;
   S.phase='done';UI.manage=false;archive();save();render();window.scrollTo(0,0);
 }
 function backToPlay(){S.phase='play';save();render();}
@@ -1805,7 +1899,8 @@ function ranking(){
 }
 function snapshot(){
   const list=ranking();
-  return {id:S.id,date:S.date,roundCount:S.rounds.length,uneven:uneven(),free:noFee(),exempt:noFee()?[]:S.exempt.slice(),feeLow:S.feeLow,feeHigh:S.feeHigh,
+  const ts=teamScore();
+  return {id:S.id,date:S.date,roundCount:S.rounds.length,...(ts?{tsc:ts}:{}),uneven:uneven(),free:noFee(),exempt:noFee()?[]:S.exempt.slice(),feeLow:S.feeLow,feeHigh:S.feeHigh,
     sum:list.reduce((a,x)=>a+x.fee,0),
     rows:list.map(x=>({rank:x.rank,name:x.name,left:x.left,total:x.total,games:x.games,avg:x.avg,fee:x.fee,cmp:x.cmp,base:x.base,drop:x.drop,short:x.short,
       per:S.rounds.map(r=>r.assign[x.name]!=null?r.scores[r.assign[x.name]]:((r.rest||[]).includes(x.name)?'휴':'-'))}))};
@@ -1818,6 +1913,7 @@ function archive(){
 function resultText(s){
   const d=new Date(s.date);
   let t=`🏸 배드민턴 결과 (${d.getMonth()+1}/${d.getDate()}, ${s.roundCount}라운드)\n`;
+  if(s.tsc)t+=`🏆 팀전: A팀 ${s.tsc.A}승 : B팀 ${s.tsc.B}승 (${s.tsc.n}경기)\n`;
   const B=rowBase(s);
   if(s.uneven)t+=B?`(경기 수가 달라 모두 ${B}경기 기준으로 비교했어요. 더 많이 한 사람은 점수가 낮은 경기를 뺐어요)\n`:`(휴식·이탈자가 있어 경기당 평균 점수로 순위를 매겼어요)\n`;
   s.rows.forEach(x=>t+=s.uneven
@@ -1992,10 +2088,10 @@ function boardScore(t){
   const v=prompt(`${t}번 팀 (${names}) 점수`,hasVal(cur)?cur:'');
   if(v==null)return;
   const s=v.trim();
-  if(s===''){c.scores[t]='';save();render();return;}
+  if(s===''){setScore(t,'');render();return;}
   const n=Number(s);
   if(!Number.isInteger(n)||n<0||n>25){alert('0~25 사이의 정수로 입력해 주세요.');return;}
-  c.scores[t]=n;save();render();
+  setScore(t,n);render();
 }
 function boardSave(){
   const c=S.current,err=checkScores(teamCount(c),c.scores);
@@ -2009,9 +2105,9 @@ function boardDraw(){
 }
 function boardHalf(r,t,side,live,win){
   const ps=S.players.filter(p=>r.assign[p]===t),sc=r.scores[t],has=hasVal(sc);
-  return `<div class="bhalf ${side}${live?' tap':''}"${live?` onclick="boardScore(${t})"`:''} style="--team:${COLORS[(t-1)%COLORS.length]}">
+  return `<div class="bhalf ${side}${live?' tap':''}"${live?` onclick="boardScore(${t})"`:''} style="--team:${teamColor(r,t)}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
-    <span class="bteam">${t}번</span>
+    <span class="bteam">${teamLabel(r,t)}</span>
     <div class="bslot top"><span>${ps[0]?esc(ps[0])+`<small>${lvShort(ps[0])}</small>`:''}</span></div>
     <div class="bslot bottom"><span>${ps[1]?esc(ps[1])+`<small>${lvShort(ps[1])}</small>`:''}</span></div>
     <div class="bscore${has?'':' empty'}${win?' win':''}">${has?sc:(live?'–':'')}</div>
@@ -2020,7 +2116,7 @@ function boardHalf(r,t,side,live,win){
 function boardCourt(r,k,live){
   const t1=2*k+1,t2=2*k+2,a=r.scores[t1],b=r.scores[t2];
   const win=hasVal(a)&&hasVal(b)&&a!==b?(a>b?t1:t2):null;
-  return `<div class="bcourt-wrap"><div class="bcourt-label">${courtName(k)}</div>
+  return `<div class="bcourt-wrap"><div class="bcourt-label">${r.court!=null?courtName(r.court):cName(r,k)}</div>
     <div class="bcourt">${boardHalf(r,t1,'left',live,win===t1)}<div class="bnet"></div>${boardHalf(r,t2,'right',live,win===t2)}</div></div>`;
 }
 function boardRankHtml(){
@@ -2045,12 +2141,16 @@ function renderDisplay(){
     if(!d){title='코트 배정';body='<div class="bd-empty">아직 추첨한 라운드가 없어요.</div>';}
     else{
       const r=d.r,rest=r.rest||[],T=teamCount(r);
-      title=`${d.no}라운드`;
+      title=r.flow?'코트 순환':(r.court!=null&&r.at?`${d.no}번째 경기`:`${d.no}라운드`);
       chip=d.live?'경기 중':(done?'마지막 라운드':'결과');chipCls=d.live?'live':'';
       let courts='';
       for(let k=0;k<T/2;k++)courts+=boardCourt(r,k,d.live);
       body=(rest.length?`<div class="bd-rest">휴식 · ${rest.map(esc).join(' · ')}</div>`:'')+`<div class="bd-courts" id="bcourts">${courts}</div>`;
-      if(d.live){
+      if(d.live&&r.flow){
+        const ready_=r.cn.map((k,j)=>[k,j]).filter(([k,j])=>hasVal(r.scores[2*j+1])&&hasVal(r.scores[2*j+2]));
+        foot=ready_.length?ready_.map(([k])=>`<button class="bd-main" onclick="flowFinish(${k})">${courtName(k)} 경기 종료</button>`).join(' ')
+          :'<span>코트의 팀 쪽을 누르면 점수를 입력해요 · 두 팀 점수를 넣으면 경기 종료 버튼이 나와요</span>';
+      }else if(d.live){
         const filled=Array.from({length:T},(_,i)=>r.scores[i+1]).filter(hasVal).length;
         foot=filled===T?`<button class="bd-main" onclick="boardSave()">${d.no}라운드 점수 저장</button>`
           :`<span>점수 입력 ${filled}/${T}팀 · 코트의 팀 쪽을 누르면 점수를 입력해요</span>`;
@@ -2203,6 +2303,8 @@ function attendRemove(i){attendList().splice(i,1);save();refreshSetup();}
 function attendClear(){if(!attendList().length||!confirm('오늘 참석자 명단을 비울까요? (등록된 선수는 그대로 있어요)'))return;S.attend=[];save();refreshSetup();}
 function setQuery(v){UI.q=v;const el=$('pickChips');if(el)el.innerHTML=pickChipsHtml();}
 // 선수 등록
+function setNewMemTm(t){NEWM.tm=NEWM.tm===t?'':t;const keep={n:$('memName').value,a:$('memAge').value,lv:$('memLv').value,att:$('memAttend').checked,ph:$('memPh')?$('memPh').value:'',ro:$('memRole')?$('memRole').value:''};refreshSetup();
+  $('memName').value=keep.n;$('memAge').value=keep.a;$('memLv').value=keep.lv;$('memAttend').checked=keep.att;if($('memPh'))$('memPh').value=keep.ph;if($('memRole'))$('memRole').value=keep.ro;}
 function setNewMemG(g){NEWM.g=g;const keep={n:$('memName').value,a:$('memAge').value,lv:$('memLv').value,att:$('memAttend').checked,ph:$('memPh')?$('memPh').value:'',ro:$('memRole')?$('memRole').value:''};refreshSetup();
   $('memName').value=keep.n;$('memAge').value=keep.a;$('memLv').value=keep.lv;$('memAttend').checked=keep.att;if($('memPh'))$('memPh').value=keep.ph;if($('memRole'))$('memRole').value=keep.ro;}
 function addMember(){
@@ -2216,7 +2318,7 @@ function addMember(){
   const fixed=UI.admin?!!($('memFixed')&&$('memFixed').checked):false;
   const phIn=normPhone($('memPh')?$('memPh').value:'');
   if(phIn&&phIn.length<10){msg.textContent='휴대폰 번호를 다시 확인해 주세요.';return;}
-  ROSTER[n]={g:NEWM.g,lv:$('memLv').value,a,fixed,ph:phIn||(existed&&ROSTER[n].ph)||'',role:(UI.admin&&$('memRole')&&$('memRole').value.trim().slice(0,10))||(existed&&ROSTER[n].role)||''};saveRoster(ROSTER);
+  ROSTER[n]={g:NEWM.g,lv:$('memLv').value,a,fixed,ph:phIn||(existed&&ROSTER[n].ph)||'',role:(UI.admin&&$('memRole')&&$('memRole').value.trim().slice(0,10))||(existed&&ROSTER[n].role)||'',tm:(teamOn()&&NEWM.tm)||(existed&&ROSTER[n].tm)||''};saveRoster(ROSTER);
   const att=$('memAttend').checked;
   if(att&&!attendList().includes(n))attendList().push(n);
   save();
@@ -2280,12 +2382,15 @@ function setupStatsHtml(){
   const ages=L.map(x=>ROSTER[x]&&ROSTER[x].a).filter(a=>a);
   return `<div class="preview-stats">${n>=4?`<span class="stat"><strong>${courtsFor(n)}</strong>코트 운영</span><span class="stat"><strong>${r?`${r}명 휴식`:'전원 경기'}</strong></span>`:''}`
     +`<span class="stat">남 <strong>${n-fem}</strong> · 여 <strong>${fem}</strong></span>`
+    +(teamOn()?(()=>{const t=teamSplit(L);return `<span class="stat" style="color:#d64545">A팀 <strong>${t.A.length}</strong></span><span class="stat" style="color:#2f6fd6">B팀 <strong>${t.B.length}</strong></span>${t.none.length?`<span class="stat">팀 없음 <strong>${t.none.length}</strong></span>`:''}`;})():'')
     +lvCount.map(x=>`<span class="stat">${x.l.label} <strong>${x.n}</strong></span>`).join('')
     +'</div>';
 }
 function infoText(){
   const n=attendList().length;
   if(n<4)return n?`최소 4명이 필요해요. 지금 ${n}명이에요.`:'';
+  if(teamOn()&&S.play!=='free'){const t=teamSplit(attendList()),C=Math.min(Math.floor(t.A.length/2),Math.floor(t.B.length/2));
+    return `팀전: 코트마다 A팀 2명 vs B팀 2명, 남복·여복·혼복을 맞춰서 짜요.${t.none.length?` 팀 없는 ${t.none.length}명은 팀을 정해 주세요.`:''}${t.A.length!==t.B.length&&C?` A팀 ${t.A.length}명, B팀 ${t.B.length}명이라 인원이 많은 ${t.A.length>t.B.length?'A':'B'}팀이 더 자주 쉬어요.`:''}`;}
   const r=restNeeded(n);
   let t=r?`매 라운드 ${r}명씩 돌아가며 쉬어요. 경기 수가 가장 많은 사람부터 쉬어서 경기 수 차이가 1을 넘지 않아요.`:'전원이 매 라운드 경기해요.';
   if(r&&r*2<=n)t+=' 같은 사람이 두 번 연속 쉬지 않아요.';
@@ -2298,14 +2403,31 @@ function pickChipsHtml(){
   if(!list.length)return `<div class="preview-empty">'${esc(q)}' 이름의 선수가 없어요.</div>`;
   return list.map(n=>{const on=L.includes(n);return `<button type="button" class="pick${on?' on':''}" onclick="toggleAttend(${esc(JSON.stringify(n))})">${on?`<b>${L.indexOf(n)+1}</b>`:'＋'} ${esc(n)}${lvBadge(n)}</button>`;}).join('');
 }
+/* 참석자 명단 정렬 버튼 (급수·성별): 누른 급수·성별인 사람이 위로 올라와요 */
+const atOn=()=>feat('attendTools');
+function setSort(k,v){if(k==='lv')UI.sLv=UI.sLv===v?null:v;else UI.sG=UI.sG===v?null:v;render();}
+const sortMiss=n=>{if(!atOn())return 0;const x=info(n);return (UI.sLv&&x.lv!==UI.sLv?1:0)+(UI.sG&&x.g!==UI.sG?1:0);};
+// [이름, 원래 번호] 목록을 정렬해서 돌려줘요 (번호·버튼은 원래 순서 기준 그대로)
+function sortedIdx(list){const L=list.map((n,i)=>[n,i]);if(!atOn()||(!UI.sLv&&!UI.sG))return L;return L.sort((a,b)=>sortMiss(a[0])-sortMiss(b[0])||a[1]-b[1]);}
+function sortBar(){
+  if(!atOn())return '';
+  return `<div class="sortbar"><button type="button" class="${!UI.sLv&&!UI.sG?'on':''}" onclick="UI.sLv=null;UI.sG=null;render()">전체</button>${LEVELS.map(l=>`<button type="button" class="${UI.sLv===l.v?'on':''}" onclick="setSort('lv','${l.v}')">${esc(l.short)}</button>`).join('')}<span class="sb-sep"></span><button type="button" class="${UI.sG==='M'?'on':''}" onclick="setSort('g','M')">남</button><button type="button" class="${UI.sG==='F'?'on':''}" onclick="setSort('g','F')">여</button></div>`;
+}
+// 오늘 몇 게임 했는지 (진행 기기는 직접 계산, 나머지는 실시간 공유 값)
+function gamesOf(n){
+  if(S.phase!=='setup'&&S.players.includes(n))return played(n);
+  const d=REMOTE;if(d&&Array.isArray(d.gc)){const x=d.gc.find(e=>e&&e[0]===dn(n));if(x)return +x[1]||0;}
+  return null;
+}
+const gcTag=n=>{if(!atOn())return '';const g=gamesOf(n);return g==null?'':`<span class="gc">${g}게임</span>`;};
 function attendHtml(){
   const L=attendList();
-  const rows=L.length?L.map((n,i)=>`<div class="ar"><span class="no">${i+1}</span>${ckDot(n,UI.admin)}<span class="an">${esc(n)}</span>${lvBadge(n)}
+  const rows=L.length?sortedIdx(L).map(([n,i])=>`<div class="ar${sortMiss(n)?' dimrow':''}"><span class="no">${i+1}</span>${ckDot(n,UI.admin)}<span class="an">${esc(n)}${gcTag(n)}</span>${lvBadge(n)}
     ${payBtn(n)}<span class="rbtns"><button type="button" class="small danger" title="빼기" onclick="attendRemove(${i})">✕</button></span></div>`).join('')
     :'<div class="preview-empty">아래 선수 목록에서 오늘 온 사람을 누르면 1번부터 순서대로 들어가요.</div>';
   return `<div class="card">
   <div class="attendee-head"><h2>오늘 참석자 명단</h2><span class="pills">${L.length?paySummary(L):''}<span class="count-pill">${L.length}명</span></span></div>
-  <div class="alist">${rows}</div>
+  ${L.length?sortBar():''}<div class="alist">${rows}</div>
   ${setupStatsHtml()}
   <div class="info${attendList().length&&attendList().length<4?' warn':''}" id="info">${esc(infoText())}</div>
   ${UI.admin&&L.length?`<div class="btns">${feat('paid')?'<button class="ghost danger small" onclick="resetPaid()">입금 체크 초기화 (다음 운동용)</button>':''}<button class="ghost danger small" onclick="resetAttend()">오늘 참석 인원 초기화</button></div>`:''}
@@ -2327,6 +2449,7 @@ function membersHtml(){
     return `<div class="mr open"><div class="mo-head"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span></div>
     <div class="mo-grid">
       <div class="mo-f"><span>성별</span>${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`memSet(${N},'g','$1')`)}</div>
+      ${teamOn()?`<div class="mo-f"><span>팀</span>${teamSeg(x.tm||'','@@').replace(/@@\('(\w)'\)/g,`memSet(${N},'tm','$1')`)}</div>`:''}
       <label class="mo-f"><span>급수</span><select onchange='memSet(${N},"lv",this.value)'>${levelOptions(x.lv)}</select></label>
       <label class="mo-f"><span>나이</span><input type="text" inputmode="numeric" maxlength="10" placeholder="나이 또는 생년월일" value="${x.a??''}" onchange='memSet(${N},"a",this.value)'></label>
       ${UI.admin&&feat('roles')?`<label class="mo-f"><span>모임 역할</span><input list="roleList" placeholder="없음" maxlength="10" value="${esc(x.role||'')}" onchange='memSet(${N},"role",this.value.trim())'></label>
@@ -2347,6 +2470,7 @@ function membersHtml(){
     <div class="mf-g"><label>성별</label>${genderSeg(NEWM.g,'setNewMemG')}</div>
     <div class="mf-lv"><label>급수</label><select id="memLv">${levelOptions(NEWM.lv)}</select></div>
     <div class="mf-ph"><label>휴대폰 번호 (로그인용)</label><input id="memPh" type="tel" inputmode="tel" autocomplete="off" placeholder="010-1234-5678" onkeydown="memKey(event)"></div>
+    ${teamOn()?`<div class="mf-tm"><label>팀 (팀전)</label>${teamSeg(NEWM.tm||'','setNewMemTm')}</div>`:''}
     ${UI.admin&&feat('roles')?'<div class="mf-role"><label>모임 역할 (없으면 비워두기)</label><input id="memRole" list="roleList" maxlength="10" autocomplete="off" placeholder="예) 회장, 운영실장" onkeydown="memKey(event)"></div>':''}
   </div>
   ${UI.admin?'<label class="chk"><input type="checkbox" id="memFixed" checked> 고정 멤버로 등록 (계속 남아요)</label>':''}
@@ -2392,18 +2516,135 @@ function renderSetup(){
   <div class="msg" id="msg"></div>
   <div class="btns"><button class="primary" onclick="start()">${S.play==='free'?'모임 시작 · 1라운드 코트 배정':'모임 시작 · 1라운드 추첨'}</button></div></div></div></div>`;
 }
-function teamRow(assign,scores,t,handler){
-  const names=S.players.filter(p=>assign[p]===t).map(p=>esc(p)+lvBadge(p)+(isLeft(p)?LEFT_BADGE:'')).join(' · ');
+function teamRow(assign,scores,t,handler,r){
+  const names=S.players.filter(p=>assign[p]===t).map(p=>esc(p)+lvBadge(p,1)+(isLeft(p)?LEFT_BADGE:'')).join(' · ');
   const v=scores[t]??'';
-  return `<div class="team"><span class="tag" style="background:${COLORS[(t-1)%COLORS.length]}">${t}번</span>
+  return `<div class="team"><span class="tag" style="background:${teamColor(r,t)}">${teamLabel(r,t)}</span>
   <span class="names">${names}</span>
   <input type="number" inputmode="numeric" min="0" max="25" placeholder="점수" value="${v}" oninput="${handler}(${t},this.value)"></div>`;
 }
-function courtsHtml(assign,scores,handler){
+function courtsHtml(assign,scores,handler,r){
   const T=Object.keys(assign).length/2;let h='<div class="courts-grid">';
   const tr=t=>S.players.filter(p=>assign[p]===t).reduce((s,p)=>s+rating(p),0);
-  for(let k=0;k<T/2;k++)h+=`<div class="court"><div class="court-title">${courtName(k)}<span class="court-meta">팀 실력 ${tr(2*k+1)} : ${tr(2*k+2)}</span></div>${teamRow(assign,scores,2*k+1,handler)}<div class="vs">vs</div>${teamRow(assign,scores,2*k+2,handler)}</div>`;
+  for(let k=0;k<T/2;k++)h+=`<div class="court"><div class="court-title">${r&&r.court!=null?courtName(r.court):courtName(k)}<span class="court-meta">팀 실력 ${tr(2*k+1)} : ${tr(2*k+2)}</span></div>${teamRow(assign,scores,2*k+1,handler,r)}<div class="vs">vs</div>${teamRow(assign,scores,2*k+2,handler,r)}</div>`;
   return h+'</div>';
+}
+/* ---------- 코트 순환: 코트마다 따로 진행, 끝나면 대기 1번 게임이 그 코트로 ---------- */
+// S.current = {flow:true, nc, courts:[경기|null], queue:[경기...]} · 경기 = {assign:{이름:1|2}, scores:{1,2}, tm?, at}
+// assign/scores/rest/tm/cn/tmap 은 화면·실시간 공유용으로 courts에서 만들어 둔 값이에요
+function flowView(c){
+  const assign={},scores={},tm={},cn=[],tmap={};let j=0;
+  c.courts.forEach((g,k)=>{if(!g)return;const t1=2*j+1,t2=2*j+2;
+    Object.keys(g.assign).forEach(p=>{assign[p]=g.assign[p]===1?t1:t2;});
+    scores[t1]=g.scores[1]??'';scores[t2]=g.scores[2]??'';
+    if(g.tm){tm[t1]=g.tm[1];tm[t2]=g.tm[2];}
+    tmap[t1]=[k,1];tmap[t2]=[k,2];cn.push(k);j++;});
+  c.assign=assign;c.scores=scores;c.cn=cn;c.tmap=tmap;
+  if(Object.keys(tm).length)c.tm=tm;else delete c.tm;
+  const busy=flowBusy(c);c.rest=ready().filter(p=>!assign[p]&&!busy.has(p)).concat(c.queue.flatMap(g=>Object.keys(g.assign)));
+}
+function flowBusy(c){const s=new Set();[...c.courts,...c.queue].forEach(g=>g&&Object.keys(g.assign).forEach(p=>s.add(p)));return s;}
+// 마지막으로 경기를 끝낸 시각 (오래 쉰 사람 먼저)
+function lastEnd(p){for(let i=S.rounds.length-1;i>=0;i--){const r=S.rounds[i];if(r.assign[p]!=null)return r.at||i;}return -1;}
+function flowCtx(){
+  const {partners,opponents}=matchupHistory(),W=assignWeights();
+  if(teamOn())W.gender=400;
+  return {W,P:(a,b)=>partners[pairKey(a,b)]||0,O:(a,b)=>opponents[pairKey(a,b)]||0};
+}
+// 한 경기(a,b vs c,d)의 점수: 낮을수록 좋음 (자동 추첨과 같은 기준)
+function gameCost(a,b,c,d,X){
+  const W=X.W,R=rating,F=p=>info(p).g==='F'?1:0;
+  const t1=R(a)+R(b),t2=R(c)+R(d);let s=W.team*(t1-t2)*(t1-t2);
+  if(W.spread){const m=(t1+t2)/4;s+=W.spread*((R(a)-m)**2+(R(b)-m)**2+(R(c)-m)**2+(R(d)-m)**2);}
+  s+=W.gender*Math.abs(F(a)+F(b)-F(c)-F(d));
+  const p1=X.P(a,b),p2=X.P(c,d);s+=W.partner*(p1*p1+p2*p2);
+  for(const x of [a,b])for(const y of [c,d]){const v=X.O(x,y);s+=W.opp*v*v;}
+  return s;
+}
+// 다음 대기 게임 1개 짜기: 경기 수가 적은 사람 → 오래 쉰 사람 순으로, 그 안에서 실력·남녀 구성이 맞게
+function flowPick(c){
+  const busy=flowBusy(c),avail=ready().filter(p=>!busy.has(p)&&!isLeft(p));
+  const pri=list=>list.map(p=>({p,g:played(p),e:lastEnd(p),k:randInt(1e6)})).sort((a,b)=>a.g-b.g||a.e-b.e||a.k-b.k).map(x=>x.p);
+  const X=flowCtx(),pen=(p,i,mn)=>4000*(played(p)-mn)+150*i;
+  let best=null,bs=Infinity;
+  if(teamOn()){
+    const {A,B}=teamSplit(avail);if(A.length<2||B.length<2)return null;
+    const a=pri(A).slice(0,5),b=pri(B).slice(0,5),mn=Math.min(...avail.map(played));
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)for(let u=0;u<b.length;u++)for(let v=u+1;v<b.length;v++){
+      const sc=gameCost(a[i],a[j],b[u],b[v],X)+pen(a[i],i,mn)+pen(a[j],j,mn)+pen(b[u],u,mn)+pen(b[v],v,mn)+randInt(5);
+      if(sc<bs){bs=sc;best=[a[i],a[j],b[u],b[v]];}}
+    if(!best)return null;
+    const [p,q,r,s2]=best;return {assign:{[p]:1,[q]:1,[r]:2,[s2]:2},scores:{1:'',2:''},tm:{1:'A',2:'B'}};
+  }
+  if(avail.length<4)return null;
+  const L=pri(avail).slice(0,8),mn=played(L[0]);
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)for(let u=j+1;u<L.length;u++)for(let v=u+1;v<L.length;v++){
+    const q=[L[i],L[j],L[u],L[v]],base=pen(L[i],i,mn)+pen(L[j],j,mn)+pen(L[u],u,mn)+pen(L[v],v,mn);
+    for(const [x,y,z,w] of [[0,1,2,3],[0,2,1,3],[0,3,1,2]]){
+      const sc=gameCost(q[x],q[y],q[z],q[w],X)+base+randInt(5);
+      if(sc<bs){bs=sc;best=[q[x],q[y],q[z],q[w]];}}
+  }
+  const [p,q,r,s2]=best;return {assign:{[p]:1,[q]:1,[r]:2,[s2]:2},scores:{1:'',2:''}};
+}
+// 빈 코트 채우기 + 대기 게임을 코트 수만큼 미리 짜 두기
+function flowFill(c){
+  const ok=new Set(ready().filter(p=>!isLeft(p)));
+  c.queue=c.queue.filter(g=>Object.keys(g.assign).every(p=>ok.has(p))); // 빠진 사람(이탈·도착 취소)이 있는 대기 게임은 다시 짜요
+  for(let k=0;k<c.nc;k++)if(!c.courts[k]){
+    if(!c.queue.length){const g=flowPick(c);if(g)c.queue.push(g);}
+    if(c.queue.length)c.courts[k]={...c.queue.shift(),at:Date.now()};
+  }
+  while(c.queue.length<c.nc){const g=flowPick(c);if(!g)break;c.queue.push(g);}
+  flowView(c);
+}
+function flowStart(act){
+  const nc=Math.max(1,teamOn()?Math.min(Math.floor(teamSplit(act).A.length/2),Math.floor(teamSplit(act).B.length/2),S.courts>0?S.courts:99):courtsFor(act.length));
+  if(teamOn()&&nc<1){const t=teamSplit(act);alert(`팀전은 A팀과 B팀이 각각 2명 이상 있어야 해요. (지금 A팀 ${t.A.length}명, B팀 ${t.B.length}명)`);return;}
+  S.current={flow:true,nc,courts:Array(nc).fill(null),queue:[],assign:{},rest:[],scores:{}};
+  flowFill(S.current);UI.editIdx=null;save();render();window.scrollTo(0,0);
+}
+function flowFinish(k){
+  const c=S.current,g=c&&c.courts[k];if(!g)return;
+  for(const sd of [1,2]){const v=g.scores[sd];
+    if(!hasVal(v)){alert(`${courtName(k)} ${teamLabel(g,sd)} 점수를 입력해 주세요.`);return;}
+    if(!Number.isInteger(v)||v<0||v>25){alert(`${courtName(k)} 점수는 0~25 사이의 정수로 입력해 주세요.`);return;}}
+  S.rounds.push({assign:{...g.assign},rest:[],scores:{1:g.scores[1],2:g.scores[2]},at:Date.now(),court:k,...(g.tm?{tm:{...g.tm}}:{})});
+  c.courts[k]=null;flowFill(c);save();render();
+}
+function flowScore(k,sd,v){const g=S.current.courts[k];if(!g)return;g.scores[sd]=v===''?'':Number(v);flowView(S.current);save();}
+function flowRedo(i){
+  const c=S.current;
+  if(i==null){if(!confirm('대기 게임을 모두 새로 짤까요?'))return;c.queue=[];}
+  else{c.queue.splice(i,1);const g=flowPick(c);if(g)c.queue.splice(i,0,g);}
+  flowFill(c);save();render();
+}
+function flowCourts(d){
+  const c=S.current,nc=c.nc+d;if(nc<1)return;
+  if(d<0&&c.courts[nc]&&!confirm(`${courtName(nc)}에서 진행 중인 경기가 취소되고, 그 사람들은 다시 대기로 가요. 코트를 뺄까요?`))return;
+  c.nc=nc;c.courts=c.courts.slice(0,nc);while(c.courts.length<nc)c.courts.push(null);
+  flowFill(c);save();render();
+}
+function flowGameNames(g,sd){return Object.keys(g.assign).filter(p=>g.assign[p]===sd);}
+function renderFlow(){
+  const c=S.current,was=JSON.stringify([c.courts,c.queue]);
+  flowFill(c);if(JSON.stringify([c.courts,c.queue])!==was)save(); // 늦게 온 사람·이탈 반영
+  const row=(g,k,sd)=>`<div class="team"><span class="tag" style="background:${teamColor(g,sd)}">${teamLabel(g,sd)}</span><span class="names">${flowGameNames(g,sd).map(p=>esc(p)+lvBadge(p,1)).join(' · ')}</span><input type="number" inputmode="numeric" min="0" max="25" placeholder="점수" value="${g.scores[sd]??''}" oninput="flowScore(${k},${sd},this.value)"></div>`;
+  const courts=c.courts.map((g,k)=>g
+    ?`<div class="court"><div class="court-title">${courtName(k)}<span class="court-meta">${fmtClock(g.at)} 시작</span></div>${row(g,k,1)}<div class="vs">vs</div>${row(g,k,2)}<div class="fin"><button class="small navy" onclick="flowFinish(${k})">${courtName(k)} 경기 종료</button></div></div>`
+    :`<div class="court"><div class="court-title">${courtName(k)}</div><p class="sub">들어갈 대기 게임이 없어요. 사람이 더 오면 자동으로 채워져요.</p></div>`).join('');
+  const q=c.queue.map((g,i)=>`<div class="fq-row"><span class="fq-no">대기 ${i+1}</span><span class="fq-m">${g.tm?'<span class="tmtag tmA">A팀</span> ':''}${flowGameNames(g,1).map(p=>esc(p)+lvBadge(p,1)).join(' · ')}<span class="vsx">vs</span>${g.tm?'<span class="tmtag tmB">B팀</span> ':''}${flowGameNames(g,2).map(p=>esc(p)+lvBadge(p,1)).join(' · ')}</span><button class="ghost small" onclick="flowRedo(${i})">다시 짜기</button></div>`).join('');
+  const busy=flowBusy(c),idle=ready().filter(p=>!busy.has(p));
+  return `<div class="card"><div class="attendee-head"><h2>코트 순환</h2><span class="count-pill">끝난 경기 ${S.rounds.length}</span></div>
+  ${teamScoreHtml(teamOn()?teamScore():null)}
+  <p class="sub">점수를 넣고 '경기 종료'를 누르면 기록되고, 대기 1번 게임이 그 코트에 바로 들어가요.</p>
+  ${arriveHint()}<div class="courts-grid">${courts}</div>
+  <div class="btns"><button class="ghost small" onclick="flowCourts(1)">+ 코트 추가</button>${c.nc>1?'<button class="ghost small" onclick="flowCourts(-1)">− 코트 빼기</button>':''}</div>
+  <div class="fq"><div class="attendee-head"><h2>대기 게임</h2>${c.queue.length?'<button class="ghost small" onclick="flowRedo(null)">모두 다시 짜기</button>':''}</div>
+  ${q||'<p class="sub">대기 게임이 없어요. 쉬는 사람이 4명 이상이 되면 자동으로 짜요.</p>'}
+  ${idle.length?`<p class="sub" style="margin-top:8px">쉬는 중: ${idle.map(p=>`${esc(p)}${tmTag(p)} <small>(${played(p)}경기)</small>`).join(', ')}</p>`:''}</div>
+  ${S.rounds.length?`<div class="edit-rounds"><span class="sub">최근 경기 점수 수정:</span>${S.rounds.map((_,i)=>i).slice(-8).map(i=>`<button class="ghost small" onclick="openEdit(${i})">${i+1}</button>`).join('')}</div>`:''}
+  <div class="btns"><button class="full" onclick="finish()">모든 경기 종료 · 순위 보기</button></div>
+  <div class="btns"><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>${resetGameBtn()}</div>`;
 }
 /* ---------- 자율 게임: 코트에 직접 넣기 ---------- */
 function freeWaiting(){const c=S.current,inC=new Set();Object.values(c.slots).forEach(a=>a.forEach(n=>n&&inC.add(n)));return ready().filter(p=>!inC.has(p));}
@@ -2455,12 +2696,28 @@ function renderFree(){
   <div class="btns"><button class="primary" onclick="freeDone()">배정 완료 · 점수 입력으로</button></div>
   <div class="btns"><button class="ghost" onclick="cancelDraw()">${S.rounds.length?'← 이번 라운드 취소':'← 설정으로 돌아가기'}</button><button class="ghost" onclick="redraw()">모두 비우기</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>${resetGameBtn()}</div>`;
 }
+const isFlow=()=>S.play==='flow'&&feat('flowPlay');
 function playSeg(sfx){
-  if(!feat('freePlay'))return '';
-  return `<label>게임 모드</label><div class="seg play-seg"><button type="button" class="${S.play!=='free'?'on':''}" onclick="setPlay('auto')">자동 추첨</button><button type="button" class="${S.play==='free'?'on':''}" onclick="setPlay('free')">자율 게임</button></div>
-  <div class="input-hint">${S.play==='free'?'자율 게임: 라운드마다 관리자가 코트에 사람을 직접 넣어요. 점수 입력·순위·실시간 공유는 똑같아요.':'자동 추첨: 지금처럼 앱이 실력과 경기 수를 맞춰서 팀을 짜요.'}</div>`;
+  const opts=[['auto','자동 추첨',1],['free','자율 게임',feat('freePlay')],['flow','코트 순환',feat('flowPlay')]].filter(x=>x[2]);
+  if(opts.length<2)return '';
+  const cur=S.play==='free'&&feat('freePlay')?'free':isFlow()?'flow':'auto';
+  const hint={auto:'자동 추첨: 라운드마다 앱이 실력과 경기 수를 맞춰서 모든 코트의 팀을 한꺼번에 짜요.',free:'자율 게임: 라운드마다 관리자가 코트에 사람을 직접 넣어요. 점수 입력·순위·실시간 공유는 똑같아요.',flow:'코트 순환: 코트마다 따로 진행해요. 앱이 대기 게임을 미리 짜 두고, 어느 코트든 경기가 끝나면 대기 1번 게임이 그 코트에 바로 들어가요.'}[cur];
+  return `<label>게임 모드</label><div class="seg play-seg">${opts.map(([v,l])=>`<button type="button" class="${cur===v?'on':''}" onclick="setPlay('${v}')">${l}</button>`).join('')}</div>
+  <div class="input-hint">${hint}</div>`;
 }
-function setPlay(v){S.play=v==='free'&&feat('freePlay')?'free':'auto';save();render();}
+function setPlay(v){
+  const nv=v==='free'&&feat('freePlay')?'free':v==='flow'&&feat('flowPlay')?'flow':'auto';
+  const c=S.current;
+  if(S.phase==='play'&&c&&!c.orig&&nv!==S.play){
+    const was=c.flow?'flow':c.free?'free':'auto';
+    if(was!==nv){
+      if(!confirm(c.flow?'코트 순환을 멈추고 게임 모드를 바꿀까요?\n점수를 저장하지 않은 코트 경기와 대기 게임은 지워져요. (끝난 경기 기록은 그대로)'
+        :'지금 라운드 추첨(배정)을 취소하고 게임 모드를 바꿀까요? (저장한 라운드 기록은 그대로)'))return;
+      S.current=null;
+    }
+  }
+  S.play=nv;save();render();
+}
 // 게임 도중 리셋: 라운드·점수·대진만 지우고 경기 시작 전으로. 참석자·도착·입금·선수 정보는 그대로
 function resetGame(){
   if(!UI.admin)return;
@@ -2480,11 +2737,12 @@ function courtShortHint(used,n){
 }
 function renderRound(){
   if(S.current&&S.current.free)return renderFree();
+  if(S.current&&S.current.flow)return renderFlow();
   const c=S.current,rest=c.rest||[],rn=S.rounds.length+1,again=!!c.orig;
   let h=`<div class="card"><h2>${rn}라운드 ${again?'점수 다시 입력':'추첨 결과'}</h2>`;
   h+=courtShortHint(teamCount(c)/2,ready().length)+(c.orig?'':arriveHint());
   if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}${guestTag(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
-  h+=courtsHtml(c.assign,c.scores,'setScore');
+  h+=teamScoreHtml(teamOn()?teamScore():null)+courtsHtml(c.assign,c.scores,'setScore',c);
   const back=again?'← 돌아가기 취소':(S.rounds.length?'← 추첨 취소':'← 설정으로 돌아가기');
   return h+`<p class="sub">경기가 끝나면 팀 점수만 입력하세요. 팀원 모두에게 같은 점수가 기록돼요.</p>
   <div class="msg" id="msg"></div>
@@ -2493,9 +2751,9 @@ function renderRound(){
 }
 function renderEdit(){
   const i=UI.editIdx,r=S.rounds[i];
-  let h=`<div class="card"><h2>${i+1}라운드 점수 수정</h2>`;
+  let h=`<div class="card"><h2>${r.at&&r.court!=null?`${i+1}번째 경기`:`${i+1}라운드`} 점수 수정</h2>`;
   if((r.rest||[]).length)h+=`<div class="rest-box">이 라운드 휴식: <b>${r.rest.map(esc).join(', ')}</b></div>`;
-  h+=courtsHtml(r.assign,UI.editScores,'setEditScore');
+  h+=courtsHtml(r.assign,UI.editScores,'setEditScore',r);
   return h+`<p class="sub">팀 배정은 그대로 두고 점수만 바뀌어요.</p><div class="msg" id="msg"></div>
   <div class="btns"><button class="primary" onclick="saveEdit()">수정 저장</button></div>
   <div class="btns"><button class="ghost" onclick="closeEdit()">취소</button></div></div>`;
@@ -2511,27 +2769,27 @@ function fairHint(){
 }
 function renderBetween(){
   const n=S.rounds.length,canDraw=ready().length>=4;
-  return `<div class="card"><h2>${n}라운드 저장 완료</h2>${fairHint()}${arriveHint()}
-  ${canDraw?`<div class="btns"><button class="primary" onclick="draw()">${n+1}라운드 ${S.play==='free'?'코트 배정':'추첨'}</button></div>`:''}
+  return `<div class="card"><h2>${n}${isFlow()?'경기':'라운드'} 저장 완료</h2>${teamScoreHtml(teamOn()?teamScore():null)}${isFlow()?'':fairHint()}${arriveHint()}
+  ${canDraw?`<div class="btns"><button class="primary" onclick="draw()">${isFlow()?'코트 순환 시작':`${n+1}라운드 ${S.play==='free'?'코트 배정':'추첨'}`}</button></div>`:''}
   <div class="btns"><button class="full" onclick="finish()">모든 라운드 종료 · 순위 보기</button></div>
   <div class="btns"><button class="ghost" onclick="goBackLast()">← ${n}라운드로 돌아가기</button><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>
   <div class="edit-rounds"><span class="sub">라운드 점수 수정:</span>${S.rounds.map((_,i)=>`<button class="ghost small" onclick="openEdit(${i})">${i+1}R</button>`).join('')}</div>${resetGameBtn()}</div>`;
 }
 function renderManage(){
-  const rows=S.players.map((p,i)=>{
+  const rows=sortedIdx(S.players).map(([p,i])=>{
     const lf=isLeft(p),rc=restCount(p);
     const x=info(p);
-    return `<div class="prow${lf?' is-left':''}"><div class="pname">${esc(p)}${guestTag(p)}${lf?LEFT_BADGE:''}<span class="sub"> · ${x.a?`${x.a}세 · `:''}${played(p)}경기${rc?` · 휴식 ${rc}`:''}</span>
-      <div class="pctl" style="margin-top:4px">${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`setPlayerG(${i},'$1')`)}<select onchange="setPlayerLv(${i},this.value)">${levelOptions(x.lv)}</select></div></div>
+    return `<div class="prow${lf?' is-left':''}${sortMiss(p)?' dimrow':''}"><div class="pname">${esc(p)}${guestTag(p)}${lf?LEFT_BADGE:''}<span class="sub"> · ${x.a?`${x.a}세 · `:''}${played(p)}경기${rc?` · 휴식 ${rc}`:''}</span>
+      <div class="pctl" style="margin-top:4px">${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`setPlayerG(${i},'$1')`)}<select onchange="setPlayerLv(${i},this.value)">${levelOptions(x.lv)}</select>${teamOn()?teamSeg(x.tm||'','@@').replace(/@@\('(\w)'\)/g,`setPlayerTm(${i},'$1')`):''}</div></div>
     <div class="pbtns"><button class="ghost small" onclick="renamePlayer(${i})">이름 수정</button>${lf
       ?`<button class="ghost small" onclick="restorePlayer(${i})">복귀</button>`
       :`<button class="small danger" onclick="markLeft(${i})">이탈</button>`}</div></div>`;
   }).join('');
   return `<div class="card" id="manage"><div class="attendee-head"><h2>참석자 · 설정</h2><button class="ghost small" onclick="toggleManage()">닫기</button></div>
   ${S.current?'<div class="hint">경기 도중 다친 경우: 이번 경기 점수를 먼저 저장한 뒤 이탈 처리하면 기록이 남아요.</div>':''}
-  <div>${rows}</div>
+  ${sortBar()}<div>${rows}</div>
   <label>선수 추가 (늦게 온 사람)</label>
-  <div class="addrow"><input id="newName" type="text" placeholder="이름">${genderSeg(NEWP.g,'setNewG')}<select id="newLv" onchange="NEWP.lv=this.value">${levelOptions(NEWP.lv)}</select><button class="small navy" onclick="addPlayer()">추가</button></div>
+  <div class="addrow"><input id="newName" type="text" placeholder="이름">${genderSeg(NEWP.g,'setNewG')}<select id="newLv" onchange="NEWP.lv=this.value">${levelOptions(NEWP.lv)}</select>${teamOn()?teamSeg(NEWP.tm||'','setNewTm'):''}<button class="small navy" onclick="addPlayer()">추가</button></div>
   ${playSeg('2')}
   <div class="row">
     <div><label>코트 수</label>${courtSelect('courts2',S.courts)}</div>
@@ -2555,7 +2813,7 @@ function wins(p){
 function renderLiveRank(){
   if(!S.rounds.length)return '';
   const list=ranking(),u=uneven(),B=u?(list[0]&&list[0].base)||0:0;
-  let h=`<div class="card"><div class="attendee-head"><h2>현재 순위</h2><span class="count-pill">${S.rounds.length}라운드${B?` · ${B}경기 기준`:''}</span></div>
+  let h=`<div class="card"><div class="attendee-head"><h2>현재 순위</h2><span class="count-pill">${S.rounds.length}${isFlow()?'경기':'라운드'}${B?` · ${B}경기 기준`:''}</span></div>${teamScoreHtml(teamOn()?teamScore():null)}
   <div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${B?`${B}경기 합계`:'합계'}</th>${B?'<th>전체 합계</th>':''}<th>경기</th>${B?'<th>제외</th>':''}<th>승</th>${noFee()?'':'<th>예상 입금</th>'}</tr>`;
   list.forEach(x=>{h+=`<tr class="${!noFee()&&S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
     ${B?cmpCell(x):`<td class="total">${x.total}</td>`}${B?`<td>${x.total}</td>`:''}<td>${x.games}</td>${B?`<td>${x.drop||'-'}</td>`:''}<td>${wins(x.name)}</td>${noFee()?'':`<td>${won(x.fee)}</td>`}</tr>`;});
