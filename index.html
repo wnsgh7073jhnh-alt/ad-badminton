@@ -726,7 +726,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v70';
+const APP_VER='v71';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1131,7 +1131,7 @@ function openRoomStream(){
   ROOM_ES.onerror=()=>{CLOUD_STATE='error';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
 }
 function subscribe(){
-  subscribeShared();subscribePosts();subscribeCheckin();subscribePaid();
+  subscribeShared();subscribePosts();subscribeCheckin();subscribePaid();subscribeCtl();
   if(!CLOUD_URL)return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{REMOTE=d;onRemote();}).catch(()=>{});
@@ -2724,10 +2724,43 @@ function resetGame(){
   const n=S.rounds.length+(S.current?1:0);
   if(!confirm(`진행 중인 게임을 초기화할까요?\n${n?`지금까지 ${S.rounds.length}라운드 기록과 점수가 모두 지워지고 `:''}경기 시작 전 화면으로 돌아가요.\n(오늘 참석자 명단 · 도착 체크 · 입금 체크 · 선수 정보는 그대로예요)`))return;
   if(n&&!confirm('정말 초기화할까요? 지운 기록은 되돌릴 수 없어요.'))return;
+  resetGameNow();
+}
+function resetGameNow(){
   const keep=S.players.length?S.players.slice():attendList();
   S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;UI.freeSel=null;UI.swapSel=null;
   save();publish();render();window.scrollTo(0,0);
+}
+/* 게임을 다른 기기(PC 등)에서 진행 중일 때: 이 기기 관리자가 리셋을 요청하면 진행 기기가 받아서 리셋해요 */
+const remoteGameOn=()=>UI.admin&&!!CLOUD_URL&&S.phase==='setup'&&!!REMOTE&&REMOTE.phase&&REMOTE.phase!=='setup';
+function remoteResetCard(){
+  if(!remoteGameOn())return '';
+  return `<div class="card"><h2>진행 중인 게임</h2><p class="sub">다른 기기에서 게임을 진행하고 있어요. 여기서 리셋하면 그 기기의 게임도 경기 시작 전으로 돌아가요. (참석자 명단 · 도착 · 입금 · 선수 정보는 그대로)</p>
+  <div class="btns"><button class="ghost danger" onclick="remoteReset()">게임 리셋 (처음부터 다시)</button></div></div>`;
+}
+function remoteReset(){
+  if(!remoteGameOn())return;
+  if(!confirm('다른 기기에서 진행 중인 게임을 초기화할까요?\n지금까지 라운드 기록과 점수가 모두 지워지고 경기 시작 전으로 돌아가요.'))return;
+  if(!confirm('정말 초기화할까요? 지운 기록은 되돌릴 수 없어요.'))return;
+  const req={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),at:Date.now()};
+  fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/reset.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)})
+    .then(r=>{if(!r.ok)throw 0;alert('리셋을 요청했어요. 진행 기기에서 곧 초기화돼요.');}).catch(()=>alert('리셋 요청을 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+const RSKEY=CLUB.keyPrefix+'resetdone-v1';
+function subscribeCtl(){
+  if(!CLOUD_URL)return;
+  const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/reset.json`;
+  const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(q=>{
+    if(!q||!q.id)return;
+    let done='';try{done=localStorage.getItem(RSKEY)||'';}catch(e){}
+    if(done===q.id)return;
+    try{localStorage.setItem(RSKEY,q.id);}catch(e){}
+    // 진행 기기만, 10분 안의 요청만 처리해요
+    if(Date.now()-(+q.at||0)>600000||S.phase==='setup'||!shouldPublish())return;
+    resetGameNow();
+  }).catch(()=>{});
+  refetch();roomWatch('ctl',refetch);
 }
 const resetGameBtn=()=>UI.admin?`<div class="btns"><button class="ghost danger" onclick="resetGame()">게임 리셋 (처음부터 다시)</button></div>`:'';
 // 설정한 코트 수보다 적게 쓰는 경우 이유 안내 (코트당 4명)
@@ -2942,7 +2975,7 @@ function render(){
   else if(UI.view==='posts')h=renderPosts();
   else if(S.phase==='setup'){
     const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin));
-    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(ME||UI.mpass?liveHeadOnly():''))+checkinCardHtml()+(UI.admin?renderSetup():memberFoot());
+    h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(ME||UI.mpass?liveHeadOnly():''))+checkinCardHtml()+(UI.admin?remoteResetCard()+renderSetup():memberFoot());
   }
   else if(S.phase==='play'){
     let left=(UI.editIdx!=null&&S.rounds[UI.editIdx])?renderEdit():(S.current?renderRound():renderBetween());
