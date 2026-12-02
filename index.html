@@ -74,9 +74,9 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .live-box{background:#3a0a1d;border-radius:18px;padding:14px;box-shadow:var(--shadow);color:#fdf6ea;--court-line:rgba(255,255,255,.92)}
 .live-round{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;margin-bottom:10px}
 .live-box .bd-rest{margin-bottom:12px;font-size:16px;padding:8px 14px;border-radius:12px}.live-box .bd-rest small{font-size:.6em;opacity:.75}
-.live-courts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;justify-items:center}
-.live-courts .bcourt-wrap{--court-w:min(400px,calc(100vw - 72px));width:100%;max-width:400px}
-@media(min-width:700px){.live-courts .bcourt-wrap{--court-w:min(400px,calc(33vw - 50px))}}
+.live-courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px;justify-items:center}
+.live-courts .bcourt-wrap{--court-w:min(500px,calc(100vw - 72px));width:100%;max-width:500px}
+@media(min-width:800px){.live-courts .bcourt-wrap{--court-w:min(500px,calc(50vw - 70px))}}
 @supports(container-type:inline-size){.live-courts .bcourt-wrap{container-type:inline-size}.live-courts .bcourt-wrap>*{--court-w:100cqw}}
 .live-courts .bslot span{font-size:calc(var(--court-w,400px)*.052);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .live-courts .bcourt-label{font-size:15px}
@@ -175,6 +175,14 @@ button.danger{background:#fff5f5;color:#b91c1c;border-color:#fecaca}
 .names{flex:1;font-weight:600;font-size:14px}
 .team input{width:88px;text-align:center;padding:9px}
 .vs{text-align:center;color:#a78a8f;font-size:11px;font-weight:800;letter-spacing:1px}
+.courts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;margin-bottom:8px}
+.courts-grid .court{margin:0;padding:10px 11px}
+.courts-grid .team{padding:4px 0;gap:8px}
+.courts-grid .names{font-size:13.5px;line-height:1.35}
+.courts-grid .team input{width:62px;padding:7px 4px;font-size:16px}
+.courts-grid .vs{font-size:10px;line-height:1}
+.stack .card h2{font-size:17px;margin-bottom:8px}
+.stack .card{padding:14px 16px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid var(--line);padding:9px 7px;text-align:center;white-space:nowrap}
 th{color:var(--sub);font-weight:700;background:var(--soft)}
@@ -555,7 +563,7 @@ function mainLiveData(){
   return liveData();
 }
 function liveHeadOnly(){return `<div class="live-head"><div></div><div class="ab-btns"><span class="me-chip">👤 ${esc(ME?ME.n:'관리자')}</span><button class="small" onclick="memberLogout()">로그아웃</button></div></div>`;}
-function openMain(){if(UI.view==='admin')UI.admin=false;UI.view='main';render();window.scrollTo(0,0);}
+function openMain(){UI.view='main';render();window.scrollTo(0,0);}
 function openLive(){openMain();}
 function hostCardHtml(){
   return `<div class="card"><h2>실시간 공유</h2>
@@ -580,7 +588,9 @@ function openAdmin(){
   UI.view='login';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);
   const el=savedAdminId()?$('loginPw'):$('loginId');if(el)el.focus();
 }
-function closeAdmin(){UI.admin=false;UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
+// 관리자 화면에서 나가도 관리자 권한은 유지돼요. 잠그려면 '잠그고 나가기'
+function lockAdmin(){UI.admin=false;UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
+function closeAdmin(){UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
 function adminOK(){UI.mpass=true;UI.admin=true;UI.view='admin';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
 function adminToggle(){if(UI.admin)closeAdmin();else openAdmin();}
 const IDKEY='badminton-adminid-v1';
@@ -1088,7 +1098,7 @@ function importBackup(input){
 }
 
 /* ---------- 지난 기록 ---------- */
-function openHistory(){if(UI.view==='admin')UI.admin=false;UI.view='history';UI.histIdx=null;render();window.scrollTo(0,0);}
+function openHistory(){UI.view='history';UI.histIdx=null;render();window.scrollTo(0,0);}
 function closeHistory(){UI.view='main';UI.histIdx=null;render();window.scrollTo(0,0);}
 function openHist(i){UI.histIdx=i;render();window.scrollTo(0,0);}
 function copyHist(i){copyText(resultText(loadHistory()[i]),'msg');}
@@ -1508,10 +1518,10 @@ function teamRow(assign,scores,t,handler){
   <input type="number" inputmode="numeric" min="0" max="25" placeholder="점수" value="${v}" oninput="${handler}(${t},this.value)"></div>`;
 }
 function courtsHtml(assign,scores,handler){
-  const T=Object.keys(assign).length/2;let h='';
+  const T=Object.keys(assign).length/2;let h='<div class="courts-grid">';
   const tr=t=>S.players.filter(p=>assign[p]===t).reduce((s,p)=>s+rating(p),0);
   for(let k=0;k<T/2;k++)h+=`<div class="court"><div class="court-title">${courtName(k)}<span class="court-meta">팀 실력 ${tr(2*k+1)} : ${tr(2*k+2)}</span></div>${teamRow(assign,scores,2*k+1,handler)}<div class="vs">vs</div>${teamRow(assign,scores,2*k+2,handler)}</div>`;
-  return h;
+  return h+'</div>';
 }
 function renderRound(){
   const c=S.current,rest=c.rest||[],rn=S.rounds.length+1,again=!!c.orig;
@@ -1661,7 +1671,7 @@ function renderAdmin(){
   const others=members().filter(n=>isFixed(n)&&!today.includes(n));
   const fixedN=members().filter(isFixed).length;
   return `<div class="admin-bar"><div><div class="ab-title">⚙️ 관리자 메뉴</div><div class="ab-sub">고정 멤버 ${fixedN}명 · 오늘 입금 ${today.filter(isPaid).length}/${today.length}</div>${usingDefaultPw()?'<div class="ab-warn">⚠️ 처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}</div>
-    <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="closeAdmin()">🔒 잠그고 나가기</button></div></div>
+    <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="lockAdmin()">🔒 잠그고 나가기</button></div></div>
   <div class="cols"><div class="col">${today.length?payCardHtml(today,S.phase==='setup'?'입금 관리 · 오늘 참석자':'입금 관리 · 오늘 모임'):'<div class="card"><h2>입금 관리</h2><p class="sub">오늘 참석자 명단이 비어 있어요. 아래 고정 멤버 입금은 바로 체크할 수 있어요.</p></div>'}
   ${others.length?payCardHtml(others,'그 외 고정 멤버 입금',true):''}
   ${noticeCardHtml()}${hostCardHtml()}
@@ -1698,7 +1708,7 @@ function render(){
   $('app').innerHTML=h;
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(S.phase!=='setup'&&UI.view==='main'?'<button class="small navy" onclick="openBoard()">📺<span class="lbl"> 전광판</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">📁<span class="lbl"> 지난 기록</span></button>'
-    +(UI.view==='admin'?'<button class="small admin-on" onclick="closeAdmin()">✕<span class="lbl"> 관리자 나가기</span></button>':'<button class="ghost small" onclick="openAdmin()">⚙️<span class="lbl"> 관리자</span></button>');
+    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">🏠<span class="lbl"> 메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">⚙️<span class="lbl"> 관리자 메뉴</span></button>':'<button class="ghost small" onclick="openAdmin()">⚙️<span class="lbl"> 관리자</span></button>'));
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
