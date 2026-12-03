@@ -700,7 +700,10 @@ const normPhone=v=>String(v||'').replace(/\D/g,'').slice(0,11);
 const fmtPhone=v=>{const d=normPhone(v);return d.length===11?`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`:d.length===10?`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`:d;};
 const MEKEY=CLUB.keyPrefix+'me-v1';
 function loadMe(){try{const x=JSON.parse(localStorage.getItem(MEKEY)||'null');return x&&x.n?x:null;}catch(e){return null;}}
-let ME=loadMe();
+// 이름 앞뒤의 이모지(🔸🔹 등)는 모든 화면에서 빼요
+const EMO_RE=/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu;
+const noEmo=n=>String(n||'').replace(EMO_RE,'').replace(/\s+/g,' ').trim();
+let ME=loadMe();if(ME&&noEmo(ME.n)&&noEmo(ME.n)!==ME.n){ME.n=noEmo(ME.n);try{localStorage.setItem(MEKEY,JSON.stringify(ME));}catch(e){}}
 async function sha256(t){
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
   catch(e){return pinHash(t);}
@@ -732,7 +735,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v78';
+const APP_VER='v79';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -900,6 +903,7 @@ function applyServerRoster(d){
     for(const k of Object.keys(loc))if(loc[k]!==undefined&&loc[k]!==''&&loc[k]!==null)merged[n][k]=loc[k];
     if(JSON.stringify(merged[n])!==before)extra=true;}
   ROSTER=merged;rosterLast=JSON.stringify(stripPh(ROSTER));
+  try{if(fixMessyNames()&&UI.admin){rosterLast='';extra=true;}}catch(e){}
   try{localStorage.setItem(RKEY,JSON.stringify(ROSTER));}catch(e){}
   rsSet(RSYNC,SRV_ROSTER_AT);
   if(extra&&UI.admin){rosterLast='';pushRoster();}
@@ -958,7 +962,7 @@ let CHECKIN={today:[],arrive:{}};
 const ckKey=n=>encodeURIComponent(dn(n)).replace(/\./g,'%2E');
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
 // 서버는 주소의 %인코딩을 풀어서 저장하므로, 원래 이름 키와 인코딩 키, 저장된 이름(n) 모두로 찾아요
-function ckEntry(n){const A=CHECKIN.arrive||{},k=dn(n);const a=A[k]||A[ckKey(n)]||Object.values(A).find(x=>x&&x.n===k);return a&&a.at>=dayStart()?a:null;}
+function ckEntry(n){const A=CHECKIN.arrive||{},k=dn(n);const a=A[k]||A[ckKey(n)]||Object.values(A).find(x=>x&&dn(x.n)===k);return a&&a.at>=dayStart()?a:null;}
 // 도착 확정된 시각 (관리자 확인이 필요한 모임은 확인 전엔 0)
 function arrivedAt(n){const a=ckEntry(n);return a&&!a.pend?a.at:0;}
 // 회원이 눌렀지만 관리자 확인을 기다리는 중이면 누른 시각
@@ -1213,7 +1217,7 @@ function liveData(){
   return REMOTE;
 }
 // 혹시 이름에 번호·급수가 섞여 있어도 화면에는 이름만 보여요
-function dn(n){n=String(n||'');if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(n))return n;return parseMemberLine(n).name||n;}
+function dn(n){n=String(n||'');if(EMO_RE.test(n)){EMO_RE.lastIndex=0;n=noEmo(n)||n;}EMO_RE.lastIndex=0;if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(n))return n;return parseMemberLine(n).name||n;}
 function lvLabel(m){const l=LEVELS.find(x=>x.v===m.lv);return (m.g==='F'?'여':'남')+(l?l.short:'')+(m.gs?' · 게스트':'')+(m.pl?' · 경기 중':'');}
 function liveHalf(team,tn,side,score,win,meName,tl){
   return `<div class="bhalf ${side}" style="--team:${tl?TMC[tl]:COLORS[(tn-1)%COLORS.length]}">
@@ -2282,7 +2286,18 @@ function parseMemberLine(t){
 function fixMessyNames(){
   const names=new Set([...Object.keys(ROSTER),...(S.players||[]),...(S.attend||[]),...Object.keys(PAID.names||{})]);
   let changed=false,sj=JSON.stringify(S);
+  // 이모지가 붙은 이름(🔸홍길동)은 이모지를 뗀 이름으로 바꿔요. 같은 이름이 이미 있으면 합쳐요
   names.forEach(old=>{
+    const nn=noEmo(old);if(!nn||nn===old)return;
+    const src=ROSTER[old],dst=ROSTER[nn];
+    if(src){ROSTER[nn]=validInfo(dst)?{...src,...dst,fixed:!!(dst.fixed||src.fixed),ph:dst.ph||src.ph||'',role:dst.role||src.role||''}:src;delete ROSTER[old];}
+    if(PAID.names&&PAID.names[old]){PAID.names[nn]=PAID.names[nn]||PAID.names[old];delete PAID.names[old];}
+    sj=sj.split(JSON.stringify(old)).join(JSON.stringify(nn));
+    changed=true;
+  });
+  if(changed){S=JSON.parse(sj);S.attend=[...new Set(S.attend||[])];S.players=[...new Set(S.players||[])];sj=JSON.stringify(S);}
+  names.forEach(old=>{
+    if(!(old in ROSTER)&&!(S.players||[]).includes(old)&&!(S.attend||[]).includes(old))return;
     if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]|\s\d{6}(\d{2})?(\s|$)|\s\d{2,4}[.\-]\d{1,2}[.\-]\d{1,2}(\s|$)|(^|[\s(\[])[EIei][NSns][TFtf][JPjp](-[ATat])?($|[\s)\]])/.test(old))return;
     const P=parseMemberLine(old),nn=P.name;
     if(!nn||nn===old)return;
@@ -2301,11 +2316,12 @@ function fixMessyNames(){
     }
     changed=true;
   });
-  if(!changed)return;
+  if(!changed)return false;
   S=JSON.parse(sj);
   Object.keys(S.info||{}).forEach(n=>{const R=ROSTER[n];if(R&&S.info[n]){S.info[n].lv=R.lv;S.info[n].g=R.g;}});
   try{localStorage.setItem(RKEY,JSON.stringify(ROSTER));localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-  savePaid();
+  savePaid();try{pushPaidAll();}catch(e){}
+  return true;
 }
 function members(){return Object.keys(ROSTER).filter(n=>validInfo(ROSTER[n])).sort((a,b)=>(isFixed(b)-isFixed(a))||a.localeCompare(b,'ko'));}
 function attendList(){
