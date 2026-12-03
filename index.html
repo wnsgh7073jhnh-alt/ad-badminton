@@ -237,7 +237,14 @@ button.danger{background:#fff5f5;color:#b91c1c;border-color:#fecaca}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 #pickChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(175px,calc(50% - 4px)),1fr));grid-auto-rows:1fr;gap:6px}
 #pickChips .pick{width:100%;min-width:0;justify-content:flex-start;text-align:left}#pickChips .pk-n{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 2px}
-.st-in{width:7em;text-align:center}
+.st-btn{font-size:16px;font-weight:800;padding:8px 14px;border-radius:10px}
+.st-pop{width:100%;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:200px;overflow:hidden}
+.wheel{height:200px;width:76px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;z-index:1;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wheel::-webkit-scrollbar{display:none}.wpad{height:80px}
+.witem{height:40px;line-height:40px;text-align:center;font-size:24px;font-weight:800;scroll-snap-align:center;color:var(--text)}
+.wcolon{font-size:24px;font-weight:800;z-index:1}
+.wband{position:absolute;left:8px;right:8px;top:80px;height:40px;border-radius:10px;background:var(--soft);border:1px solid var(--line);z-index:0}
 .name-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdf8;font-size:13px;font-weight:600;color:#4a2030;max-width:100%;overflow-wrap:anywhere}
 .name-chip .num{font-size:10px;color:#a78a8f;font-variant-numeric:tabular-nums}
 .name-chip.duplicate{border-color:#f2c58b;background:#fff8eb;color:#9a3412}
@@ -439,7 +446,7 @@ table th{font-weight:600}
 .ck-pend .pr-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f6dca8;font-size:15px}.ck-pend .pr-row:first-of-type{border-top:0}
 .ck-pend .pr-row b{flex:1}
 .ck-me.ck-pend{border-color:#f2c36b;background:#fff8e8;margin:0;flex-wrap:wrap}
-.ck-start{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;color:var(--sub)}.ck-start input{width:auto;padding:6px 8px;font-size:15px}
+.ck-start{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:14px;color:var(--sub)}.ck-start input{width:auto;padding:6px 8px;font-size:15px}
 .ck-item small{font-size:11px;color:var(--sub);margin-left:4px}
 .ckdot.tap{cursor:pointer;width:18px;height:18px;margin:-3px 6px -3px -2px;border:3px solid transparent;background-clip:padding-box}
 .ck-btn{font-size:18px;padding:16px}
@@ -774,7 +781,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v94';
+const APP_VER='v95';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1038,6 +1045,28 @@ function myArrive(on){if(!ME)return;if(!on&&!confirm('도착 표시를 취소할
 function approveArrive(n,ok){if(!UI.admin)return;const a=ckEntry(n);if(!a)return;
   if(ok)setArrive(n,true,{n:dn(n),at:a.at,ok:Date.now()});else{if(!confirm(`${dn(n)} 님의 도착 요청을 거절할까요?`))return;setArrive(n,false);}}
 function approveAll(){if(!UI.admin)return;const L=todayNames().filter(pendingAt);if(!L.length||!confirm(`확인 대기 ${L.length}명을 모두 도착으로 확인할까요?`))return;L.forEach(n=>approveArrive(n,true));}
+/* 모임 시작 시각: 휴대폰 알람처럼 오전/오후 · 시 · 분을 위아래로 굴려서 골라요 */
+const ST_H=[1,2,3,4,5,6,7,8,9,10,11,12],ST_M=Array.from({length:12},(_,i)=>i*5),ST_ROW=40;
+function stLabel(v){if(!v)return '설정 안 함';const [h,m]=v.split(':').map(Number);return `${h<12?'오전':'오후'} ${h%12||12}:${pad(m)}`;}
+function stPickerHtml(){
+  const btn=`<button type="button" class="st-btn" onclick="stOpen()">⏰ ${stLabel(CHECKIN.start)}</button>`;
+  if(!UI.stOpen)return btn;
+  setTimeout(stRestore,0);
+  const col=(id,arr,f)=>`<div class="wheel" id="${id}" onscroll="stScroll(this)"><div class="wpad"></div>${arr.map((x,i)=>`<div class="witem" onclick="this.parentNode.scrollTo({top:${i}*ST_ROW,behavior:'smooth'})">${f(x)}</div>`).join('')}<div class="wpad"></div></div>`;
+  return btn+`<div class="st-pop"><div class="wheels">${col('wAp',['오전','오후'],x=>x)}${col('wH',ST_H,x=>x)}<span class="wcolon">:</span>${col('wM',ST_M,x=>pad(x))}<div class="wband"></div></div>
+    <div class="btns"><button class="primary" onclick="stSave()">확인</button><button class="ghost" onclick="UI.stOpen=false;render()">취소</button>${CHECKIN.start?'<button class="ghost danger" onclick="UI.stOpen=false;setStartTime(\'\')">시각 지우기</button>':''}</div></div>`;
+}
+function stOpen(){
+  const v=CHECKIN.start||'14:00',[h,m]=v.split(':').map(Number);
+  UI.stSel={wAp:h<12?0:1,wH:ST_H.indexOf(h%12||12),wM:Math.min(11,Math.round(m/5))};UI.stOpen=true;render();
+}
+function stScroll(el){if(UI.stSel)UI.stSel[el.id]=Math.round(el.scrollTop/ST_ROW);}
+function stRestore(){if(!UI.stOpen||!UI.stSel)return;Object.keys(UI.stSel).forEach(id=>{const el=$(id);if(el&&Math.round(el.scrollTop/ST_ROW)!==UI.stSel[id])el.scrollTop=UI.stSel[id]*ST_ROW;});}
+function stSave(){
+  const ix=id=>{const el=$(id);return el?Math.round(el.scrollTop/ST_ROW):(UI.stSel&&UI.stSel[id])||0;};
+  const ap=ix('wAp'),h12=ST_H[Math.min(11,ix('wH'))],m=ST_M[Math.min(11,ix('wM'))];
+  const h=(h12%12)+(ap?12:0);UI.stOpen=false;setStartTime(`${pad(h)}:${pad(m)}`);
+}
 function setStartTime(v){if(!UI.admin)return;v=String(v||'').trim();
   // 숫자로 바로 입력: 1445 · 14:45 · 14 45 · 9:30 → 14:45 / 09:30 (24시간)
   if(v){const d=v.replace(/[^0-9]/g,'');let h,m;if(/[:.\s]/.test(v)){const a=v.split(/[:.\s]+/);h=+a[0];m=+(a[1]||0);}else if(d.length<=2){h=+d;m=0;}else{h=+d.slice(0,d.length-2);m=+d.slice(-2);}
@@ -1124,7 +1153,7 @@ function checkinCardHtml(){
     :`<button class="primary ck-btn" onclick="myArrive(true)">체육관 도착했어요</button>`;
   // 관리자는 이름을 눌러서 누구든 도착/미도착을 바로 바꿔요
   const list=today.length?(UI.admin
-    ?`${AP?`<label class="ck-start">모임 시작 시각 <input type="text" inputmode="numeric" maxlength="5" class="st-in" placeholder="예) 14:45" value="${esc(CHECKIN.start||'')}" onchange="setStartTime(this.value)"> <span>이 시각보다 늦게 누르면 '지각'으로 표시돼요</span></label>`:''}${pendL.length?`<div class="ck-pend"><h3>도착 확인 대기 ${pendL.length}명 · 직접 보고 확인해 주세요</h3>${pendL.map(n=>`<div class="pr-row"><span class="ckdot pend"></span><b>${esc(n)}</b>${nameTag(n)}<span>${fmtClock(pendingAt(n))}에 누름${lateTag(pendingAt(n))}</span><button class="small navy" onclick='approveArrive(${esc(JSON.stringify(n))},true)'>확인</button><button class="ghost small danger" onclick='approveArrive(${esc(JSON.stringify(n))},false)'>거절</button></div>`).join('')}${pendL.length>1?'<div class="btns"><button class="ghost small" onclick="approveAll()">모두 확인</button></div>':''}</div>`:''}<p class="sub ck-admin-hint">관리자: 이름을 누르면 도착(초록) ↔ 미도착(빨강)이 바로 바뀌어요.${AP?' 노란색은 회원이 도착을 눌러서 확인을 기다리는 사람이에요 (누르면 확인).':''}</p>${sortBar()}<div class="ck-list admin">${sortedIdx(today).map(([n])=>`<button type="button" class="ck-chip ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}${n===me?' me':''}${sortMiss(n)?' dimrow':''}" onclick='adminArrive(${esc(JSON.stringify(n))})'><span class="ckdot ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}"></span><span class="ck-n">${esc(n)}${nameTag(n)}</span><span class="ck-m">${gcTag(n)}${arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:pendingAt(n)?`<small>대기 ${fmtClock(pendingAt(n))}</small>`:''}</span></button>`).join('')}</div>
+    ?`${AP?`<div class="ck-start">모임 시작 시각 ${stPickerHtml()} <span>이 시각보다 늦게 누르면 '지각'으로 표시돼요</span></div>`:''}${pendL.length?`<div class="ck-pend"><h3>도착 확인 대기 ${pendL.length}명 · 직접 보고 확인해 주세요</h3>${pendL.map(n=>`<div class="pr-row"><span class="ckdot pend"></span><b>${esc(n)}</b>${nameTag(n)}<span>${fmtClock(pendingAt(n))}에 누름${lateTag(pendingAt(n))}</span><button class="small navy" onclick='approveArrive(${esc(JSON.stringify(n))},true)'>확인</button><button class="ghost small danger" onclick='approveArrive(${esc(JSON.stringify(n))},false)'>거절</button></div>`).join('')}${pendL.length>1?'<div class="btns"><button class="ghost small" onclick="approveAll()">모두 확인</button></div>':''}</div>`:''}<p class="sub ck-admin-hint">관리자: 이름을 누르면 도착(초록) ↔ 미도착(빨강)이 바로 바뀌어요.${AP?' 노란색은 회원이 도착을 눌러서 확인을 기다리는 사람이에요 (누르면 확인).':''}</p>${sortBar()}<div class="ck-list admin">${sortedIdx(today).map(([n])=>`<button type="button" class="ck-chip ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}${n===me?' me':''}${sortMiss(n)?' dimrow':''}" onclick='adminArrive(${esc(JSON.stringify(n))})'><span class="ckdot ${arrivedAt(n)?'on':pendingAt(n)?'pend':'off'}"></span><span class="ck-n">${esc(n)}${nameTag(n)}</span><span class="ck-m">${gcTag(n)}${arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:pendingAt(n)?`<small>대기 ${fmtClock(pendingAt(n))}</small>`:''}</span></button>`).join('')}</div>
       <div class="btns"><button class="ghost small" onclick="adminArriveAll(true)">모두 도착 처리</button><button class="ghost small" onclick="adminArriveAll(false)">모두 해제</button></div>`
     :`${sortBar()}<div class="ck-list">${sortedIdx(today).map(([n])=>`<span class="ck-item${n===me?' me':''}${sortMiss(n)?' dimrow':''}">${ckDot(n,false)}<span class="ck-n">${esc(n)}${nameTag(n)}</span><span class="ck-m">${gcTag(n)}${AP&&arrivedAt(n)?`<small>${fmtClock(arrivedAt(n))}</small>${lateTag(arrivedAt(n))}`:AP&&pendingAt(n)?'<small>확인 대기</small>':''}</span></span>`).join('')}</div>`):(UI.admin?'<p class="sub">오늘 참석자 명단이 비어 있어요. 참석자를 먼저 넣어 주세요.</p>':'');
   const pay=feat('paid')&&ME&&inList?(isPaid(me)?`<div class="ck-me on pay-me"><span class="pay ok">✔ 입금</span><b>회비 입금 완료</b><span class="ck-t">${fmtClock(paidAt(me))}</span></div>`
