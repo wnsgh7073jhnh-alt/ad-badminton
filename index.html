@@ -481,6 +481,7 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .role-tag{font-size:12px;font-weight:700;color:#7a5200;white-space:nowrap}
 .cpick{cursor:pointer;border-radius:6px;padding:1px 3px}.cpick:hover{background:rgba(0,0,0,.05)}.cpick.on{background:#ffe9a8;outline:2px solid #e0a800}
 .cswap-hint{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff6d6;border:1px solid #e9c46a;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.role-b.gst{background:#eaf7ec;color:#1f6b35;border-color:#8fd19e}.role-b.gst.l{right:auto;left:-1.1em}
 .rtag.gst{background:#eef6ee;color:#2d6a3e;border-color:#9fcfaa}
 .rtag{display:inline-block;margin:0 3px;padding:1px 6px;border-radius:999px;background:#fff7e0;color:#5b3a00;border:1px solid #e9c46a;font-size:11px;font-weight:800;font-style:normal;line-height:1.4;white-space:nowrap;vertical-align:middle}
 .pick.on .rtag,.fslot.filled .rtag{background:#fff7e0;color:#5b3a00}
@@ -747,7 +748,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v87';
+const APP_VER='v88';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1240,7 +1241,7 @@ function liveHalf(team,tn,side,score,win,meName,tl){
   return `<div class="bhalf ${side}" style="--team:${tl?TMC[tl]:COLORS[(tn-1)%COLORS.length]}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
     <span class="bteam">${tl?tl+'팀':tn+'번'}</span>
-    ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><div class="bchip"><span class="${m?'g-'+(m.g==='F'?'F':'M')+' ':''}${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+(m.em?`<span class="emt">${m.em}</span>`:'')+`<small>${lvLabel(m)}</small>`:''}</span>${m?roleBadge(m.r):''}</div></div>`;}).join('')}
+    ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><div class="bchip"><span class="${m?'g-'+(m.g==='F'?'F':'M')+' ':''}${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+(m.em?`<span class="emt">${m.em}</span>`:'')+`<small>${lvLabel({...m,gs:0})}</small>`:''}</span>${m?roleBadge(m.r)+(m.gs?`<em class="role-b gst${m.r&&feat('roles')?' l':''}">게스트</em>`:''):''}</div></div>`;}).join('')}
     <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
   </div>`;
 }
