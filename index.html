@@ -139,6 +139,8 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .post-t{font-weight:700;font-size:16px}.post-d{font-size:12px;color:var(--sub)}
 .post-b{margin-top:6px;font-size:15px;line-height:1.6;color:#3a2a30;word-break:keep-all;overflow-wrap:anywhere}
 .post-a{display:flex;gap:6px;margin-top:8px}
+.post.long .post-h{cursor:pointer}.post-arw{margin-left:8px;color:var(--sub);font-size:12px;white-space:nowrap}
+.post-sum{margin-top:4px;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .backbar{margin:0 0 12px}.backbar .back-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;font-size:15px;font-weight:700;background:transparent;color:var(--cream);border:1px solid rgba(255,255,255,.35)}
 .backbar .back-btn:hover{background:rgba(255,255,255,.08)}
 .tn-box{background:var(--card);border-radius:8px;margin-bottom:14px;overflow:hidden;border:1px solid var(--line)}
@@ -736,7 +738,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v80';
+const APP_VER='v81';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1099,6 +1101,7 @@ function setPosts(v,push){
 }
 const hasNewPost=()=>{let seen=0;try{seen=+localStorage.getItem(POSEEN)||0;}catch(e){}return POSTS.some(p=>p.at>seen);};
 function markPostsSeen(){try{localStorage.setItem(POSEEN,String(Date.now()));}catch(e){}}
+function togglePost(id){UI.postOpen=UI.postOpen===id?null:id;render();}
 function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;UI.postPinNew=false;UI.postFormOpen=false;markPostsSeen();render();window.scrollTo(0,0);}
 function savePost(){
   if(!UI.admin)return;
@@ -1138,11 +1141,14 @@ function renderPosts(){
     <textarea id="postB" rows="10" class="grow" oninput="autoGrow(this)" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px;min-height:240px">${esc(ed?ed.b:'')}</textarea>
     <label class="chk"><input type="checkbox" id="postPin"${(ed?ed.pin:UI.postPinNew)?' checked':''}> 메인 화면 맨 위에 공지로 띄우기 (여러 개 가능)</label>
     <div class="btns"><button class="primary" onclick="savePost()">${ed?'수정 저장':'올리기'}</button><button class="ghost" onclick="closePostForm()">취소</button></div></div>`;
-  const list=POSTS.length?POSTS.map(x=>`<article class="post${x.pin?' pinned':''}">
-      <div class="post-h"><span class="post-t">${x.pin?'<span class="pin">메인 공지</span>':''}${esc(x.t||'(제목 없음)')}</span><span class="post-d">${fmtTime(x.at)}${x.ed?' · 수정됨':''}</span></div>
-      ${x.b?`<div class="post-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}
-      ${UI.admin?`<div class="post-a"><button class="ghost small" onclick="setPin('${x.id}',${x.pin?'false':'true'})">${x.pin?'메인에서 내리기':'메인에 띄우기'}</button><button class="ghost small" onclick="editPost('${x.id}')">수정</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`:''}
-    </article>`).join(''):'<p class="sub">아직 올라온 공지사항이 없어요.</p>';
+  // 긴 글은 카톡 공지처럼 제목 + 첫 줄만 한 줄로 보이고, 누르면 펼쳐져요
+  const isLong=b=>!!b&&(b.length>80||b.split('\n').filter(l=>l.trim()).length>2);
+  const firstLine=b=>(b||'').split('\n').map(l=>l.trim()).find(l=>l)||'';
+  const list=POSTS.length?POSTS.map(x=>{const long=isLong(x.b),open=UI.postOpen===x.id;return `<article class="post${x.pin?' pinned':''}${long?' long':''}${long&&!open?' shut':''}">
+      <div class="post-h"${long?` onclick="togglePost('${x.id}')"`:''}><span class="post-t">${x.pin?'<span class="pin">메인 공지</span>':''}${esc(x.t||'(제목 없음)')}</span><span class="post-d">${fmtTime(x.at)}${x.ed?' · 수정됨':''}${long?`<span class="post-arw">${open?'접기 ▲':'펼치기 ▼'}</span>`:''}</span></div>
+      ${long&&!open?`<div class="post-sum" onclick="togglePost('${x.id}')">${esc(firstLine(x.b))}</div>`:x.b?`<div class="post-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}
+      ${long&&!open?'':UI.admin?`<div class="post-a"><button class="ghost small" onclick="setPin('${x.id}',${x.pin?'false':'true'})">${x.pin?'메인에서 내리기':'메인에 띄우기'}</button><button class="ghost small" onclick="editPost('${x.id}')">수정</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`:''}
+    </article>`;}).join(''):'<p class="sub">아직 올라온 공지사항이 없어요.</p>';
   return `<div class="posts-wrap"><div class="card"><h2>공지사항</h2>${list}</div>${form}</div>`;
 }
 function subscribePosts(){
@@ -2808,8 +2814,10 @@ function flowRedo(i){
 /* 대기 코트: 대기 게임 자리를 누르고 쉬는 사람을 누르면 들어가요 */
 function qSlot(i,j){
   const c=S.current,g=c.queue[i];if(!g)return;const s=slotsOf(g),sel=UI.qSel;
-  if(sel&&sel.i===i&&sel.j===j){if(s[j]){s[j]=null;g.man=1;syncGame(g);flowView(c);save();}UI.qSel=null;render();return;}  // 같은 자리를 다시 누르면 빼요
-  if(sel){const g2=c.queue[sel.i];if(g2){const s2=slotsOf(g2),x=s2[sel.j],y=s[j];
+  // 사람이 들어간 자리는 한 번 누르면 바로 빠져요
+  if(s[j]){s[j]=null;g.man=1;syncGame(g);UI.qSel={i,j};flowView(c);save();render();return;}
+  if(sel&&sel.i===i&&sel.j===j){UI.qSel=null;render();return;}
+  if(false){const g2=c.queue[sel.i];if(g2){const s2=slotsOf(g2),x=s2[sel.j],y=s[j];
       if(teamOn()&&((sel.j<2)!==(j<2))&&(x||y)){alert('팀전에서는 A팀 자리끼리, B팀 자리끼리만 바꿀 수 있어요.');UI.qSel=null;render();return;}
       s2[sel.j]=y;s[j]=x;g.man=1;g2.man=1;syncGame(g);syncGame(g2);flowView(c);save();}
     UI.qSel=null;render();return;}
@@ -2857,7 +2865,7 @@ function renderFlow(){
   ${arriveHint()}<div class="courts-grid">${courts}</div>
   <div class="btns"><button class="ghost small" onclick="flowCourts(1)">+ 코트 추가</button>${c.nc>1?'<button class="ghost small" onclick="flowCourts(-1)">− 코트 빼기</button>':''}</div>
   <div class="fq"><div class="attendee-head"><h2>대기 코트</h2><span>${c.queue.length?'<button class="ghost small" onclick="flowRedo(null)">모두 자동으로 다시</button>':''}</span></div>
-  <p class="sub">대기 자리를 누르고 아래 참석자 이름을 누르면 들어가요 (쉬는 사람·경기 중인 사람 모두 가능). 자리를 안 고르고 이름을 누르면 앞 빈자리부터 채워요. 들어간 사람을 두 번 누르면 빠지고, 두 자리를 차례로 누르면 서로 바뀌어요. 직접 짠 게임은 넣은 사람이 모두 경기를 마치면 코트에 들어가요.</p>
+  <p class="sub">대기 자리를 누르고 아래 참석자 이름을 누르면 들어가요 (쉬는 사람·경기 중인 사람 모두 가능). 자리를 안 고르고 이름을 누르면 앞 빈자리부터 채워요. 들어간 사람을 한 번 누르면 빠져요 (그 자리가 골라져 있어서 바로 다른 사람을 넣을 수 있어요). 다른 대기 게임에 있는 사람을 고르면 그쪽에서 옮겨 와요. 직접 짠 게임은 넣은 사람이 모두 경기를 마치면 코트에 들어가요.</p>
   <div class="fcourts">${q||'<p class="sub">대기 게임이 없어요.</p>'}</div>
   <div class="btns"><button class="ghost small" onclick="qAdd()">+ 대기 게임 직접 만들기</button></div>
   <h2 style="margin-top:12px">오늘 참석자 <span class="count-pill">쉬는 중 ${idle.length}명</span></h2><div class="fwaits">${idleHtml}</div></div>
