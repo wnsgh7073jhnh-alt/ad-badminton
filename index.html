@@ -483,6 +483,12 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .cpick{cursor:pointer;border-radius:6px;padding:1px 3px}.cpick:hover{background:rgba(0,0,0,.05)}.cpick.on{background:#ffe9a8;outline:2px solid #e0a800}
 .cswap-hint{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff6d6;border:1px solid #e9c46a;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .role-b.gst{background:#eaf7ec;color:#1f6b35;border-color:#8fd19e}.role-b.gst.l{right:auto;left:-1.1em}
+.rf-roll{margin:6px 0 14px;padding:22px 10px;border-radius:14px;background:var(--navy);color:#fff;font-size:28px;font-weight:900;text-align:center;letter-spacing:1px;min-height:1.4em}
+.rf-opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.rf-list{list-style:none;padding:0;margin:0}.rf-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}.rf-list li:last-child{border-bottom:0}
+.rf-list li.new{background:#fff6d6;margin:0 -10px;padding:10px}.rf-no{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:800;align-items:center;justify-content:center}
+.rf-prize{font-size:13px;color:#7a5200;font-weight:700}.rf-t{margin-left:auto;font-size:12px;color:var(--sub)}
+.rf-cand{margin-top:10px;font-size:14px}.rf-cand summary{cursor:pointer;color:var(--sub);font-weight:700}.rf-names{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
 .rtag.gst{background:#eef6ee;color:#2d6a3e;border-color:#9fcfaa}
 .rtag{display:inline-block;margin:0 3px;padding:1px 6px;border-radius:999px;background:#fff7e0;color:#5b3a00;border:1px solid #e9c46a;font-size:11px;font-weight:800;font-style:normal;line-height:1.4;white-space:nowrap;vertical-align:middle}
 .pick.on .rtag,.fslot.filled .rtag{background:#fff7e0;color:#5b3a00}
@@ -549,7 +555,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:false,teamMode:false,flowPlay:false,attendTools:false},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:false,teamMode:false,flowPlay:false,attendTools:false,raffle:false},
     keyPrefix:'badminton-'
   },
   wave:{
@@ -566,7 +572,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false,raffle:true},
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
     css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}'
@@ -749,14 +755,14 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v89';
+const APP_VER='v90';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
     if(UI.mpass)localStorage.setItem(PASSKEY,'1');
     if(UI.admin){if(!localStorage.getItem(ASESSKEY))localStorage.setItem(ASESSKEY,Date.now()+'|'+(CLUB.adminRev||0));}
     else localStorage.removeItem(ASESSKEY);
-    if(['main','admin','history','posts'].includes(UI.view))localStorage.setItem(VIEWKEY,UI.view);
+    if(['main','admin','history','posts','raffle'].includes(UI.view))localStorage.setItem(VIEWKEY,UI.view);
   }catch(e){}
 }
 function restoreLogin(){
@@ -766,7 +772,7 @@ function restoreLogin(){
     const sv=String(localStorage.getItem(ASESSKEY)||'').split('|'),t=+sv[0]||0,okRev=String(sv[1]||0)===String(CLUB.adminRev||0)&&CLUB.adminEnabled!==false;
     if(t&&okRev&&Date.now()-t<ADMIN_TTL){UI.mpass=true;UI.admin=true;UI.view='main';}
     // 새로고침 전에 보던 화면으로 돌아가요
-    const v=localStorage.getItem(VIEWKEY);if(UI.mpass&&['main','admin','history','posts'].includes(v)&&(v!=='admin'||UI.admin))UI.view=v;
+    const v=localStorage.getItem(VIEWKEY);if(UI.mpass&&['main','admin','history','posts','raffle'].includes(v)&&(v!=='admin'||UI.admin))UI.view=v;
     else localStorage.removeItem(ASESSKEY);
   }catch(e){}
 }
@@ -1144,6 +1150,77 @@ function topNoticeAdminHtml(){
   ${L.length?L.map(x=>`<div class="tn-item"><span class="tn-tag">공지</span><b>${esc(x.t||'(제목 없음)')}</b><button class="ghost small" onclick="setPin('${x.id}',false)">내리기</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`).join(''):'<p class="sub">지금 메인 화면에 띄운 공지가 없어요.</p>'}
   <div class="btns"><button class="navy" onclick="newTopPost()">새 공지 쓰기</button><button class="ghost" onclick="openPosts()">게시판 전체 보기</button></div></div>`;
 }
+/* ---------- 경품 추첨: 오늘 참석자 중에서 공평하게 무작위로, 한 번 뽑힌 사람은 다시 안 나와요 ----------
+   서버 rooms/<ROOM>/raffle = {day, list:[{n, at, prize}]} · 관리자만 뽑고, 결과는 모두에게 실시간으로 보여요 */
+let RAFFLE={day:0,list:[]};
+const raffleToday=()=>RAFFLE&&RAFFLE.day===dayStart()?RAFFLE.list||[]:[];
+const RF={guest:true,arrived:false,prize:'',rolling:false};
+function subscribeRaffle(){
+  if(!CLOUD_URL||!feat('raffle'))return;
+  const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/raffle.json`;
+  const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{RAFFLE=d&&typeof d==='object'?{day:+d.day||0,list:Array.isArray(d.list)?d.list.filter(Boolean):Object.values(d.list||{})}:{day:0,list:[]};
+    if(UI.view==='raffle'&&!RF.rolling){const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();}}).catch(()=>{});
+  refetch();roomWatch('raffle',refetch);
+}
+function pushRaffle(){
+  if(!CLOUD_URL)return Promise.resolve();
+  return fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/raffle.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(RAFFLE)})
+    .then(r=>{if(!r.ok)throw 0;}).catch(()=>alert('추첨 결과를 서버에 올리지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+function openRaffle(){if(!feat('raffle'))return;UI.view='raffle';render();window.scrollTo(0,0);}
+const raffleBase=()=>(S.phase==='setup'?attendList():S.players).filter(n=>!isLeft(n));
+function rafflePool(){
+  const won=new Set(raffleToday().map(x=>dn(x.n)));
+  return raffleBase().filter(n=>(RF.guest||!isGuestName(n))&&(!RF.arrived||!feat('checkin')||arrivedAt(n))&&!won.has(dn(n)));
+}
+// 공평한 무작위: 브라우저의 암호용 난수(crypto)로 고르고, 나머지 연산의 치우침이 없게 뽑아요
+function fairIndex(n){
+  if(n<=0)return -1;
+  const c=window.crypto||window.msCrypto;
+  if(c&&c.getRandomValues){const lim=Math.floor(0x100000000/n)*n,a=new Uint32Array(1);do{c.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
+  return Math.floor(Math.random()*n);
+}
+function raffleDraw(){
+  if(!UI.admin||RF.rolling)return;
+  const pool=rafflePool();
+  if(!pool.length){alert('뽑을 수 있는 사람이 없어요. (모두 당첨됐거나 대상이 없어요)');return;}
+  const prize=(($('rfPrize')&&$('rfPrize').value)||'').trim().slice(0,30);RF.prize=prize;
+  const win=pool[fairIndex(pool.length)];
+  // 두근두근 연출 (결과는 위에서 이미 정해졌어요)
+  RF.rolling=true;const box=$('rfRoll');let t=0;
+  const tick=()=>{if(box)box.textContent=pool[fairIndex(pool.length)];t++;
+    if(t<18)setTimeout(tick,60+t*8);
+    else{RF.rolling=false;if(RAFFLE.day!==dayStart())RAFFLE={day:dayStart(),list:[]};
+      RAFFLE.list=[...(RAFFLE.list||[]),{n:dn(win),at:Date.now(),...(prize?{prize}:{})}];RF.prize='';
+      pushRaffle();UI.rfLast=dn(win);render();}};
+  if(pool.length===1){t=17;}
+  tick();
+}
+function raffleUndo(i){
+  if(!UI.admin)return;const L=raffleToday(),x=L[i];if(!x)return;
+  if(!confirm(`${x.n} 님의 당첨을 취소할까요? (다시 뽑힐 수 있게 돼요)`))return;
+  RAFFLE={day:dayStart(),list:L.filter((_,j)=>j!==i)};pushRaffle();render();
+}
+function raffleReset(){
+  if(!UI.admin||!raffleToday().length)return;
+  if(!confirm('오늘 추첨 결과를 모두 지울까요? 모든 사람이 다시 뽑힐 수 있게 돼요.'))return;
+  RAFFLE={day:dayStart(),list:[]};UI.rfLast=null;pushRaffle();render();
+}
+function renderRaffle(){
+  const L=raffleToday(),base=raffleBase(),pool=rafflePool();
+  const won=L.length?`<ol class="rf-list">${L.map((x,i)=>`<li class="${UI.rfLast===x.n&&i===L.length-1?'new':''}"><span class="rf-no">${i+1}</span><b>${esc(x.n)}</b>${nameTag(x.n)}${x.prize?`<span class="rf-prize">🎁 ${esc(x.prize)}</span>`:''}<span class="rf-t">${fmtClock(x.at)}</span>${UI.admin?`<button class="ghost small" onclick="raffleUndo(${i})">취소</button>`:''}</li>`).join('')}</ol>`:'<p class="sub">아직 뽑힌 사람이 없어요.</p>';
+  const ctl=!UI.admin?'<p class="sub">추첨은 관리자가 해요. 결과는 여기에 바로 보여요.</p>':`
+    <div class="rf-roll" id="rfRoll">${UI.rfLast?`🎉 ${esc(UI.rfLast)} 🎉`:'?'}</div>
+    <label>경품 이름 (선택)</label><input id="rfPrize" type="text" maxlength="30" placeholder="예) 셔틀콕 1통" value="${esc(RF.prize)}">
+    <div class="rf-opts"><label class="chk"><input type="checkbox" ${RF.guest?'checked':''} onchange="RF.guest=this.checked;render()"> 게스트도 포함</label>
+    ${feat('checkin')?`<label class="chk"><input type="checkbox" ${RF.arrived?'checked':''} onchange="RF.arrived=this.checked;render()"> 도착한 사람만</label>`:''}</div>
+    <p class="sub">추첨 대상 <b>${pool.length}명</b> (오늘 참석 ${base.length}명 중, 이미 당첨된 ${L.length}명 제외). 남은 사람 모두 똑같은 확률로 뽑혀요.</p>
+    <div class="btns"><button class="primary" onclick="raffleDraw()"${pool.length?'':' disabled'}>🎁 한 명 뽑기</button></div>
+    ${L.length?'<div class="btns"><button class="ghost danger" onclick="raffleReset()">추첨 결과 모두 지우기</button></div>':''}`;
+  const cand=UI.admin&&pool.length?`<details class="rf-cand"><summary>추첨 대상 보기 (${pool.length}명)</summary><div class="rf-names">${pool.map(n=>`<span>${esc(n)}${nameTag(n)}</span>`).join('')}</div></details>`:'';
+  return `<div class="posts-wrap"><div class="card"><div class="attendee-head"><h2>경품 추첨</h2><span class="count-pill">당첨 ${L.length}명</span></div>${ctl}${cand}</div>
+  <div class="card"><h2>오늘 당첨자</h2>${won}<p class="sub">한 번 뽑힌 사람은 오늘 다시 뽑히지 않아요. 결과는 다음 날 자동으로 새로 시작돼요.</p></div></div>`;
+}
 function renderPosts(){
   const ed=UI.postEdit?POSTS.find(x=>x.id===UI.postEdit):null;
   // 평소엔 버튼만, 누르면 쓰기 칸이 펼쳐져요 (목록 아래)
@@ -1188,7 +1265,7 @@ function openRoomStream(){
   ROOM_ES.onerror=()=>{CLOUD_STATE='error';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
 }
 function subscribe(){
-  subscribeShared();subscribePosts();subscribeCheckin();subscribePaid();subscribeCtl();
+  subscribeShared();subscribePosts();subscribeRaffle();subscribeCheckin();subscribePaid();subscribeCtl();
   if(!CLOUD_URL)return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{REMOTE=d;onRemote();}).catch(()=>{});
@@ -2089,7 +2166,7 @@ function importBackup(input){
 let NAV_KEY=null,NAV_DEPTH=0,NAV_POP=false;
 // 화면·탭 하나하나를 기록해서 뒤로가기가 바로 전에 누른 곳으로 가요
 const navKey=()=>[UI.view,UI.histIdx==null?'':UI.histIdx,UI.board?1:0,UI.view==='admin'?(UI.adminTab||''):'',UI.view==='main'?(UI.setupTab||''):''].join('|');
-const showBack=()=>(UI.view==='main'&&NAV_DEPTH>0)||(UI.view==='login'&&loggedIn())||['admin','history','posts'].includes(UI.view)||(UI.view==='mlogin'&&loggedIn());
+const showBack=()=>(UI.view==='main'&&NAV_DEPTH>0)||(UI.view==='login'&&loggedIn())||['admin','history','posts','raffle'].includes(UI.view)||(UI.view==='mlogin'&&loggedIn());
 const backBar=()=>`<div class="backbar"><button class="ghost back-btn" onclick="goBack()">← 뒤로</button></div>`;
 function navSync(){
   const k=navKey();
@@ -3328,6 +3405,7 @@ const IC={
   hist:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>',
   gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   post:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  gift:'<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v8h14v-8M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/></svg>',
   home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
 };
 function render(){
@@ -3342,6 +3420,7 @@ function render(){
   else if(UI.view==='admin')h=renderAdmin();
   else if(UI.view==='history')h=renderHistory();
   else if(UI.view==='posts')h=renderPosts();
+  else if(UI.view==='raffle')h=renderRaffle();
   else if(S.phase==='setup'){
     const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin));
     h=(showLive?`<div class="main-live">${liveSection(mainLiveData(),true)}</div>`:(ME||UI.mpass?liveHeadOnly():''))+checkinCardHtml()+(UI.admin?remoteResetCard()+renderSetup():memberFoot());
@@ -3356,6 +3435,7 @@ function render(){
   if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}${topNoticesHtml()}</div>`+h;
   $('app').innerHTML=h+verTag();
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
+    +(feat('raffle')&&UI.view!=='raffle'?'<button class="small navy" onclick="openRaffle()">'+IC.gift+'<span class="lbl">경품 추첨</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
     +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자 메뉴</span></button>':''));
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
