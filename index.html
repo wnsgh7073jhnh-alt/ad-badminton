@@ -744,7 +744,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v84';
+const APP_VER='v85';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -3329,16 +3329,27 @@ if(isHost()||S.phase==='play')publishSoon(true);
 setInterval(()=>{if(S.phase==='play'&&shouldPublish())publishSoon(true);},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.phase==='play'&&shouldPublish())publishSoon(true);});
 if(isHost()||S.phase!=='setup')setTimeout(publishToday,1500);
+/* 1분마다 자동 새로고침: 서버에서 최신 내용(진행 현황·참석·공지·명단 등)을 다시 받아 화면을 갱신해요.
+   입력 중(점수·이름·글 쓰기)일 때는 건너뛰어서 쓰던 내용이 날아가지 않아요. 실시간 연결이 끊겼으면 다시 연결해요 */
+const typingNow=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));};
+function autoRefresh(){
+  if(document.hidden||typingNow()||!CLOUD_URL)return;
+  if(!ROOM_ES||ROOM_ES.readyState===2){try{ROOM_ES&&ROOM_ES.close();}catch(e){}ROOM_ES=null;ROOM_ES_READY=false;openRoomStream();}
+  Object.keys(ROOM_WATCH).forEach(fireWatch);
+}
+setInterval(autoRefresh,60000);
 
 /* ---------- 앱 설치 (오프라인 지원) ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   // 새 버전이 올라오면 바로 받아서 한 번 새로고침해요 (휴대폰이 예전 화면에 머무르지 않도록)
   let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;location.reload();});
+  // 입력 중이면 입력을 마칠 때까지 기다렸다가 새로고침해요
+  const reloadSafe=()=>{if(typingNow()){setTimeout(reloadSafe,5000);return;}location.reload();};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;reloadSafe();});
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const up=()=>reg.update().catch(()=>{});up();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up();});
-    setInterval(up,5*60*1000);
+    setInterval(()=>{if(!document.hidden)up();},60*1000);   // 새 버전도 1분마다 확인
   }).catch(()=>{});});
 }
 </script>
