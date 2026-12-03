@@ -68,7 +68,9 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .memform .mf-ph,.memform .mf-role,.memform .mf-tm{grid-column:1/-1}
 .memform .mf-tm .seg{display:flex}.memform .mf-tm .seg button{flex:1;padding:11px 0;font-size:16px}
 .tmtag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;vertical-align:middle;line-height:1.5}
-.tmtag.tmA{background:#d64545}.tmtag.tmB{background:#2f6fd6}
+.tmtag.tmA{background:#d64545}
+.ar .tmseg{flex-shrink:0}.ar .tmseg button{padding:5px 11px;font-size:14px;font-weight:800;min-height:0}
+.tm-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px;font-size:14px}.tmtag.tmB{background:#2f6fd6}
 .tmseg button.on.tmA{background:#d64545;border-color:#d64545;color:#fff}.tmseg button.on.tmB{background:#2f6fd6;border-color:#2f6fd6;color:#fff}
 .tmscore{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-weight:800;font-size:16px;flex-wrap:wrap}
 .tmscore .tA{color:#d64545}.tmscore .tB{color:#2f6fd6}.tmscore b{font-size:24px;margin:0 4px}.tmscore small{width:100%;text-align:center;font-weight:600;font-size:12px;color:var(--sub)}
@@ -726,7 +728,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v74';
+const APP_VER='v75';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1508,7 +1510,7 @@ const teamOn=()=>feat('teamMode');
 const tmOf=p=>{const t=(info(p)||{}).tm;return t==='A'||t==='B'?t:'';};
 const TMC={A:'#d64545',B:'#2f6fd6'};
 const tmTag=p=>teamOn()&&tmOf(p)?`<span class="tmtag tm${tmOf(p)}">${tmOf(p)}팀</span>`:'';
-function teamSeg(t,handler){return `<span class="seg tmseg"><button type="button" class="${t==='A'?'on tmA':''}" onclick="${handler}('A')">A팀</button><button type="button" class="${t==='B'?'on tmB':''}" onclick="${handler}('B')">B팀</button></span>`;}
+function teamSeg(t,handler,short){return `<span class="seg tmseg"><button type="button" class="${t==='A'?'on tmA':''}" onclick="${handler}('A')">A${short?'':'팀'}</button><button type="button" class="${t==='B'?'on tmB':''}" onclick="${handler}('B')">B${short?'':'팀'}</button></span>`;}
 // 라운드(또는 코트 경기)에 기록된 팀 이름: 팀을 나중에 바꿔도 지난 기록은 그대로
 const teamLabel=(r,t)=>r&&r.tm&&r.tm[t]?r.tm[t]+'팀':t+'번';
 const teamColor=(r,t)=>r&&r.tm&&r.tm[t]?TMC[r.tm[t]]:COLORS[(t-1)%COLORS.length];
@@ -2449,14 +2451,35 @@ function gamesOf(n){
   return null;
 }
 const gcTag=n=>{if(!atOn())return '';const g=gamesOf(n);return g==null?'':`<span class="gc">${g}게임</span>`;};
+// 팀전: 오늘 참석자 명단에서 바로 A팀/B팀 고르기 (다시 누르면 해제)
+function attTeam(n,t){
+  const x=ROSTER[n];if(!x||!UI.admin)return;
+  x.tm=x.tm===t?'':t;saveRoster(ROSTER);if(S.info[n])S.info[n]={...S.info[n],tm:x.tm};save();render();
+}
+// 실력·성별이 고르게 A/B로 자동 나누기 (여자 → 남자, 급수 높은 순으로 A B B A …)
+function autoTeams(){
+  const L=attendList();if(L.length<2)return;
+  if(L.some(n=>tmOf(n))&&!confirm('이미 정한 팀을 지우고 실력·성별이 고르게 A/B팀을 새로 나눌까요?'))return;
+  // 성별마다 반씩 나눈 뒤, 같은 성별끼리 바꿔 가며 두 팀 급수 합을 최대한 맞춰요
+  const T={};
+  ['F','M'].forEach(g=>{const G=shuffled(L.filter(n=>(info(n).g==='F'?'F':'M')===g)).sort((a,b)=>rating(b)-rating(a));
+    const flip=(L.filter(n=>info(n).g==='F').length%2===1&&g==='M');  // 여자가 홀수면 남자는 반대쪽부터 채워 인원 맞춤
+    G.forEach((n,i)=>{T[n]=((i%2===0)!==flip)?'A':'B';});});
+  const sum=t=>L.filter(n=>T[n]===t).reduce((a,n)=>a+rating(n),0);
+  for(let it=0;it<50;it++){let best=null,bd=Math.abs(sum('A')-sum('B'));
+    for(const x of L)for(const y of L)if(T[x]==='A'&&T[y]==='B'&&info(x).g===info(y).g){T[x]='B';T[y]='A';const d=Math.abs(sum('A')-sum('B'));T[x]='A';T[y]='B';if(d<bd){bd=d;best=[x,y];}}
+    if(!best)break;T[best[0]]='B';T[best[1]]='A';}
+  L.forEach(n=>{if(ROSTER[n])ROSTER[n].tm=T[n];});
+  saveRoster(ROSTER);save();render();
+}
 function attendHtml(){
   const L=attendList();
-  const rows=L.length?sortedIdx(L).map(([n,i])=>`<div class="ar${sortMiss(n)?' dimrow':''}"><span class="no">${i+1}</span>${ckDot(n,UI.admin)}<span class="an">${esc(n)}${gcTag(n)}</span>${lvBadge(n)}
+  const rows=L.length?sortedIdx(L).map(([n,i])=>`<div class="ar${sortMiss(n)?' dimrow':''}"><span class="no">${i+1}</span>${ckDot(n,UI.admin)}<span class="an">${esc(n)}${gcTag(n)}</span>${lvBadge(n,1)}${teamOn()?teamSeg(tmOf(n),'@@',1).replace(/@@\('(\w)'\)/g,`attTeam(${esc(JSON.stringify(n))},'$1')`):''}
     ${payBtn(n)}<span class="rbtns"><button type="button" class="small danger" title="빼기" onclick="attendRemove(${i})">✕</button></span></div>`).join('')
     :'<div class="preview-empty">아래 선수 목록에서 오늘 온 사람을 누르면 1번부터 순서대로 들어가요.</div>';
   return `<div class="card">
   <div class="attendee-head"><h2>오늘 참석자 명단</h2><span class="pills">${L.length?paySummary(L):''}<span class="count-pill">${L.length}명</span></span></div>
-  ${L.length?sortBar():''}<div class="alist">${rows}</div>
+  ${L.length?sortBar():''}${teamOn()&&L.length?(()=>{const t=teamSplit(L);return `<div class="tm-bar"><span><b style="color:#d64545">A팀 ${t.A.length}</b> · <b style="color:#2f6fd6">B팀 ${t.B.length}</b>${t.none.length?` · 팀 없음 ${t.none.length}`:''}</span><button type="button" class="ghost small" onclick="autoTeams()">A/B 자동으로 나누기</button></div><p class="sub" style="margin:0 0 8px">이름 옆 A팀/B팀을 눌러 오늘 팀을 정해요. 다시 누르면 해제돼요.</p>`;})():''}<div class="alist">${rows}</div>
   ${setupStatsHtml()}
   <div class="info${attendList().length&&attendList().length<4?' warn':''}" id="info">${esc(infoText())}</div>
   ${UI.admin&&L.length?`<div class="btns">${feat('paid')?'<button class="ghost danger small" onclick="resetPaid()">입금 체크 초기화 (다음 운동용)</button>':''}<button class="ghost danger small" onclick="resetAttend()">오늘 참석 인원 초기화</button></div>`:''}
