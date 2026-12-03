@@ -84,6 +84,8 @@ select.wide{width:100%;font-size:16px;padding:12px 10px;border-radius:11px}
 .fq{margin-top:10px}.fq-row{display:flex;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
 .fq-no{font-weight:800;color:var(--navy);white-space:nowrap}.fq-m{flex:1;min-width:180px}.fq-m .vsx{color:var(--sub);margin:0 6px;font-weight:700}
 .court .fin{margin-top:6px;display:flex;justify-content:flex-end}
+.bd-end{display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:0;background:#f5c542;color:#1d2433;font-weight:800;font-size:15px}
+.qcourt .fc-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.qcourt .qbtns{margin-left:auto;display:flex;gap:6px}
 .bd-queue{margin-top:12px;font-size:13px;line-height:1.6}.bd-queue .q-t{font-weight:800;margin-bottom:2px;opacity:.85}.bd-queue .q-row b{margin-right:6px}
 .mr .ph-in{width:150px;flex-shrink:0;padding:7px 8px;font-size:16px}
 .notice-banner{display:flex;align-items:center;gap:10px;background:#facc15;color:#422006;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:800;box-shadow:var(--shadow)}
@@ -728,7 +730,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v75';
+const APP_VER='v76';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -827,7 +829,7 @@ async function buildSnapshot(){
     const r=d.r,T=teamCount(r);no=d.no;live=d.live;
     for(let k=0;k<T/2;k++){
       const t1=2*k+1,t2=2*k+2,team=t=>S.players.filter(p=>r.assign[p]===t).map(lvOf);
-      courts.push({name:r.court!=null?courtName(r.court):cName(r,k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2],...(r.tm&&r.tm[t1]?{tl:[r.tm[t1],r.tm[t2]]}:{})});
+      courts.push({name:r.court!=null?courtName(r.court):cName(r,k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2],...(r.tm&&r.tm[t1]?{tl:[r.tm[t1],r.tm[t2]]}:{}),...(r.flow&&r.cn?{ck:r.cn[k],sig:S.players.filter(p=>r.assign[p]===t1||r.assign[p]===t2).map(dn).sort().join('|')}:{})});
     }
     rest=(r.rest||[]).filter(p=>!(r.flow&&r.queue.some(g=>g.assign[p]!=null))).map(lvOf);
   }
@@ -1175,7 +1177,7 @@ function normRemote(d){
   d.courts=arr(d.courts).filter(Boolean).map((c,k)=>{
     const sc=arr(c.scores),raw=c.scores&&!Array.isArray(c.scores)?c.scores:null;
     const g=i=>raw?(raw[i]??null):(sc[i]??null);
-    return {name:c.name||courtName(k),teams:[arr(arr(c.teams)[0]).filter(Boolean),arr(arr(c.teams)[1]).filter(Boolean)],scores:[g(0),g(1)],tn:arr(c.tn).length===2?arr(c.tn):[2*k+1,2*k+2],tl:arr(c.tl).length===2?arr(c.tl):null};
+    return {name:c.name||courtName(k),teams:[arr(arr(c.teams)[0]).filter(Boolean),arr(arr(c.teams)[1]).filter(Boolean)],scores:[g(0),g(1)],tn:arr(c.tn).length===2?arr(c.tn):[2*k+1,2*k+2],tl:arr(c.tl).length===2?arr(c.tl):null,ck:c.ck!=null?+c.ck:null,sig:c.sig||''};
   });
   d.queue=arr(d.queue).map(q=>arr(q).map(t=>arr(t).filter(Boolean)));d.gc=arr(d.gc).filter(x=>Array.isArray(x));
   d.rest=arr(d.rest).filter(Boolean);d.rank=arr(d.rank).filter(Boolean);d.members=arr(d.members).filter(Boolean);
@@ -1202,7 +1204,7 @@ function liveData(){
     if(!d)return {phase:S.phase,no:0,courts:[],rest:[],rank:[],notice:NOTICE,local:true};
     const r=d.r,T=teamCount(r),courts=[];
     for(let k=0;k<T/2;k++){const t1=2*k+1,t2=2*k+2,team=t=>S.players.filter(p=>r.assign[p]===t).map(lvOf);
-      courts.push({name:r.court!=null?courtName(r.court):cName(r,k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2],...(r.tm&&r.tm[t1]?{tl:[r.tm[t1],r.tm[t2]]}:{})});}
+      courts.push({name:r.court!=null?courtName(r.court):cName(r,k),teams:[team(t1),team(t2)],scores:[hasVal(r.scores[t1])?r.scores[t1]:null,hasVal(r.scores[t2])?r.scores[t2]:null],tn:[t1,t2],...(r.tm&&r.tm[t1]?{tl:[r.tm[t1],r.tm[t2]]}:{}),...(r.flow&&r.cn?{ck:r.cn[k],sig:S.players.filter(p=>r.assign[p]===t1||r.assign[p]===t2).map(dn).sort().join('|')}:{})});}
     const rank=S.rounds.length?ranking().map(x=>({rank:x.rank,n:dn(x.name),gs:isGuestName(x.name)?1:0,v:x.short?'부족':x.cmp,g:x.games,b:x.base||0,x:x.drop||0})):[];
     return {phase:S.phase,no:d.no,live:d.live,courts,rest:(r.rest||[]).filter(p=>!(r.flow&&r.queue.some(g=>g.assign[p]!=null))).map(lvOf),rank,uneven:uneven(),notice:NOTICE,local:true,...liveExtra()};
   }
@@ -1279,7 +1281,8 @@ function liveSection_(d,withRank){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
   }else{
     const courts=d.courts.map(c=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
-      return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me,c.tl&&c.tl[0])}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me,c.tl&&c.tl[1])}</div></div>`;}).join('');
+      const endBtn=d.flow&&d.live&&UI.admin&&c.ck!=null&&(d.local||CLOUD_URL)?`<button class="bd-end" onclick='liveEnd(${c.ck},${esc(JSON.stringify(c.name))},${esc(JSON.stringify(c.sig||''))})'>${esc(c.name)} 게임 종료</button>`:'';
+      return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me,c.tl&&c.tl[0])}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me,c.tl&&c.tl[1])}</div>${endBtn}</div>`;}).join('');
     const qh=d.flow&&(d.queue||[]).length?`<div class="bd-queue"><div class="q-t">대기 게임 · 코트가 비면 1번부터 들어가요</div>${d.queue.map((q,i)=>`<div class="q-row"><b>대기 ${i+1}</b>${(q[0]||[]).map(m=>esc(dn(m.n))).join('·')} vs ${(q[1]||[]).map(m=>esc(dn(m.n))).join('·')}</div>`).join('')}</div>`:'';
     body=`${teamScoreHtml(d.tsc)}<div class="live-round"><span>${d.flow?`코트 순환 · 끝난 경기 ${d.done||0}`:`${d.no}라운드`}</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
       ${SWAP_ON?`<div class="swap-hint">${UI.swapSel?`<b>${esc(UI.swapSel)}</b> 님과 바꿀 사람을 눌러 주세요 · <a onclick="pickSwap(null)">취소</a>`:'이름을 누르고, 바꿀 사람을 누르면 자리가 바뀌어요 (휴식자 포함)'}</div>`:''}
@@ -1516,7 +1519,7 @@ const teamLabel=(r,t)=>r&&r.tm&&r.tm[t]?r.tm[t]+'팀':t+'번';
 const teamColor=(r,t)=>r&&r.tm&&r.tm[t]?TMC[r.tm[t]]:COLORS[(t-1)%COLORS.length];
 function teamScore(){
   const s={A:0,B:0,n:0};
-  S.rounds.forEach(r=>{if(!r.tm)return;const T=teamCount(r);for(let k=0;k<T/2;k++){const t1=2*k+1,t2=2*k+2;if(!r.tm[t1]||!r.tm[t2])continue;s.n++;const a=Number(r.scores[t1]),b=Number(r.scores[t2]);if(a!==b)s[a>b?r.tm[t1]:r.tm[t2]]++;}});
+  S.rounds.forEach(r=>{if(!r.tm||r.ns)return;const T=teamCount(r);for(let k=0;k<T/2;k++){const t1=2*k+1,t2=2*k+2;if(!r.tm[t1]||!r.tm[t2])continue;s.n++;const a=Number(r.scores[t1]),b=Number(r.scores[t2]);if(a!==b)s[a>b?r.tm[t1]:r.tm[t2]]++;}});
   return s.n?s:null;
 }
 const teamScoreHtml=s=>s?`<div class="tmscore"><span class="tA">A팀<b>${s.A}</b></span>:<span class="tB"><b>${s.B}</b>B팀</span><small>팀전 · 이긴 경기 수 (${s.n}경기)</small></div>`:'';
@@ -1796,7 +1799,7 @@ function setEditScore(t,v){UI.editScores[t]=v===''?'':Number(v);}
 function saveEdit(){
   const r=S.rounds[UI.editIdx],err=checkScores(teamCount(r),UI.editScores);
   if(err){$('msg').textContent=err;return;}
-  r.scores={...UI.editScores};save();closeEdit();window.scrollTo(0,0);
+  r.scores={...UI.editScores};delete r.ns;save();closeEdit();window.scrollTo(0,0);
 }
 
 /* ---------- 참석자 · 설정 (진행 중) ---------- */
@@ -1905,9 +1908,9 @@ function reset(){
 /* ---------- 순위 ---------- */
 // 경기 수가 다르면: 기준 경기 수(N)를 정해서, 더 많이 한 사람은 점수가 가장 낮은 경기부터 빼고 N경기 합계로 비교해요.
 // N = (가장 많이 한 경기 수의 절반 이상 뛴 사람들) 중 가장 적은 경기 수. 늦게 와서 그보다 적게 한 사람은 '경기 부족'으로 맨 뒤에 평균 점수 순.
-function gameScores(p){return S.rounds.filter(r=>r.assign[p]!=null).map(r=>Number(r.scores[r.assign[p]])||0);}
+function gameScores(p){return S.rounds.filter(r=>r.assign[p]!=null&&!r.ns).map(r=>Number(r.scores[r.assign[p]])||0);}
 function rankBase(){
-  const g=S.players.map(played).filter(x=>x>0);if(!g.length)return 0;
+  const g=S.players.map(p=>gameScores(p).length).filter(x=>x>0);if(!g.length)return 0;
   const mx=Math.max(...g),need=Math.ceil(mx/2);
   return Math.min(...g.filter(x=>x>=need));
 }
@@ -2639,14 +2642,32 @@ function flowPick(c){
   const [p,q,r,s2]=best;return {assign:{[p]:1,[q]:1,[r]:2,[s2]:2},scores:{1:'',2:''}};
 }
 // 빈 코트 채우기 + 대기 게임을 코트 수만큼 미리 짜 두기
+// 대기 게임 자리: slots = [1팀(A) 2명, 2팀(B) 2명], 빈 자리는 null. assign은 slots에서 만들어요
+function slotsOf(g){if(!g.slots){const a=flowGameNames(g,1),b=flowGameNames(g,2);g.slots=[a[0]||null,a[1]||null,b[0]||null,b[1]||null];}return g.slots;}
+function syncGame(g){const s=slotsOf(g),a={};s.forEach((p,j)=>{if(p)a[p]=j<2?1:2;});g.assign=a;g.scores=g.scores||{1:'',2:''};if(teamOn())g.tm={1:'A',2:'B'};else delete g.tm;return g;}
+const gameFull=g=>slotsOf(g).every(Boolean);
+// 빈 자리를 경기 수가 적은 사람부터 채워요 (팀전이면 같은 팀으로)
+function fillSlots(c,g){
+  const s=slotsOf(g);
+  for(let j=0;j<4;j++)if(!s[j]){
+    const busy=flowBusy(c);s.forEach(p=>p&&busy.add(p));
+    const want=teamOn()?(j<2?'A':'B'):'';
+    const L=ready().filter(p=>!busy.has(p)&&!isLeft(p)&&(!want||tmOf(p)===want)).map(p=>({p,g:played(p),e:lastEnd(p),k:randInt(1e6)})).sort((a,b)=>a.g-b.g||a.e-b.e||a.k-b.k);
+    if(!L.length)return false;s[j]=L[0].p;syncGame(g);
+  }
+  return true;
+}
 function flowFill(c){
   const ok=new Set(ready().filter(p=>!isLeft(p)));
-  c.queue=c.queue.filter(g=>Object.keys(g.assign).every(p=>ok.has(p))); // 빠진 사람(이탈·도착 취소)이 있는 대기 게임은 다시 짜요
+  // 빠진 사람(이탈·도착 취소): 직접 만든 대기 게임은 그 자리만 비우고, 자동 게임은 다시 짜요
+  c.queue=c.queue.filter(g=>{const s=slotsOf(g);s.forEach((p,j)=>{if(p&&!ok.has(p))s[j]=null;});syncGame(g);return g.man||gameFull(g);});
   for(let k=0;k<c.nc;k++)if(!c.courts[k]){
-    if(!c.queue.length){const g=flowPick(c);if(g)c.queue.push(g);}
-    if(c.queue.length)c.courts[k]={...c.queue.shift(),at:Date.now()};
+    let i=c.queue.findIndex(gameFull);
+    if(i<0&&c.queue.length&&fillSlots(c,c.queue[0]))i=0;  // 대기 1번이 덜 찼으면 채워서 넣어요
+    if(i<0){const g=flowPick(c);if(g){c.queue.push(g);i=c.queue.length-1;}}
+    if(i>=0){const g=c.queue.splice(i,1)[0];syncGame(g);c.courts[k]={assign:g.assign,scores:{1:'',2:''},...(g.tm?{tm:g.tm}:{}),at:Date.now()};}
   }
-  while(c.queue.length<c.nc){const g=flowPick(c);if(!g)break;c.queue.push(g);}
+  while(c.queue.filter(g=>!g.man).length+c.queue.filter(g=>g.man).length<c.nc){const g=flowPick(c);if(!g)break;c.queue.push(g);}
   flowView(c);
 }
 function flowStart(act){
@@ -2655,45 +2676,100 @@ function flowStart(act){
   S.current={flow:true,nc,courts:Array(nc).fill(null),queue:[],assign:{},rest:[],scores:{}};
   flowFill(S.current);UI.editIdx=null;save();render();window.scrollTo(0,0);
 }
-function flowFinish(k){
-  const c=S.current,g=c&&c.courts[k];if(!g)return;
-  for(const sd of [1,2]){const v=g.scores[sd];
-    if(!hasVal(v)){alert(`${courtName(k)} ${teamLabel(g,sd)} 점수를 입력해 주세요.`);return;}
-    if(!Number.isInteger(v)||v<0||v>25){alert(`${courtName(k)} 점수는 0~25 사이의 정수로 입력해 주세요.`);return;}}
-  S.rounds.push({assign:{...g.assign},rest:[],scores:{1:g.scores[1],2:g.scores[2]},at:Date.now(),court:k,...(g.tm?{tm:{...g.tm}}:{})});
+// 코트 게임 종료 → 기록하고, 미리 짜 둔 대기 게임이 그 코트로 바로 들어가요. 점수를 안 넣었으면 점수 없이 끝내요
+function flowEnd(k,a,b){
+  const c=S.current,g=c&&c.flow&&c.courts[k];if(!g)return;
+  const ns=!hasVal(a)||!hasVal(b);
+  S.rounds.push({assign:{...g.assign},rest:[],scores:{1:ns?'':a,2:ns?'':b},at:Date.now(),court:k,...(ns?{ns:1}:{}),...(g.tm?{tm:{...g.tm}}:{})});
   c.courts[k]=null;flowFill(c);save();render();
 }
+const parseScore=v=>{const m=String(v||'').trim().match(/^(\d{1,2})\s*[-:：\s,]\s*(\d{1,2})$/);if(!m)return null;const a=+m[1],b=+m[2];return a<=25&&b<=25?[a,b]:null;};
+// '게임 종료' 버튼 (관리자 화면·진행 현황 코트 아래): 점수가 다 있으면 바로, 아니면 점수를 물어봐요
+function flowFinish(k){
+  const c=S.current,g=c&&c.courts[k];if(!g)return;
+  if(hasVal(g.scores[1])&&hasVal(g.scores[2])){
+    for(const sd of [1,2]){const v=g.scores[sd];if(!Number.isInteger(v)||v<0||v>25){alert(`${courtName(k)} 점수는 0~25 사이의 정수로 입력해 주세요.`);return;}}
+    flowEnd(k,g.scores[1],g.scores[2]);return;}
+  const sc=askScore(courtName(k),g);if(sc===false)return;
+  flowEnd(k,sc?sc[0]:'',sc?sc[1]:'');
+}
+function askScore(name,g){
+  const lab=g&&g.tm?'A팀-B팀':'왼쪽-오른쪽';
+  const v=prompt(`${name} 게임 종료\n점수를 ${lab} 순서로 입력하세요 (예: 21-15)\n비워 두고 확인을 누르면 점수 없이 끝내요`,'');
+  if(v==null)return false;
+  if(!v.trim())return null;
+  const sc=parseScore(v);if(!sc){alert('점수는 21-15 처럼 입력해 주세요 (0~25).');return false;}
+  return sc;
+}
+// 진행 현황(위쪽 코트 그림)의 '게임 종료' 버튼: 진행 기기면 바로, 다른 관리자 기기면 진행 기기에 요청
+function liveEnd(k,name,sig){
+  if(!UI.admin)return;
+  if(S.current&&S.current.flow&&S.phase==='play'){flowFinish(k);return;}
+  if(!CLOUD_URL)return;
+  const sc=askScore(name,null);if(sc===false)return;
+  const req={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),at:Date.now(),k,sig,a:sc?sc[0]:null,b:sc?sc[1]:null};
+  fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/fin.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)})
+    .then(r=>{if(!r.ok)throw 0;}).catch(()=>alert('게임 종료를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+const gameSig=g=>Object.keys(g.assign).map(dn).sort().join('|');
 function flowScore(k,sd,v){const g=S.current.courts[k];if(!g)return;g.scores[sd]=v===''?'':Number(v);flowView(S.current);save();}
 function flowRedo(i){
   const c=S.current;
-  if(i==null){if(!confirm('대기 게임을 모두 새로 짤까요?'))return;c.queue=[];}
-  else{c.queue.splice(i,1);const g=flowPick(c);if(g)c.queue.splice(i,0,g);}
+  if(i==null){if(!confirm('대기 게임을 모두 새로 짤까요? (직접 넣은 대기 게임도 지워져요)'))return;c.queue=[];UI.qSel=null;}
+  else{c.queue.splice(i,1);UI.qSel=null;const g=flowPick(c);if(g)c.queue.splice(i,0,g);}
   flowFill(c);save();render();
 }
+/* 대기 코트: 대기 게임 자리를 누르고 쉬는 사람을 누르면 들어가요 */
+function qSlot(i,j){
+  const c=S.current,g=c.queue[i];if(!g)return;const s=slotsOf(g),sel=UI.qSel;
+  if(sel&&sel.i===i&&sel.j===j){if(s[j]){s[j]=null;g.man=1;syncGame(g);flowView(c);save();}UI.qSel=null;render();return;}  // 같은 자리를 다시 누르면 빼요
+  if(sel){const g2=c.queue[sel.i];if(g2){const s2=slotsOf(g2),x=s2[sel.j],y=s[j];
+      if(teamOn()&&((sel.j<2)!==(j<2))&&(x||y)){alert('팀전에서는 A팀 자리끼리, B팀 자리끼리만 바꿀 수 있어요.');UI.qSel=null;render();return;}
+      s2[sel.j]=y;s[j]=x;g.man=1;g2.man=1;syncGame(g);syncGame(g2);flowView(c);save();}
+    UI.qSel=null;render();return;}
+  UI.qSel={i,j};render();
+}
+function qPick(p){
+  const c=S.current;let sel=UI.qSel;
+  if(!sel){for(let i=0;i<c.queue.length&&!sel;i++){const s=slotsOf(c.queue[i]);for(let j=0;j<4;j++)if(!s[j]&&(!teamOn()||tmOf(p)===(j<2?'A':'B'))){sel={i,j};break;}}}
+  if(!sel){const g={slots:[null,null,null,null],man:1};c.queue.push(g);const j=teamOn()&&tmOf(p)==='B'?2:0;sel={i:c.queue.length-1,j};}
+  const g=c.queue[sel.i],s=slotsOf(g);
+  if(teamOn()&&tmOf(p)!==(sel.j<2?'A':'B')){alert(`${p} 님은 ${tmOf(p)||'팀 없음'}이라 ${sel.j<2?'A':'B'}팀 자리에 넣을 수 없어요.`);return;}
+  s[sel.j]=p;g.man=1;syncGame(g);UI.qSel=null;flowView(c);save();render();
+}
+function qAdd(){const c=S.current;c.queue.push({slots:[null,null,null,null],man:1});syncGame(c.queue[c.queue.length-1]);UI.qSel={i:c.queue.length-1,j:0};save();render();}
+function qDel(i){const c=S.current;if(!confirm(`대기 ${i+1}번 게임을 지울까요? (사람들은 쉬는 중으로 돌아가요)`))return;c.queue.splice(i,1);UI.qSel=null;flowView(c);save();render();}
 function flowCourts(d){
   const c=S.current,nc=c.nc+d;if(nc<1)return;
   if(d<0&&c.courts[nc]&&!confirm(`${courtName(nc)}에서 진행 중인 경기가 취소되고, 그 사람들은 다시 대기로 가요. 코트를 뺄까요?`))return;
   c.nc=nc;c.courts=c.courts.slice(0,nc);while(c.courts.length<nc)c.courts.push(null);
   flowFill(c);save();render();
 }
-function flowGameNames(g,sd){return Object.keys(g.assign).filter(p=>g.assign[p]===sd);}
+function flowGameNames(g,sd){return Object.keys(g.assign||{}).filter(p=>g.assign[p]===sd);}
 function renderFlow(){
   const c=S.current,was=JSON.stringify([c.courts,c.queue]);
   flowFill(c);if(JSON.stringify([c.courts,c.queue])!==was)save(); // 늦게 온 사람·이탈 반영
   const row=(g,k,sd)=>`<div class="team"><span class="tag" style="background:${teamColor(g,sd)}">${teamLabel(g,sd)}</span><span class="names">${flowGameNames(g,sd).map(p=>esc(p)+lvBadge(p,1)).join(' · ')}</span><input type="number" inputmode="numeric" min="0" max="25" placeholder="점수" value="${g.scores[sd]??''}" oninput="flowScore(${k},${sd},this.value)"></div>`;
   const courts=c.courts.map((g,k)=>g
-    ?`<div class="court"><div class="court-title">${courtName(k)}<span class="court-meta">${fmtClock(g.at)} 시작</span></div>${row(g,k,1)}<div class="vs">vs</div>${row(g,k,2)}<div class="fin"><button class="small navy" onclick="flowFinish(${k})">${courtName(k)} 경기 종료</button></div></div>`
+    ?`<div class="court"><div class="court-title">${courtName(k)}<span class="court-meta">${fmtClock(g.at)} 시작</span></div>${row(g,k,1)}<div class="vs">vs</div>${row(g,k,2)}<div class="fin"><button class="small navy" onclick="flowFinish(${k})">${courtName(k)} 게임 종료</button></div></div>`
     :`<div class="court"><div class="court-title">${courtName(k)}</div><p class="sub">들어갈 대기 게임이 없어요. 사람이 더 오면 자동으로 채워져요.</p></div>`).join('');
-  const q=c.queue.map((g,i)=>`<div class="fq-row"><span class="fq-no">대기 ${i+1}</span><span class="fq-m">${g.tm?'<span class="tmtag tmA">A팀</span> ':''}${flowGameNames(g,1).map(p=>esc(p)+lvBadge(p,1)).join(' · ')}<span class="vsx">vs</span>${g.tm?'<span class="tmtag tmB">B팀</span> ':''}${flowGameNames(g,2).map(p=>esc(p)+lvBadge(p,1)).join(' · ')}</span><button class="ghost small" onclick="flowRedo(${i})">다시 짜기</button></div>`).join('');
+  const sel=UI.qSel;
+  const slot=(g,i,j)=>{const p=slotsOf(g)[j],on=sel&&sel.i===i&&sel.j===j,x=p?info(p):null;
+    return `<button type="button" class="fslot${p?' filled g-'+(x.g==='F'?'F':'M'):''}${on?' on':''}" onclick="qSlot(${i},${j})">${p?`${esc(p)} <small>${lvLabel({g:x.g,lv:x.lv})}</small>`:(on?'여기에 넣기':'+ 빈 자리')}</button>`;};
+  const q=c.queue.map((g,i)=>`<div class="fcourt qcourt"><div class="fc-title">대기 ${i+1}${g.man?' <small class="sub">· 직접 넣음</small>':''}<span class="qbtns"><button class="ghost small" onclick="flowRedo(${i})">자동으로 다시</button><button class="ghost small danger" onclick="qDel(${i})">✕</button></span></div>
+    <div class="fc-teams"><div class="fteam"><span class="fteam-no" style="color:${teamOn()?TMC.A:''}">${teamOn()?'A팀':'1팀'}</span>${slot(g,i,0)}${slot(g,i,1)}</div><div class="fvs">vs</div><div class="fteam"><span class="fteam-no" style="color:${teamOn()?TMC.B:''}">${teamOn()?'B팀':'2팀'}</span>${slot(g,i,2)}${slot(g,i,3)}</div></div></div>`).join('');
   const busy=flowBusy(c),idle=ready().filter(p=>!busy.has(p));
+  const idleHtml=idle.length?idle.map(p=>{const x=info(p);return `<button class="fwait g-${x.g==='F'?'F':'M'}" onclick='qPick(${esc(JSON.stringify(p))})'>${esc(p)}${tmTag(p)} <small>${lvLabel({g:x.g,lv:x.lv})} · ${played(p)}경기</small></button>`;}).join(''):'<p class="sub">쉬는 사람이 없어요.</p>';
   return `<div class="card"><div class="attendee-head"><h2>코트 순환</h2><span class="count-pill">끝난 경기 ${S.rounds.length}</span></div>
   ${teamScoreHtml(teamOn()?teamScore():null)}
-  <p class="sub">점수를 넣고 '경기 종료'를 누르면 기록되고, 대기 1번 게임이 그 코트에 바로 들어가요.</p>
+  <p class="sub">코트마다 '게임 종료'를 누르면 그 경기가 기록되고, 대기 1번 게임이 그 코트에 바로 들어가요. 점수는 넣어도 되고 안 넣어도 돼요.</p>
   ${arriveHint()}<div class="courts-grid">${courts}</div>
   <div class="btns"><button class="ghost small" onclick="flowCourts(1)">+ 코트 추가</button>${c.nc>1?'<button class="ghost small" onclick="flowCourts(-1)">− 코트 빼기</button>':''}</div>
-  <div class="fq"><div class="attendee-head"><h2>대기 게임</h2>${c.queue.length?'<button class="ghost small" onclick="flowRedo(null)">모두 다시 짜기</button>':''}</div>
-  ${q||'<p class="sub">대기 게임이 없어요. 쉬는 사람이 4명 이상이 되면 자동으로 짜요.</p>'}
-  ${idle.length?`<p class="sub" style="margin-top:8px">쉬는 중: ${idle.map(p=>`${esc(p)}${tmTag(p)} <small>(${played(p)}경기)</small>`).join(', ')}</p>`:''}</div>
+  <div class="fq"><div class="attendee-head"><h2>대기 코트</h2><span>${c.queue.length?'<button class="ghost small" onclick="flowRedo(null)">모두 자동으로 다시</button>':''}</span></div>
+  <p class="sub">대기 자리를 누르고 아래 쉬는 사람을 누르면 들어가요. 자리를 안 고르고 이름을 누르면 앞 빈자리부터 채워요. 들어간 사람을 두 번 누르면 빠지고, 두 자리를 차례로 누르면 서로 바뀌어요.</p>
+  <div class="fcourts">${q||'<p class="sub">대기 게임이 없어요.</p>'}</div>
+  <div class="btns"><button class="ghost small" onclick="qAdd()">+ 대기 게임 직접 만들기</button></div>
+  <h2 style="margin-top:12px">쉬는 중 <span class="count-pill">${idle.length}명</span></h2><div class="fwaits">${idleHtml}</div></div>
   ${S.rounds.length?`<div class="edit-rounds"><span class="sub">최근 경기 점수 수정:</span>${S.rounds.map((_,i)=>i).slice(-8).map(i=>`<button class="ghost small" onclick="openEdit(${i})">${i+1}</button>`).join('')}</div>`:''}
   <div class="btns"><button class="full" onclick="finish()">모든 경기 종료 · 순위 보기</button></div>
   <div class="btns"><button class="ghost" onclick="toggleManage()">참석자 · 설정</button></div>${resetGameBtn()}</div>`;
@@ -2820,7 +2896,23 @@ function remoteReset(){
     .then(r=>{if(!r.ok)throw 0;alert('리셋을 요청했어요. 진행 기기에서 곧 초기화돼요.');}).catch(()=>alert('리셋 요청을 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
 }
 const RSKEY=CLUB.keyPrefix+'resetdone-v1';
+const FNKEY=CLUB.keyPrefix+'findone-v1';
+function subscribeFin(){
+  if(!CLOUD_URL)return;
+  const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/fin.json`;
+  const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(q=>{
+    if(!q||!q.id)return;
+    let done='';try{done=localStorage.getItem(FNKEY)||'';}catch(e){}
+    if(done===q.id)return;
+    try{localStorage.setItem(FNKEY,q.id);}catch(e){}
+    const c=S.current;if(Date.now()-(+q.at||0)>600000||S.phase!=='play'||!c||!c.flow||!shouldPublish())return;
+    const g=c.courts[+q.k];if(!g||(q.sig&&gameSig(g)!==q.sig))return;  // 이미 바뀐 코트면 무시
+    flowEnd(+q.k,q.a==null?'':+q.a,q.b==null?'':+q.b);
+  }).catch(()=>{});
+  refetch();roomWatch('ctl',()=>{refetch();if(window.__ctlReset)window.__ctlReset();});
+}
 function subscribeCtl(){
+  subscribeFin();
   if(!CLOUD_URL)return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/reset.json`;
   const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(q=>{
@@ -2832,7 +2924,7 @@ function subscribeCtl(){
     if(Date.now()-(+q.at||0)>600000||S.phase==='setup'||!shouldPublish())return;
     resetGameNow();
   }).catch(()=>{});
-  refetch();roomWatch('ctl',refetch);
+  refetch();window.__ctlReset=refetch;
 }
 const resetGameBtn=()=>UI.admin?`<div class="btns"><button class="ghost danger" onclick="resetGame()">게임 리셋 (처음부터 다시)</button></div>`:'';
 // 설정한 코트 수보다 적게 쓰는 경우 이유 안내 (코트당 4명)
