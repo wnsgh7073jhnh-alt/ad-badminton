@@ -822,7 +822,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v101';
+const APP_VER='v102';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -2818,10 +2818,7 @@ function renderSetupPeople(){
 }
 // 경기 운영 탭(모임 시작 전): 경기 방식 + 시작 버튼
 function renderSetupGame(){
-  const L=attendList(),arr=L.filter(n=>arrivedAt(n)).length;
-  return `<div class="card prep-sum"><div class="attendee-head"><h2>오늘 모임 준비</h2><span class="count-pill">참석 ${L.length}명${feat('checkin')?` · 도착 ${arr}명`:''}</span></div>
-  <p class="sub">참석자 고르기와 도착 확인은 <a onclick="setMainTab('people')">인원 관리</a> 탭에서 해요. 다 됐으면 아래에서 경기 방식을 고르고 시작하세요.</p></div>
-  <div class="card">
+  return `  <div class="card">
   <h2>경기 방식</h2>
   ${playSeg('')}
   <div class="row">
