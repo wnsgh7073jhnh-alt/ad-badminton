@@ -541,9 +541,9 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .rtag.gst{background:#eef6ee;color:#2d6a3e;border-color:#9fcfaa}
 .rtag{display:inline-block;margin:0 3px;padding:1px 6px;border-radius:999px;background:#fff7e0;color:#5b3a00;border:1px solid #e9c46a;font-size:11px;font-weight:800;font-style:normal;line-height:1.4;white-space:nowrap;vertical-align:middle}
 .pick.on .rtag,.fslot.filled .rtag{background:#fff7e0;color:#5b3a00}
-.admin-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.admin-tabs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px;margin:12px 0}
 .admin-tabs button{padding:10px 4px;font-size:14px;white-space:nowrap}
-@media(max-width:480px){.admin-tabs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-tabs.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .admin-one{max-width:760px;margin:0 auto}
 .mr.compact{cursor:pointer;flex-wrap:nowrap}.mr.compact .mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mr.compact:hover{background:#fbf3e6}
@@ -814,7 +814,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v99';
+const APP_VER='v100';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1541,7 +1541,7 @@ function openAdmin(){
 // 관리자 화면에서 나가도 관리자 권한은 유지돼요. 잠그려면 '잠그고 나가기'
 function lockAdmin(){UI.admin=false;UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
 function closeAdmin(){UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
-function adminOK(){UI.mpass=true;UI.admin=true;UI.view='admin';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
+function adminOK(){UI.mpass=true;UI.admin=true;UI.view='main';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
 function adminToggle(){if(UI.admin)closeAdmin();else openAdmin();}
 const IDKEY=CLUB.keyPrefix+'adminid-v1';
 function savedAdminId(){try{return localStorage.getItem(IDKEY)||'';}catch(e){return '';}}
@@ -1651,7 +1651,7 @@ function payCardHtml(list,title,noReset,force){
   <div class="paygrid">${list.map(n=>`<div class="paycell ${isPaid(n)?'ok':'no'}"><span class="pn">${ckDot(n,UI.admin)}${esc(n)}${nameTag(n)}</span>${payBtn(n,force)}</div>`).join('')}</div>
   ${unpaid.length?`<p class="sub">미입금 ${unpaid.length}명: ${unpaid.map(n=>esc(n)+(isGuestName(n)?'(게스트)':'')).join(', ')}</p>`:'<p class="sub" style="color:var(--green);font-weight:700">모두 입금했어요 ✔</p>'}
   ${noReset?'':UI.admin?`${resetBtns()}<p class="sub">마지막 초기화: ${fmtTime(PAID.since)}</p>`
-    :'<p class="sub">입금 체크와 초기화는 관리자 메뉴에서 할 수 있어요.</p>'}</div>`;
+    :'<p class="sub">입금 체크와 초기화는 설정에서 할 수 있어요.</p>'}</div>`;
 }
 const canEdit=n=>UI.admin||!isFixed(n);
 function fixedBadge(n){return isFixed(n)?'<span class="fx" title="고정 멤버">고정</span>':isRegularGuest(n)?`<span class="gx" title="자주 오는 게스트">단골 ${guestVisits(n)}회</span>`:'';}
@@ -2747,7 +2747,7 @@ function attendHtml(){
   </div>`;
 }
 function membersHtml(){
-  const M=roleSort(members());
+  const M=roleSort(members().filter(isFixed)); // 게스트는 게스트 탭에만
   const rows=M.length?M.map((n,i)=>{const x=ROSTER[n],q=esc(JSON.stringify(n));
     if(!canEdit(n))return `<div class="mr locked"><span class="no">${i+1}</span><span class="mn">${esc(n)}${fixedBadge(n)}</span>${lvBadge(n)}<span class="lock">잠김</span></div>`;
     // 평소에는 한 줄로 짧게, 누르면 펼쳐서 수정
@@ -3485,14 +3485,14 @@ function renderAdmin(){
   const today=S.phase==='setup'?attendList():S.players.filter(n=>!isLeft(n));
   const others=members().filter(n=>isFixed(n)&&!today.includes(n));
   const fixedN=members().filter(isFixed).length;
-  return `<div class="admin-bar"><div><div class="ab-title">관리자 메뉴</div><div class="ab-sub">고정 멤버 ${fixedN}명${feat('paid')?` · 오늘 입금 ${today.filter(isPaid).length}/${today.length}`:''}</div>${usingDefaultPw()?'<div class="ab-warn">처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}${clubDaysLeft()!=null&&clubDaysLeft()<=7?`<div class="ab-warn">이용 기간이 ${clubDaysLeft()}일 남았어요. 연장은 운영자에게 문의해 주세요.</div>`:''}</div>
+  return `<div class="admin-bar"><div><div class="ab-title">설정</div><div class="ab-sub">고정 멤버 ${fixedN}명${feat('paid')?` · 오늘 입금 ${today.filter(isPaid).length}/${today.length}`:''}</div>${usingDefaultPw()?'<div class="ab-warn">처음 비밀번호(1234)를 쓰고 있어요. 비밀번호 변경을 눌러 바꿔 주세요.</div>':''}${clubDaysLeft()!=null&&clubDaysLeft()<=7?`<div class="ab-warn">이용 기간이 ${clubDaysLeft()}일 남았어요. 연장은 운영자에게 문의해 주세요.</div>`:''}</div>
     <div class="ab-btns"><button class="small" onclick="changePin()">비밀번호 변경</button><button class="small primary-lite" onclick="lockAdmin()">잠그고 나가기</button></div></div>
   ${adminTabs(fixedN)}${adminBody(today,others)}`;
 }
 function adminTabs(fixedN){
   const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`고정 멤버 <span>${fixedN}</span>`],['guest','게스트'],['notice','공지 · 안내'],['data','백업']];
   const cur=UI.adminTab||(feat('paid')?'pay':'members');
-  return `<div class="tabs admin-tabs">${T.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="UI.adminTab='${k}';UI.memOpen=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>`;
+  return `<div class="tabs admin-tabs n${T.length}" style="--n:${T.length}">${T.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="UI.adminTab='${k}';UI.memOpen=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>`;
 }
 function adminBody(today,others){
   const t=UI.adminTab||(feat('paid')?'pay':'members');
@@ -3547,7 +3547,7 @@ function render(){
   $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
     +(feat('raffle')&&UI.view!=='raffle'?'<button class="small navy" onclick="openRaffle()">'+IC.gift+'<span class="lbl">경품 추첨</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
-    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">관리자 메뉴</span></button>':''));
+    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">설정</span></button>':''));
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
