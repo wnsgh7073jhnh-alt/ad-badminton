@@ -483,7 +483,10 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .role-b{position:absolute;top:-1.45em;right:-1.1em;font-style:normal;font-size:calc(var(--court-w,400px)*.024);font-weight:800;line-height:1;white-space:nowrap;background:#fff7e0;color:#5b3a00;border:1px solid #e9c46a;border-radius:999px;padding:.25em .5em;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2;pointer-events:none}
 .role-in{width:92px;padding:6px 8px;font-size:13px}
 .role-tag{font-size:12px;font-weight:700;color:#7a5200;white-space:nowrap}
-.cpick{cursor:pointer;border-radius:6px;padding:1px 3px}.cpick:hover{background:rgba(0,0,0,.05)}.cpick.on{background:#ffe9a8;outline:2px solid #e0a800}
+.cnames{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cpick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:46px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:15px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);min-width:0}
+.cpick small{font-size:11px;font-weight:600;color:var(--sub)}.cp-n{display:flex;align-items:center;flex-wrap:wrap;gap:0 2px}
+.cpick:hover{border-color:var(--navy2)}.cpick.on{background:#ffe9a8;border-color:#e0a800;box-shadow:0 0 0 2px #e0a800}
 .cswap-hint{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff6d6;border:1px solid #e9c46a;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .role-b.gst{background:#eaf7ec;color:#1f6b35;border-color:#8fd19e}.role-b.gst.l{right:auto;left:-1.1em}
 .rf-roll{margin:6px 0 14px;padding:22px 10px;border-radius:14px;background:var(--navy);color:#fff;font-size:28px;font-weight:900;text-align:center;letter-spacing:1px;min-height:1.4em}
@@ -766,7 +769,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v92';
+const APP_VER='v93';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -3023,7 +3026,7 @@ function renderFlow(){
   const c=S.current,was=JSON.stringify([c.courts,c.queue]);
   flowFill(c);if(JSON.stringify([c.courts,c.queue])!==was)save(); // 늦게 온 사람·이탈 반영
   const cs=UI.cSel;
-  const row=(g,k,sd)=>`<div class="team"><span class="tag" style="background:${teamColor(g,sd)}">${teamLabel(g,sd)}</span><span class="names">${flowGameNames(g,sd).map(p=>`<a class="cpick${cs&&cs.p===p?' on':''}" onclick='cPick(${k},${esc(JSON.stringify(p))})'>${esc(p)}${lvBadge(p,1)}</a>`).join(' · ')}</span><input type="number" inputmode="numeric" min="0" max="25" placeholder="점수" value="${g.scores[sd]??''}" oninput="flowScore(${k},${sd},this.value)"></div>`;
+  const row=(g,k,sd)=>`<div class="team"><span class="tag" style="background:${teamColor(g,sd)}">${teamLabel(g,sd)}</span><span class="names cnames">${flowGameNames(g,sd).map(p=>`<button type="button" class="cpick${cs&&cs.p===p?' on':''}" onclick='cPick(${k},${esc(JSON.stringify(p))})'><span class="cp-n">${esc(p)}${nameTag(p)}</span><small>${lvLabel({g:info(p).g,lv:info(p).lv})}</small></button>`).join('')}</span><input type="number" inputmode="numeric" min="0" max="25" placeholder="점수" value="${g.scores[sd]??''}" oninput="flowScore(${k},${sd},this.value)"></div>`;
   const courts=c.courts.map((g,k)=>g
     ?`<div class="court"><div class="court-title">${courtName(k)}<span class="court-meta">${fmtClock(g.at)} 시작</span></div>${row(g,k,1)}<div class="vs">vs</div>${row(g,k,2)}<div class="fin"><button class="small navy" onclick="flowFinish(${k})">${courtName(k)} 게임 종료</button></div></div>`
     :`<div class="court"><div class="court-title">${courtName(k)}</div><p class="sub">들어갈 대기 게임이 없어요. 사람이 더 오면 자동으로 채워져요.</p></div>`).join('');
@@ -3042,7 +3045,7 @@ function renderFlow(){
   <p class="sub">코트마다 '게임 종료'를 누르면 그 경기가 기록되고, 대기 1번 게임이 그 코트에 바로 들어가요. 점수는 넣어도 되고 안 넣어도 돼요.</p>
   ${arriveHint()}<div class="courts-grid">${courts}</div>
   <div class="btns"><button class="ghost small" onclick="flowCourts(1)">+ 코트 추가</button>${c.nc>1?'<button class="ghost small" onclick="flowCourts(-1)">− 코트 빼기</button>':''}</div>
-  ${cs?`<div class="cswap-hint"><b>${esc(cs.p)}</b> 님과 바꿀 사람을 누르세요 (다른 코트 선수 · 대기 코트 · 아래 오늘 참석자). <button class="ghost small" onclick="UI.cSel=null;render()">취소</button></div>`:'<p class="sub">코트에서 경기 중인 사람 이름을 누르면, 다른 사람과 바로 교체할 수 있어요.</p>'}
+  ${cs?`<div class="cswap-hint"><b>${esc(cs.p)}</b> 님과 바꿀 사람을 누르세요 (다른 코트 선수 · 대기 코트 · 아래 오늘 참석자). <button class="ghost small" onclick="UI.cSel=null;render()">취소</button></div>`:'<p class="sub">👆 코트의 이름 칸을 누르면 다른 사람과 바로 교체할 수 있어요.</p>'}
   <div class="fq"><div class="attendee-head"><h2>대기 코트</h2><span>${c.queue.length?'<button class="ghost small" onclick="flowRedo(null)">모두 자동으로 다시</button>':''}</span></div>
   <p class="sub">대기 자리를 누르고 아래 참석자 이름을 누르면 들어가요 (쉬는 사람·경기 중인 사람 모두 가능). 자리를 안 고르고 이름을 누르면 앞 빈자리부터 채워요. 들어간 사람을 한 번 누르면 빠져요 (그 자리가 골라져 있어서 바로 다른 사람을 넣을 수 있어요). 다른 대기 게임에 있는 사람을 고르면 그쪽에서 옮겨 와요. 직접 짠 게임은 넣은 사람이 모두 경기를 마치면 코트에 들어가요.</p>
   <div class="fcourts">${q||'<p class="sub">대기 게임이 없어요.</p>'}</div>
