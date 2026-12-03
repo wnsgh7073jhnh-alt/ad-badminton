@@ -484,6 +484,14 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .cswap-hint{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff6d6;border:1px solid #e9c46a;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .role-b.gst{background:#eaf7ec;color:#1f6b35;border-color:#8fd19e}.role-b.gst.l{right:auto;left:-1.1em}
 .rf-roll{margin:6px 0 14px;padding:22px 10px;border-radius:14px;background:var(--navy);color:#fff;font-size:28px;font-weight:900;text-align:center;letter-spacing:1px;min-height:1.4em}
+.pz-box{margin:4px 0 6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.pz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pz-add{display:flex;gap:6px;margin-bottom:8px}.pz-add input{flex:1;min-width:0}
+.pz-list{display:flex;flex-direction:column;gap:6px}
+.pz{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:700}
+.pz.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}.pz.given{opacity:.55;cursor:default}.pz.given .pz-t{text-decoration:line-through}
+.pz-no{font-size:12px;color:var(--sub);min-width:16px}.pz-t{flex:1;min-width:0;overflow-wrap:anywhere}.pz-to{font-size:13px;color:var(--navy)}
+.pz-sel{font-size:11px;font-weight:800;color:#fff;background:var(--navy);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .rf-opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
 .rf-list{list-style:none;padding:0;margin:0}.rf-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}.rf-list li:last-child{border-bottom:0}
 .rf-list li.new{background:#fff6d6;margin:0 -10px;padding:10px}.rf-no{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:800;align-items:center;justify-content:center}
@@ -575,7 +583,7 @@ const CLUBS={
     features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false,raffle:true},
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
-    css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}'
+    css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}.topbar button.admin-on{background:#8fd0f7;border-color:#8fd0f7;color:#062c52}.notice-banner{background:linear-gradient(90deg,#e6f3fd,#cde7fa);color:#0a2c4e;border:1px solid #a9d2f2}.notice-banner .nb-ic{background:#0b5394;color:#fff}.bd-rest{background:#d4eafb;color:#0a2c4e}.rf-list li.new{background:#e3f1fc}.cswap-hint{background:#e6f3fd;border-color:#9cc9ee}.cpick.on{background:#cfe8fb;outline-color:#3d8fd6}.rf-prize{color:#0b5394}'
   }
 };
 /* ---------- 모임 고르기 + 운영자 사이트에서 바꾼 설정 반영 ----------
@@ -755,7 +763,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v90';
+const APP_VER='v91';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1154,11 +1162,26 @@ function topNoticeAdminHtml(){
    서버 rooms/<ROOM>/raffle = {day, list:[{n, at, prize}]} · 관리자만 뽑고, 결과는 모두에게 실시간으로 보여요 */
 let RAFFLE={day:0,list:[]};
 const raffleToday=()=>RAFFLE&&RAFFLE.day===dayStart()?RAFFLE.list||[]:[];
-const RF={guest:true,arrived:false,prize:'',rolling:false};
+const RF={guest:true,arrived:false,pid:null,rolling:false};
+// 경품 목록: 관리자가 적어 두면 쌓이고, 뽑을 때 고른 경품이 당첨자에게 붙어요 (준 경품은 '전달' 표시)
+const rafflePrizes=()=>Array.isArray(RAFFLE.prizes)?RAFFLE.prizes.filter(Boolean):Object.values(RAFFLE.prizes||{});
+const prizeGiven=id=>raffleToday().find(x=>x.pid===id);
+function prizeAdd(){
+  if(!UI.admin)return;const el=$('rfPrize'),t=((el&&el.value)||'').trim().slice(0,30);if(!t){if(el)el.focus();return;}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  RAFFLE={...RAFFLE,prizes:[...rafflePrizes(),{id,t}]};if(!RF.pid||prizeGiven(RF.pid))RF.pid=id;pushRaffle();render();
+  setTimeout(()=>{const e=$('rfPrize');if(e)e.focus();},0);
+}
+function prizeDel(id){
+  if(!UI.admin)return;const x=rafflePrizes().find(p=>p.id===id);if(!x)return;
+  if(!confirm(`경품 '${x.t}'을(를) 목록에서 지울까요?`))return;
+  RAFFLE={...RAFFLE,prizes:rafflePrizes().filter(p=>p.id!==id)};if(RF.pid===id)RF.pid=null;pushRaffle();render();
+}
+function prizePick(id){RF.pid=RF.pid===id?null:id;render();}
 function subscribeRaffle(){
   if(!CLOUD_URL||!feat('raffle'))return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/raffle.json`;
-  const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{RAFFLE=d&&typeof d==='object'?{day:+d.day||0,list:Array.isArray(d.list)?d.list.filter(Boolean):Object.values(d.list||{})}:{day:0,list:[]};
+  const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{RAFFLE=d&&typeof d==='object'?{day:+d.day||0,list:Array.isArray(d.list)?d.list.filter(Boolean):Object.values(d.list||{}),prizes:Array.isArray(d.prizes)?d.prizes.filter(Boolean):Object.values(d.prizes||{})}:{day:0,list:[],prizes:[]};
     if(UI.view==='raffle'&&!RF.rolling){const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();}}).catch(()=>{});
   refetch();roomWatch('raffle',refetch);
 }
@@ -1184,14 +1207,15 @@ function raffleDraw(){
   if(!UI.admin||RF.rolling)return;
   const pool=rafflePool();
   if(!pool.length){alert('뽑을 수 있는 사람이 없어요. (모두 당첨됐거나 대상이 없어요)');return;}
-  const prize=(($('rfPrize')&&$('rfPrize').value)||'').trim().slice(0,30);RF.prize=prize;
+  const pz=RF.pid&&!prizeGiven(RF.pid)?rafflePrizes().find(p=>p.id===RF.pid):null;
   const win=pool[fairIndex(pool.length)];
   // 두근두근 연출 (결과는 위에서 이미 정해졌어요)
   RF.rolling=true;const box=$('rfRoll');let t=0;
   const tick=()=>{if(box)box.textContent=pool[fairIndex(pool.length)];t++;
     if(t<18)setTimeout(tick,60+t*8);
-    else{RF.rolling=false;if(RAFFLE.day!==dayStart())RAFFLE={day:dayStart(),list:[]};
-      RAFFLE.list=[...(RAFFLE.list||[]),{n:dn(win),at:Date.now(),...(prize?{prize}:{})}];RF.prize='';
+    else{RF.rolling=false;if(RAFFLE.day!==dayStart())RAFFLE={...RAFFLE,day:dayStart(),list:[]};
+      RAFFLE.list=[...(RAFFLE.list||[]),{n:dn(win),at:Date.now(),...(pz?{prize:pz.t,pid:pz.id}:{})}];
+      const nx=rafflePrizes().find(p=>!prizeGiven(p.id));RF.pid=nx?nx.id:null;   // 다음 경품을 자동으로 골라 둬요
       pushRaffle();UI.rfLast=dn(win);render();}};
   if(pool.length===1){t=17;}
   tick();
@@ -1199,19 +1223,29 @@ function raffleDraw(){
 function raffleUndo(i){
   if(!UI.admin)return;const L=raffleToday(),x=L[i];if(!x)return;
   if(!confirm(`${x.n} 님의 당첨을 취소할까요? (다시 뽑힐 수 있게 돼요)`))return;
-  RAFFLE={day:dayStart(),list:L.filter((_,j)=>j!==i)};pushRaffle();render();
+  RAFFLE={...RAFFLE,day:dayStart(),list:L.filter((_,j)=>j!==i)};pushRaffle();render();
 }
 function raffleReset(){
   if(!UI.admin||!raffleToday().length)return;
   if(!confirm('오늘 추첨 결과를 모두 지울까요? 모든 사람이 다시 뽑힐 수 있게 돼요.'))return;
-  RAFFLE={day:dayStart(),list:[]};UI.rfLast=null;pushRaffle();render();
+  RAFFLE={...RAFFLE,day:dayStart(),list:[]};UI.rfLast=null;pushRaffle();render();
+}
+function prizeBox(){
+  const P=rafflePrizes();if(RF.pid&&(!P.some(p=>p.id===RF.pid)||prizeGiven(RF.pid)))RF.pid=null;
+  if(!RF.pid&&UI.admin){const nx=P.find(p=>!prizeGiven(p.id));if(nx)RF.pid=nx.id;}
+  const left=P.filter(p=>!prizeGiven(p.id)).length;
+  const items=P.length?`<div class="pz-list">${P.map((p,i)=>{const g=prizeGiven(p.id),on=RF.pid===p.id;
+    return `<div class="pz${g?' given':''}${on?' on':''}"${UI.admin&&!g?` onclick="prizePick('${p.id}')"`:''}><span class="pz-no">${i+1}</span><span class="pz-t">🎁 ${esc(p.t)}</span>${g?`<span class="pz-to">→ ${esc(g.n)}</span>`:on?'<span class="pz-sel">이번 경품</span>':''}${UI.admin?`<button class="gx-del" title="지우기" onclick="event.stopPropagation();prizeDel('${p.id}')">✕</button>`:''}</div>`;}).join('')}</div>`
+    :'<p class="sub">아직 적어 둔 경품이 없어요.</p>';
+  const add=UI.admin?`<div class="pz-add"><input id="rfPrize" type="text" maxlength="30" placeholder="경품 입력 (예: 셔틀콕 1통)" onkeydown="if(event.key==='Enter'){event.preventDefault();prizeAdd();}"><button class="navy" onclick="prizeAdd()">추가</button></div>`:'';
+  return `<div class="pz-box"><div class="pz-head"><b>경품 목록</b><span class="count-pill">남은 경품 ${left}/${P.length}</span></div>${add}${items}${UI.admin&&P.length?'<p class="sub">경품을 누르면 이번에 줄 경품으로 골라져요. 뽑으면 그 경품이 당첨자에게 붙어요.</p>':''}</div>`;
 }
 function renderRaffle(){
   const L=raffleToday(),base=raffleBase(),pool=rafflePool();
   const won=L.length?`<ol class="rf-list">${L.map((x,i)=>`<li class="${UI.rfLast===x.n&&i===L.length-1?'new':''}"><span class="rf-no">${i+1}</span><b>${esc(x.n)}</b>${nameTag(x.n)}${x.prize?`<span class="rf-prize">🎁 ${esc(x.prize)}</span>`:''}<span class="rf-t">${fmtClock(x.at)}</span>${UI.admin?`<button class="ghost small" onclick="raffleUndo(${i})">취소</button>`:''}</li>`).join('')}</ol>`:'<p class="sub">아직 뽑힌 사람이 없어요.</p>';
-  const ctl=!UI.admin?'<p class="sub">추첨은 관리자가 해요. 결과는 여기에 바로 보여요.</p>':`
+  const ctl=!UI.admin?`${rafflePrizes().length?prizeBox():''}<p class="sub">추첨은 관리자가 해요. 결과는 여기에 바로 보여요.</p>`:`
     <div class="rf-roll" id="rfRoll">${UI.rfLast?`🎉 ${esc(UI.rfLast)} 🎉`:'?'}</div>
-    <label>경품 이름 (선택)</label><input id="rfPrize" type="text" maxlength="30" placeholder="예) 셔틀콕 1통" value="${esc(RF.prize)}">
+    ${prizeBox()}
     <div class="rf-opts"><label class="chk"><input type="checkbox" ${RF.guest?'checked':''} onchange="RF.guest=this.checked;render()"> 게스트도 포함</label>
     ${feat('checkin')?`<label class="chk"><input type="checkbox" ${RF.arrived?'checked':''} onchange="RF.arrived=this.checked;render()"> 도착한 사람만</label>`:''}</div>
     <p class="sub">추첨 대상 <b>${pool.length}명</b> (오늘 참석 ${base.length}명 중, 이미 당첨된 ${L.length}명 제외). 남은 사람 모두 똑같은 확률로 뽑혀요.</p>
