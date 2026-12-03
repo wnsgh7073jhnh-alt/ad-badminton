@@ -726,7 +726,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v71';
+const APP_VER='v72';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1154,6 +1154,7 @@ function normRemote(d){
 }
 function onRemote(){
   REMOTE=normRemote(REMOTE);
+  try{autoClearOldLive();}catch(e){}
   try{handleSwapReq();}catch(e){}
   CLOUD_STATE='ok';
   const rn=REMOTE&&REMOTE.notice;
@@ -2733,7 +2734,27 @@ function resetGameNow(){
   save();publish();render();window.scrollTo(0,0);
 }
 /* 게임을 다른 기기(PC 등)에서 진행 중일 때: 이 기기 관리자가 리셋을 요청하면 진행 기기가 받아서 리셋해요 */
-const remoteGameOn=()=>UI.admin&&!!CLOUD_URL&&S.phase==='setup'&&!!REMOTE&&REMOTE.phase&&REMOTE.phase!=='setup';
+// 진행 기기는 게임 중 2분마다 신호를 보내요. 10분 넘게 소식이 없으면 진행 중인 게임이 없는 걸로 봐요
+const LIVE_FRESH=10*60000;
+const liveAge=()=>REMOTE&&REMOTE.at?Date.now()-REMOTE.at:Infinity;
+const remoteInPlay=()=>UI.admin&&!!CLOUD_URL&&S.phase==='setup'&&!isHost()&&!!REMOTE&&REMOTE.phase==='play';
+const remoteGameOn=()=>remoteInPlay()&&liveAge()<LIVE_FRESH;
+// 서버에 남은 예전 게임 화면 지우기 (진행 기기가 없을 때). 진행 기기가 살아 있으면 다음 신호 때 다시 올라와요
+function clearRemoteLive(silent){
+  if(!CLOUD_URL||!UI.admin)return;
+  if(!silent&&!confirm('서버에 남아 있는 예전 게임 화면을 지울까요?\n(지금 다른 기기에서 게임을 진행 중이라면 그 기기가 곧 다시 올려요)'))return;
+  const at=Date.now();
+  fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({phase:'setup',at,no:0,live:false,courts:null,rest:null,rank:null,queue:null,flow:null,done:null,tsc:null,gc:null,swapReq:null})}).catch(()=>{});
+  if(REMOTE){REMOTE={...REMOTE,phase:'setup',at,no:0,live:false,courts:[],rest:[],rank:[],queue:[]};delete REMOTE.flow;delete REMOTE.tsc;delete REMOTE.gc;}
+  render();
+}
+// 관리자 기기: 진행 기기 신호가 30분 넘게 없으면(=진행 중인 게임 없음) 서버에 남은 예전 게임 화면을 자동으로 지워요
+function autoClearOldLive(){
+  if(!UI.admin||isHost()||S.phase!=='setup'||!REMOTE||REMOTE.phase!=='play')return;
+  if(liveAge()>30*60000)clearRemoteLive(true);
+}
+// '진행 중인 게임' 칸은 다른 기기에서 지금 실제로 게임이 돌아가고 있을 때만 보여요
 function remoteResetCard(){
   if(!remoteGameOn())return '';
   return `<div class="card"><h2>진행 중인 게임</h2><p class="sub">다른 기기에서 게임을 진행하고 있어요. 여기서 리셋하면 그 기기의 게임도 경기 시작 전으로 돌아가요. (참석자 명단 · 도착 · 입금 · 선수 정보는 그대로)</p>
@@ -3002,6 +3023,8 @@ if(!loggedIn())UI.view='mlogin';
 render();
 subscribe();
 if(isHost()||S.phase==='play')publishSoon(true);
+setInterval(()=>{if(S.phase==='play'&&shouldPublish())publishSoon(true);},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.phase==='play'&&shouldPublish())publishSoon(true);});
 if(isHost()||S.phase!=='setup')setTimeout(publishToday,1500);
 
 /* ---------- 앱 설치 (오프라인 지원) ---------- */
