@@ -14,6 +14,10 @@ var m=M[c];var h='';
 if(m){h+='<title>'+m.t+'</title><meta name="theme-color" content="'+m.col+'"><link rel="manifest" href="'+m.man+'"><link rel="icon" type="image/png" sizes="192x192" href="'+m.ic+'"><link rel="apple-touch-icon" href="'+m.ap+'"><meta name="apple-mobile-web-app-title" content="'+m.t+'">';}
 // 운영자 사이트에서 만든 모임: 설치 정보 파일을 두지 않아서, 아이폰은 지금 주소(?c=코드) 그대로 홈 화면에 추가돼요
 else{h+='<title>배드민턴</title><meta name="theme-color" content="#1f4e8c"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="'+c.toUpperCase()+'">';}
+// 첫 화면부터 이 모임 색으로 (새로고침 때 다른 모임 색이 잠깐 보이는 깜박임 방지)
+var T=null;try{var cv=JSON.parse(localStorage.getItem('club-settings-v1:'+c)||'null');if(cv&&cv.theme&&cv.theme['--bg'])T=cv.theme;}catch(e){}
+if(!T&&c==='wave')T={'--bg':'#0b5394','--bg-deep':'#083b6b','--card':'#f8fbfe','--line':'#d4e3f1','--text':'#0f2236','--sub':'#5d7388','--navy':'#0b5394','--navy2':'#2f7fc1','--cream':'#e7f1fa','--soft':'#eef5fb'};
+if(T){var css='';for(var k in T)if(/^--[a-z0-9-]+$/.test(k)&&/^[#a-zA-Z0-9(),.\s%]+$/.test(String(T[k])))css+=k+':'+T[k]+';';h+='<style>html:root{'+css+'}html,body{background:'+(T['--bg']||'')+'}</style>';}
 document.write(h);})();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -781,7 +785,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v95';
+const APP_VER='v96';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
