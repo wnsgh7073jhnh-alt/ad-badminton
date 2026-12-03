@@ -429,6 +429,22 @@ input,select,textarea{border-radius:6px!important}
 .bd-chip{border-radius:4px}
 .bd-rest{border-radius:6px!important;background:#e9c46a;color:#3b2506;font-weight:700}
 .bcourt{border-radius:2px;box-shadow:none}
+/* ---------- 코트 그림 v98: 정식 대회 코트처럼 (바깥 바닥 + 코트 매트 + 엔드 광고) ---------- */
+.bcourt{position:relative;--E:calc(var(--court-w,520px)*.024);--P:calc(var(--court-w,520px)*.022);--bl:max(2px,calc(var(--court-w,520px)*.0045));
+  aspect-ratio:2.0948;padding:var(--P) var(--E);border:0;border-radius:6px;
+  background:radial-gradient(120% 140% at 50% 50%,var(--floor1,#16573b) 0%,var(--floor2,#0c3a27) 100%);
+  box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.06)}
+html.court-ad .bcourt{--E:calc(var(--court-w,520px)*.065);aspect-ratio:2.2725}
+.bhalf{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.05)),var(--mat,#1d8050);border:var(--bl) solid var(--court-line)}
+.bhalf.left{border-right:0}.bhalf.right{border-left:0}
+.bnet{position:relative;z-index:1;background:repeating-linear-gradient(to bottom,#f8fafc 0 5px,#9aa8bb 5px 8px);margin:calc(var(--P)*-.55) 0;border-radius:2px;box-shadow:0 0 7px rgba(0,0,0,.45)}
+.blines i{opacity:.82}
+html.court-ad .bcourt::before,html.court-ad .bcourt::after{content:var(--court-ad);position:absolute;top:0;bottom:0;width:var(--E);display:flex;align-items:center;justify-content:center;
+  writing-mode:vertical-rl;font:900 calc(var(--court-w,520px)*.033)/1 'Arial Black','Arial',sans-serif;letter-spacing:.2em;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;overflow:hidden}
+html.court-ad .bcourt::before{left:0;transform:rotate(180deg)}
+html.court-ad .bcourt::after{right:0}
+.bteam{top:auto;bottom:2.5%}
 .bslot span{border-radius:3px;font-weight:700}
 .bteam{border-radius:3px}
 .mystatus{border-radius:6px;box-shadow:none;border:1px solid var(--line)}
@@ -604,6 +620,8 @@ const CLUBS={
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
     features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false,raffle:true},
+    courtAd:'TECHNIST', // 후원사 이름: 코트 그림 양 끝(엔드 바닥)에 표시
+    courtFloor:['#0f4f8f','#082e57'],
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
     css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}.topbar button.admin-on{background:#8fd0f7;border-color:#8fd0f7;color:#062c52}.notice-banner{background:linear-gradient(90deg,#e6f3fd,#cde7fa);color:#0a2c4e;border:1px solid #a9d2f2}.notice-banner .nb-ic{background:#0b5394;color:#fff}.bd-rest{background:#d4eafb;color:#0a2c4e}.rf-list li.new{background:#e3f1fc}.cswap-hint{background:#e6f3fd;border-color:#9cc9ee}.cpick.on{background:#cfe8fb;outline-color:#3d8fd6}.rf-prize{color:#0b5394}'
@@ -658,6 +676,9 @@ const noFee=()=>S.play==='free'||!feat('fines'); // 벌금 기능 꺼짐 또는 
   const xcss=CLUB.css||(CLUB.tone==='cool'?CLUBS.wave.css:'');
   if(xcss){const st=document.createElement('style');st.textContent=xcss;document.head.appendChild(st);}
   const r=document.documentElement.style;for(const k in CLUB.theme)r.setProperty(k,CLUB.theme[k]);
+  const ad=String(CLUB.courtAd||'').trim();
+  if(/^[A-Za-z0-9 .&'+-]{1,20}$/.test(ad)){document.documentElement.classList.add('court-ad');r.setProperty('--court-ad',JSON.stringify(ad.toUpperCase()));}
+  const fl=CLUB.courtFloor;if(Array.isArray(fl)&&fl.every(c=>/^#[0-9a-fA-F]{3,8}$/.test(c))){r.setProperty('--floor1',fl[0]);r.setProperty('--floor2',fl[1]||fl[0]);}
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=CLUB.themeColor;
   const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=CLUB.name;
   document.title=CLUB.name;
@@ -786,7 +807,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v97';
+const APP_VER='v98';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -2422,7 +2443,7 @@ function renderDisplay(){
 function fitCourts(){
   const box=$('bcourts');if(!box)return;
   const n=box.children.length;if(!n)return;
-  const W=box.clientWidth,H=box.clientHeight,gap=16,ratio=13.4/6.1;
+  const W=box.clientWidth,H=box.clientHeight,gap=16,ratio=document.documentElement.classList.contains('court-ad')?2.2725:2.0948;
   let best=0,bestC=1;
   for(let c=1;c<=n;c++){
     const rows=Math.ceil(n/c);
