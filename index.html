@@ -822,7 +822,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v102';
+const APP_VER='v103';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1122,11 +1122,11 @@ function adminArriveAll(on){
 // 오늘 참석자 명단 = 서버 checkin/today (+ 올린 시각 todayAt). '오늘 참석 확인' 칸은 항상 이 명단과 똑같아요.
 // 관리자 기기에서 명단을 고치면(빈 명단 포함) 바로 올리고, 다른 관리자 기기는 서버 명단을 받아서 맞춰요.
 // 오늘 올라온 게 아닌 예전 명단은 무시하고, 관리자 기기가 열리면 그 기기 명단으로 덮어써요.
-let ckTimer=null,ckLast='',ATT_BASE=null,CK_LOADED=false;
+let ckTimer=null,ckLast='',ATT_BASE=null,CK_LOADED=false,ATT_LOCAL_AT=0;
 const attJSON=()=>JSON.stringify(attendList().map(dn));
 const todayFresh=()=>!!(CHECKIN.todayAt&&CHECKIN.todayAt>=dayStart());
 function sendToday(v){
-  ckLast=v;clearTimeout(ckTimer);
+  ckLast=v;ATT_LOCAL_AT=Date.now();clearTimeout(ckTimer);
   ckTimer=setTimeout(()=>{const at=Date.now();CHECKIN.today=JSON.parse(v);CHECKIN.todayAt=at;
     fetch(ckURL(''),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({today:JSON.parse(v),todayAt:at})}).catch(()=>{ckLast='';});},500);
 }
@@ -1150,6 +1150,8 @@ function adoptToday(){
   const srv=JSON.stringify(CHECKIN.today||[]),loc=attJSON();
   if(ATT_BASE===null)ATT_BASE=loc;
   if(srv===loc||loc!==ATT_BASE||srv===ckLast)return false;
+  // 이 기기에서 방금 고친 명단이 서버에 올라가기 전에 옛 명단이 도착하면 되돌리지 않아요 (한 번 눌렀는데 다시 빠지던 문제)
+  if(Date.now()-ATT_LOCAL_AT<10000)return false;
   const keyOf=n=>Object.keys(ROSTER).find(k=>dn(k)===n&&validInfo(ROSTER[k]));
   S.attend=(CHECKIN.today||[]).map(keyOf).filter(Boolean);
   ATT_BASE=attJSON();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
