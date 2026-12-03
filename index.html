@@ -726,7 +726,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v72';
+const APP_VER='v73';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -996,23 +996,49 @@ function adminArriveAll(on){
   if(!confirm(on?`아직 도착 안 한 ${L.length}명을 모두 도착으로 바꿀까요?`:`도착한 ${L.length}명을 모두 미도착으로 바꿀까요?`))return;
   L.forEach(n=>setArrive(n,on));
 }
-// 관리자 기기의 오늘 명단을 서버에 올려요
-let ckTimer=null,ckLast='';
+// 오늘 참석자 명단 = 서버 checkin/today (+ 올린 시각 todayAt). '오늘 참석 확인' 칸은 항상 이 명단과 똑같아요.
+// 관리자 기기에서 명단을 고치면(빈 명단 포함) 바로 올리고, 다른 관리자 기기는 서버 명단을 받아서 맞춰요.
+// 오늘 올라온 게 아닌 예전 명단은 무시하고, 관리자 기기가 열리면 그 기기 명단으로 덮어써요.
+let ckTimer=null,ckLast='',ATT_BASE=null,CK_LOADED=false;
+const attJSON=()=>JSON.stringify(attendList().map(dn));
+const todayFresh=()=>!!(CHECKIN.todayAt&&CHECKIN.todayAt>=dayStart());
+function sendToday(v){
+  ckLast=v;clearTimeout(ckTimer);
+  ckTimer=setTimeout(()=>{const at=Date.now();CHECKIN.today=JSON.parse(v);CHECKIN.todayAt=at;
+    fetch(ckURL(''),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({today:JSON.parse(v),todayAt:at})}).catch(()=>{ckLast='';});},500);
+}
 function publishToday(){
   if(!CLOUD_URL)return;
-  let list=null;
-  if(S.phase==='setup'){if(UI.admin){list=attendList();if(!list.length&&!isHost())list=null;}}
-  else if(shouldPublish())list=S.players.filter(p=>!isLeft(p));
-  if(!list)return;
-  const v=JSON.stringify(list.map(dn));if(v===ckLast)return;ckLast=v;
-  clearTimeout(ckTimer);ckTimer=setTimeout(()=>{fetch(ckURL('/today'),{method:'PUT',headers:{'Content-Type':'application/json'},body:v}).catch(()=>{ckLast='';});},500);
+  if(S.phase==='setup'){
+    if(!UI.admin)return;
+    const v=attJSON();if(ATT_BASE===null)ATT_BASE=v;
+    if(v!==ATT_BASE){ATT_BASE=v;sendToday(v);return;}        // 이 기기에서 명단을 고침
+    if(CK_LOADED&&!todayFresh()&&v!==ckLast)sendToday(v);     // 서버 명단이 예전 것 → 이 기기 명단으로 정리
+    return;
+  }
+  if(!shouldPublish())return;
+  const v=JSON.stringify(S.players.filter(p=>!isLeft(p)).map(dn));
+  if(v===ckLast&&todayFresh())return;
+  sendToday(v);
 }
-function clearCheckin(){const st=CHECKIN.start;CHECKIN={today:[],arrive:{},start:st};ckLast='';if(CLOUD_URL)fetch(ckURL(''),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(st?{today:[],start:st}:{today:[]})}).catch(()=>{});}
+// 다른 관리자 기기가 올린 오늘 명단을 이 기기 참석자 명단에 반영 (이 기기에서 안 고친 경우)
+function adoptToday(){
+  if(!UI.admin||S.phase!=='setup'||!todayFresh())return false;
+  const srv=JSON.stringify(CHECKIN.today||[]),loc=attJSON();
+  if(ATT_BASE===null)ATT_BASE=loc;
+  if(srv===loc||loc!==ATT_BASE||srv===ckLast)return false;
+  const keyOf=n=>Object.keys(ROSTER).find(k=>dn(k)===n&&validInfo(ROSTER[k]));
+  S.attend=(CHECKIN.today||[]).map(keyOf).filter(Boolean);
+  ATT_BASE=attJSON();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  return true;
+}
+function clearCheckin(){const st=CHECKIN.start,at=Date.now();CHECKIN={today:[],arrive:{},start:st,todayAt:at};ckLast='[]';ATT_BASE=null;if(CLOUD_URL)fetch(ckURL(''),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(st?{today:[],start:st,todayAt:at}:{today:[],todayAt:at})}).catch(()=>{});}
 function subscribeCheckin(){
   if(!CLOUD_URL)return;
   const refetch=()=>fetch(ckURL(''),{cache:'no-store'}).then(r=>r.json()).then(d=>{
-    d=d||{};CHECKIN={today:Array.isArray(d.today)?d.today.filter(Boolean):(d.today?Object.values(d.today):[]),arrive:d.arrive&&typeof d.arrive==='object'?d.arrive:{},start:typeof d.start==='string'?d.start:''};
-    overlayLocalArrive();
+    d=d||{};CHECKIN={today:Array.isArray(d.today)?d.today.filter(Boolean):(d.today?Object.values(d.today):[]),arrive:d.arrive&&typeof d.arrive==='object'?d.arrive:{},start:typeof d.start==='string'?d.start:'',todayAt:+d.todayAt||0};
+    overlayLocalArrive();CK_LOADED=true;
+    try{adoptToday();publishToday();}catch(e){}
     const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
   }).catch(()=>{});
   refetch();roomWatch('checkin',refetch);
@@ -1021,8 +1047,10 @@ const ckDot=(n,clickable)=>{if(!feat('checkin'))return '';const at=arrivedAt(n),
 const fmtClock=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 // 오늘 명단: 서버의 참석 명단, 없으면 진행 중인 게임(코트·휴식)에 있는 사람들
 function todayNames(){
-  if((CHECKIN.today||[]).length)return CHECKIN.today;
-  if(UI.admin){const L=S.phase==='setup'?attendList():S.players.filter(p=>!isLeft(p));if(L.length)return L.map(dn);}
+  // 관리자: 이 기기의 '오늘 참석자 명단' 그대로 (게임 중이면 참여 중인 사람)
+  if(UI.admin&&S.phase==='setup')return attendList().map(dn);
+  if(UI.admin&&S.phase!=='setup'&&shouldPublish())return S.players.filter(p=>!isLeft(p)).map(dn);
+  if(todayFresh())return CHECKIN.today||[];
   const d=REMOTE;if(!d||d.phase==='setup')return [];
   const out=[];const add=m=>{const n=dn(m&&m.n);if(n&&!out.includes(n))out.push(n);};
   (d.courts||[]).forEach(c=>(c.teams||[]).forEach(t=>(t||[]).forEach(add)));(d.rest||[]).forEach(add);
