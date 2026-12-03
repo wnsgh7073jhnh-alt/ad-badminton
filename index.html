@@ -732,7 +732,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v77';
+const APP_VER='v78';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1283,7 +1283,7 @@ function liveSection_(d,withRank){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
   }else{
     const courts=d.courts.map(c=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
-      const endBtn=d.flow&&d.live&&UI.admin&&c.ck!=null&&(d.local||CLOUD_URL)?`<button class="bd-end" onclick='liveEnd(${c.ck},${esc(JSON.stringify(c.name))},${esc(JSON.stringify(c.sig||''))})'>${esc(c.name)} 게임 종료</button>`:'';
+      const endBtn=''; // 게임 종료는 아래 '코트 순환' 칸의 코트별 버튼으로만
       return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me,c.tl&&c.tl[0])}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me,c.tl&&c.tl[1])}</div>${endBtn}</div>`;}).join('');
     const qtl=q=>(q[0]||[]).length&&(q[0]||[]).every(m=>m.tm==='A')&&(q[1]||[]).every(m=>m.tm==='B');
     const qh=d.flow?`<div class="q-head">대기 코트 <small>· 코트가 끝나면 1번부터 들어가요${(d.queue||[]).some(q=>q.some(t=>(t||[]).some(m=>m.pl)))?' · 쉬는 사람은 무조건 들어가고, \'경기 중\' 자리는 먼저 끝난 코트 사람 중 실력 맞는 사람으로 채워져요':''}</small></div>`+((d.queue||[]).length?`<div class="live-courts">${d.queue.map((q,i)=>`<div class="bcourt-wrap qwait"><div class="bcourt-label">대기 ${i+1}</div><div class="bcourt">${liveHalf(q[0]||[],1,'left',null,false,me,qtl(q)?'A':null)}<div class="bnet"></div>${liveHalf(q[1]||[],2,'right',null,false,me,qtl(q)?'B':null)}</div></div>`).join('')}</div>`:'<div class="live-empty" style="padding:14px">대기 게임이 아직 없어요.</div>'):'';
@@ -1512,7 +1512,8 @@ function rating(p){const x=info(p);return LEVELS.findIndex(l=>l.v===x.lv)+1-(x.g
 const isGuestName=n=>!!n&&!(ROSTER[n]&&ROSTER[n].fixed);
 const guestTag=n=>isGuestName(n)?'<span class="gtag">게스트</span>':'';
 /* ---------- 팀전 모드 (A팀 / B팀) ---------- */
-const teamOn=()=>feat('teamMode');
+// 팀전은 코트 순환 모드에서는 쓰지 않아요 (자동 추첨·자율 게임에서만)
+const teamOn=()=>feat('teamMode')&&!(S.play==='flow'&&feat('flowPlay'));
 const tmOf=p=>{const t=(info(p)||{}).tm;return t==='A'||t==='B'?t:'';};
 const TMC={A:'#d64545',B:'#2f6fd6'};
 const tmTag=p=>teamOn()&&tmOf(p)?`<span class="tmtag tm${tmOf(p)}">${tmOf(p)}팀</span>`:'';
