@@ -479,6 +479,7 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .role-b{position:absolute;top:-1.45em;right:-1.1em;font-style:normal;font-size:calc(var(--court-w,400px)*.024);font-weight:800;line-height:1;white-space:nowrap;background:#fff7e0;color:#5b3a00;border:1px solid #e9c46a;border-radius:999px;padding:.25em .5em;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2;pointer-events:none}
 .role-in{width:92px;padding:6px 8px;font-size:13px}
 .role-tag{font-size:12px;font-weight:700;color:#7a5200;white-space:nowrap}
+.rtag.gst{background:#eef6ee;color:#2d6a3e;border-color:#9fcfaa}
 .rtag{display:inline-block;margin:0 3px;padding:1px 6px;border-radius:999px;background:#fff7e0;color:#5b3a00;border:1px solid #e9c46a;font-size:11px;font-weight:800;font-style:normal;line-height:1.4;white-space:nowrap;vertical-align:middle}
 .pick.on .rtag,.fslot.filled .rtag{background:#fff7e0;color:#5b3a00}
 .admin-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
@@ -744,7 +745,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v85';
+const APP_VER='v86';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -835,7 +836,7 @@ function roleIdx(r){if(!r)return -1;let best=-1,len=0;ROLES.forEach(([k],i)=>{if
 function roleEmoji(r){if(!r)return '';const i=roleIdx(r);return i>=0?ROLES[i][1]:'🏅';}
 // 목록 정렬: 역할 있는 사람 먼저 (회장 → 부회장 → 총무 → 운영실장 → … → 기타 역할), 그다음 원래 순서
 function roleSort(list){const key=n=>{const ro=roleOf(n);if(!ro)return 999;const i=roleIdx(ro);return i>=0?i:ROLES.length;};return list.map((n,i)=>[n,i]).sort((a,b)=>key(a[0])-key(b[0])||a[1]-b[1]).map(x=>x[0]);}
-const liveTag=m=>(m&&m.em?`<span class="emt">${esc(m.em)}</span>`:'')+(m&&m.r?rtagOf(m.r):'');
+const liveTag=m=>(m&&m.em?`<span class="emt">${esc(m.em)}</span>`:'')+(m&&m.r?rtagOf(m.r):'')+(m&&m.gs?'<span class="rtag gst">게스트</span>':'');
 const roleBadge=r=>r&&feat('roles')?`<em class="role-b">${roleEmoji(r)} ${esc(r)}</em>`:'';
 async function buildSnapshot(){
   const d=S.phase!=='setup'?displayRound():null;
@@ -1232,12 +1233,12 @@ function liveData(){
 }
 // 혹시 이름에 번호·급수가 섞여 있어도 화면에는 이름만 보여요
 function dn(n){n=String(n||'');if(EMO_RE.test(n)){EMO_RE.lastIndex=0;n=noEmo(n)||n;}EMO_RE.lastIndex=0;if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(n))return n;return parseMemberLine(n).name||n;}
-function lvLabel(m){const l=LEVELS.find(x=>x.v===m.lv);return (m.g==='F'?'여':'남')+(l?l.short:'')+(m.gs?' · 게스트':'')+(m.pl?' · 경기 중':'');}
+function lvLabel(m){const l=LEVELS.find(x=>x.v===m.lv);return (m.g==='F'?'여':'남')+(l?l.short:'')+(m.pl?' · 경기 중':'');}
 function liveHalf(team,tn,side,score,win,meName,tl){
   return `<div class="bhalf ${side}" style="--team:${tl?TMC[tl]:COLORS[(tn-1)%COLORS.length]}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
     <span class="bteam">${tl?tl+'팀':tn+'번'}</span>
-    ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><div class="bchip"><span class="${m?'g-'+(m.g==='F'?'F':'M')+' ':''}${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+(m.em?`<span class="emt">${m.em}</span>`:'')+`<small>${lvLabel(m)}</small>`:''}</span>${m?roleBadge(m.r):''}</div></div>`;}).join('')}
+    ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><div class="bchip"><span class="${m?'g-'+(m.g==='F'?'F':'M')+' ':''}${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+(m.em?`<span class="emt">${m.em}</span>`:'')+(m.gs?'<span class="rtag gst">게스트</span>':'')+`<small>${lvLabel(m)}</small>`:''}</span>${m?roleBadge(m.r):''}</div></div>`;}).join('')}
     <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
   </div>`;
 }
@@ -1456,13 +1457,13 @@ function payCardHtml(list,title,noReset){
   if(!list.length)return '';
   const unpaid=list.filter(n=>!isPaid(n));
   return `<div class="card"><div class="attendee-head"><h2>${title}</h2>${paySummary(list)}</div>
-  <div class="paygrid">${list.map(n=>`<div class="paycell ${isPaid(n)?'ok':'no'}"><span class="pn">${ckDot(n,UI.admin)}${esc(n)}${guestTag(n)}</span>${payBtn(n)}</div>`).join('')}</div>
+  <div class="paygrid">${list.map(n=>`<div class="paycell ${isPaid(n)?'ok':'no'}"><span class="pn">${ckDot(n,UI.admin)}${esc(n)}${nameTag(n)}</span>${payBtn(n)}</div>`).join('')}</div>
   ${unpaid.length?`<p class="sub">미입금 ${unpaid.length}명: ${unpaid.map(n=>esc(n)+(isGuestName(n)?'(게스트)':'')).join(', ')}</p>`:'<p class="sub" style="color:var(--green);font-weight:700">모두 입금했어요 ✔</p>'}
   ${noReset?'':UI.admin?`${resetBtns()}<p class="sub">마지막 초기화: ${fmtTime(PAID.since)}</p>`
     :'<p class="sub">입금 체크와 초기화는 관리자 메뉴에서 할 수 있어요.</p>'}</div>`;
 }
 const canEdit=n=>UI.admin||!isFixed(n);
-function fixedBadge(n){return isFixed(n)?'<span class="fx" title="고정 멤버">고정</span>':isRegularGuest(n)?`<span class="gtag">게스트</span><span class="gx" title="자주 오는 게스트">단골 ${guestVisits(n)}회</span>`:'<span class="gtag">게스트</span>';}
+function fixedBadge(n){return isFixed(n)?'<span class="fx" title="고정 멤버">고정</span>':isRegularGuest(n)?`<span class="gx" title="자주 오는 게스트">단골 ${guestVisits(n)}회</span>`:'';}
 // 새 모임을 시작할 때 게스트 정보는 지우고 고정 멤버만 남겨요
 /* ---------- 게스트 방문 기록 (3번 이상 오면 정보가 남아요) ---------- */
 const GKEY=CLUB.keyPrefix+'guestlog-v1',GUEST_KEEP=3;
@@ -1497,6 +1498,19 @@ function guestToToday(n,quiet){
   else if(!S.players.includes(n)){S.players.push(n);setInfo(n,{g:ROSTER[n].g,lv:ROSTER[n].lv});}
   save();render();
 }
+// 오늘 게스트 삭제: 오늘 명단에서 빼고 게스트 정보도 지워요 (자주 오는 게스트 기록은 그대로)
+function removeGuest(n){
+  if(!UI.admin)return;
+  if(S.phase!=='setup'){
+    const c=S.current,inGame=c&&((c.assign&&c.assign[n]!=null)||(c.free&&Object.values(c.slots||{}).some(a=>a.includes(n)))||(c.flow&&[...c.courts,...c.queue].some(g=>g&&g.assign&&g.assign[n]!=null)));
+    if(played(n)>0||inGame){alert(`${n} 님은 오늘 게임 기록이 있거나 지금 코트·대기에 들어가 있어서 지울 수 없어요.\n먼저 가는 경우 '참석자 · 설정'에서 이탈 처리해 주세요.`);return;}
+  }
+  if(!confirm(`${n} 님을 오늘 게스트에서 삭제할까요?`))return;
+  if(S.phase==='setup')S.attend=attendList().filter(x=>x!==n);else S.players=S.players.filter(x=>x!==n);
+  if(ROSTER[n]&&!ROSTER[n].fixed&&!isRegularGuest(n)){delete ROSTER[n];saveRoster(ROSTER);}
+  if(isPaid(n)){delete PAID.names[n];delete PAID.names[dn(n)];savePaid();payPut('/names/'+ckKey(dn(n)),null);}
+  save();render();
+}
 function forgetGuest(n){
   if(!UI.admin||!confirm(`${n} 님의 게스트 정보를 지울까요? (방문 ${guestVisits(n)}회 기록도 지워져요)`))return;
   delete GLOG[n];saveGlog();if(ROSTER[n]&&!ROSTER[n].fixed){delete ROSTER[n];saveRoster(ROSTER);}
@@ -1519,7 +1533,8 @@ function guestCardHtml(){
     <button class="navy" onclick="addGuest()">게스트 추가</button>
   </div>
   <div class="msg" id="gMsg"></div>`:''}
-  ${todayG.length?`<div class="glist"><div class="gl-t">오늘 게스트 ${todayG.length}명</div>${todayG.map(n=>`<span class="gchip">${esc(n)} ${lvBadge(n)}<small>${guestVisits(n)?`방문 ${guestVisits(n)}회`:'첫 방문'}</small></span>`).join('')}</div>`:''}
+  ${todayG.length?`<div class="glist"><div class="gl-t">오늘 게스트 ${todayG.length}명</div>${todayG.map(n=>`<span class="gchip">${esc(n)} ${lvBadge(n)}<small>${guestVisits(n)?`방문 ${guestVisits(n)}회`:'첫 방문'}</small><button class="gx-del" title="오늘 게스트에서 삭제" onclick='removeGuest(${esc(JSON.stringify(n))})'>✕</button></span>`).join('')}</div>`:''}
+  ${feat('paid')&&todayG.length?payCardHtml(todayG,'게스트 입금 확인',true):''}
   <div class="glist"><div class="gl-t">자주 오는 게스트 (${GUEST_KEEP}회 이상)</div>${regs.length?regs.map(n=>`<span class="gchip${today.includes(n)?' on':''}"><a onclick='guestToToday(${esc(JSON.stringify(n))})'>${today.includes(n)?'✓ ':'+ '}${esc(n)}</a> ${lvBadge(n)}<small>${guestVisits(n)}회</small><button class="gx-del" title="지우기" onclick='forgetGuest(${esc(JSON.stringify(n))})'>✕</button></span>`).join(''):'<p class="sub">아직 없어요.</p>'}</div>
   </div>`;
 }
@@ -1551,8 +1566,8 @@ const emOf=p=>{const x=ROSTER[p];return x&&x.em&&ANIMALS.includes(x.em)?x.em:'';
 const emTag=p=>emOf(p)?`<span class="emt">${emOf(p)}</span>`:'';
 // 이름 옆 꾸밈: 동물 이모지 + 모임 역할(회장·부회장 등) — 이름이 보이는 곳 어디서나
 const rtagOf=r=>r&&feat('roles')?`<span class="rtag">${roleEmoji(r)} ${esc(r)}</span>`:'';
-const nameTag=p=>emTag(p)+rtagOf(roleOf(p));
-function lvBadge(p,noTm,noDeco){const x=info(p),l=LEVELS.find(l=>l.v===x.lv);return (noDeco?'':nameTag(p))+`<span class="lv ${x.g}">${x.g==='F'?'여':'남'}${l.short}</span>`+(noTm?'':tmTag(p))+guestTag(p);}
+const nameTag=p=>emTag(p)+rtagOf(roleOf(p))+(isGuestName(p)?'<span class="rtag gst">게스트</span>':'');
+function lvBadge(p,noTm,noDeco){const x=info(p),l=LEVELS.find(l=>l.v===x.lv);return (noDeco?'':nameTag(p))+`<span class="lv ${x.g}">${x.g==='F'?'여':'남'}${l.short}</span>`+(noTm?'':tmTag(p));}
 function lvShort(p){const x=info(p);return (x.g==='F'?'여':'남')+LEVELS.find(l=>l.v===x.lv).short;}
 const levelOptions=sel=>LEVELS.map(l=>`<option value="${l.v}"${l.v===sel?' selected':''}>${l.label}</option>`).join('');
 function genderSeg(g,handler){
@@ -2967,13 +2982,13 @@ function freeQueueHtml(withList){
 function renderFree(){
   const c=S.current,rn=S.rounds.length+1,wait=freeWaiting(),sel=UI.freeSel;
   const slot=(t,i)=>{const n=c.slots[t][i],on=sel&&sel.t===t&&sel.i===i,x=n?info(n):null;
-    return `<button class="fslot${n?' filled g-'+(x.g==='F'?'F':'M'):''}${on?' on':''}" onclick="freeSlot(${t},${i})">${n?`${esc(n)}${nameTag(n)}${guestTag(n)} <small>${lvLabel({g:x.g,lv:x.lv})}</small>`:(on?'여기에 넣기':'+ 빈 자리')}</button>`;};
+    return `<button class="fslot${n?' filled g-'+(x.g==='F'?'F':'M'):''}${on?' on':''}" onclick="freeSlot(${t},${i})">${n?`${esc(n)}${nameTag(n)} <small>${lvLabel({g:x.g,lv:x.lv})}</small>`:(on?'여기에 넣기':'+ 빈 자리')}</button>`;};
   let courts='';
   for(let k=0;k<c.nc;k++){const a=2*k+1,b=2*k+2;
     courts+=`<div class="fcourt"><div class="fc-title">${courtName(k)}</div><div class="fc-teams"><div class="fteam"><span class="fteam-no">${a}번</span>${slot(a,0)}${slot(a,1)}</div><div class="fvs">vs</div><div class="fteam"><span class="fteam-no">${b}번</span>${slot(b,0)}${slot(b,1)}</div></div></div>`;}
   const where=p=>{for(let k=0;k<c.nc;k++)if([...c.slots[2*k+1],...c.slots[2*k+2]].includes(p))return [1,courtName(k)];const i=(S.fq||[]).findIndex(g=>g.includes(p));return i>=0?[2,`대기 ${i+1}`]:[0,'쉬는 중'];};
   const everyone=ready().filter(p=>!isLeft(p)).map(p=>[p,...where(p)]).sort((a,b)=>a[1]-b[1]||played(a[0])-played(b[0]));
-  const waitHtml=everyone.length?everyone.map(([p,st,lab])=>{const x=info(p);return `<button class="fwait g-${x.g==='F'?'F':'M'}${st===1?' st1':''}" onclick='freePick(${esc(JSON.stringify(p))})'>${esc(p)}${nameTag(p)}${guestTag(p)} <small>${lvLabel({g:x.g,lv:x.lv})} · ${played(p)}경기 · ${lab}</small></button>`;}).join(''):'<p class="sub">참석자가 없어요.</p>';
+  const waitHtml=everyone.length?everyone.map(([p,st,lab])=>{const x=info(p);return `<button class="fwait g-${x.g==='F'?'F':'M'}${st===1?' st1':''}" onclick='freePick(${esc(JSON.stringify(p))})'>${esc(p)}${nameTag(p)} <small>${lvLabel({g:x.g,lv:x.lv})} · ${played(p)}경기 · ${lab}</small></button>`;}).join(''):'<p class="sub">참석자가 없어요.</p>';
   return `<div class="card"><div class="attendee-head"><h2>${rn}라운드 자율 게임 · 코트 배정</h2><span class="count-pill">대기 ${wait.length}명</span></div>
   <p class="sub">빈 자리를 누르고 아래 참석자 이름을 누르면 들어가요. 빈 자리를 안 고르고 이름을 누르면 앞에서부터 채워져요. 들어간 사람을 한 번 누르면 빠져요. 다른 코트에 있는 사람을 고르면 그쪽에서 옮겨 와요.</p>
   ${arriveHint()}<div class="fcourts">${courts}</div>
@@ -3098,7 +3113,7 @@ function renderRound(){
   const c=S.current,rest=c.rest||[],rn=S.rounds.length+1,again=!!c.orig;
   let h=`<div class="card"><h2>${rn}라운드 ${again?'점수 다시 입력':'추첨 결과'}</h2>`;
   h+=courtShortHint(teamCount(c)/2,ready().length)+(c.orig?'':arriveHint());
-  if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}${guestTag(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
+  if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}${nameTag(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
   h+=teamScoreHtml(teamOn()?teamScore():null)+courtsHtml(c.assign,c.scores,'setScore',c);
   const back=again?'← 돌아가기 취소':(S.rounds.length?'← 추첨 취소':'← 설정으로 돌아가기');
   return h+`<p class="sub">경기가 끝나면 팀 점수만 입력하세요. 팀원 모두에게 같은 점수가 기록돼요.</p>
@@ -3136,7 +3151,7 @@ function renderManage(){
   const rows=sortedIdx(S.players).map(([p,i])=>{
     const lf=isLeft(p),rc=restCount(p);
     const x=info(p);
-    return `<div class="prow${lf?' is-left':''}${sortMiss(p)?' dimrow':''}"><div class="pname">${esc(p)}${guestTag(p)}${lf?LEFT_BADGE:''}<span class="sub"> · ${x.a?`${x.a}세 · `:''}${played(p)}경기${rc?` · 휴식 ${rc}`:''}</span>
+    return `<div class="prow${lf?' is-left':''}${sortMiss(p)?' dimrow':''}"><div class="pname">${esc(p)}${nameTag(p)}${lf?LEFT_BADGE:''}<span class="sub"> · ${x.a?`${x.a}세 · `:''}${played(p)}경기${rc?` · 휴식 ${rc}`:''}</span>
       <div class="pctl" style="margin-top:4px">${genderSeg(x.g,'@@').replace(/@@\('(\w)'\)/g,`setPlayerG(${i},'$1')`)}<select onchange="setPlayerLv(${i},this.value)">${levelOptions(x.lv)}</select>${teamOn()?teamSeg(x.tm||'','@@').replace(/@@\('(\w)'\)/g,`setPlayerTm(${i},'$1')`):''}</div></div>
     <div class="pbtns"><button class="ghost small" onclick="renamePlayer(${i})">이름 수정</button>${lf
       ?`<button class="ghost small" onclick="restorePlayer(${i})">복귀</button>`
@@ -3184,7 +3199,7 @@ function renderBoard(){
   h+=`<th>합계</th>${u?'<th>경기</th><th>평균</th>':''}</tr>`;
   const RK={};if(u)ranking().forEach(x=>RK[x.name]=x);let anyDrop=false;
   S.players.forEach(p=>{
-    h+=`<tr><td class="name">${esc(p)}${nameTag(p)}${guestTag(p)}${isLeft(p)?LEFT_BADGE:''}</td>`;
+    h+=`<tr><td class="name">${esc(p)}${nameTag(p)}${isLeft(p)?LEFT_BADGE:''}</td>`;
     // 순위 계산에서 빠진 경기(점수가 가장 낮은 경기)는 줄을 그어 보여줘요
     const dropN=RK[p]?RK[p].drop:0,dropSet=new Set();
     if(dropN){S.rounds.map((r,i)=>[i,r.assign[p]!=null?Number(r.scores[r.assign[p]])||0:null]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]||b[0]-a[0]).slice(0,dropN).forEach(x=>dropSet.add(x[0]));anyDrop=true;}
