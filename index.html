@@ -822,7 +822,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v104';
+const APP_VER='v105';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -3535,6 +3535,27 @@ const IC={
   ops:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
   people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg>',
 };
+/* ---------- 화면 바꾸기: 통째로 다시 그리지 않고 바뀐 부분만 고쳐요 (자동 새로고침 때 깜박임 없음) ---------- */
+function morphHTML(el,html){
+  if(!el)return;
+  const t=document.createElement(el.tagName==='DIV'||el.tagName==='MAIN'?el.tagName:'div');t.innerHTML=html;morphKids(el,t);
+}
+function morphKids(a,b){
+  const A=[...a.childNodes],B=[...b.childNodes];
+  for(let i=0;i<B.length;i++){const x=A[i],y=B[i];if(!x){a.appendChild(y);continue;}morphNode(x,y);}
+  for(let i=B.length;i<A.length;i++)A[i].remove();
+}
+function morphNode(x,y){
+  if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&x.id!==y.id)){x.replaceWith(y);return;}
+  if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return;}
+  for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
+  for(const at of [...y.attributes])if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
+  const tag=x.tagName,act=x===document.activeElement;
+  if(tag==='INPUT'){if(!act){if(x.value!==y.value)x.value=y.value;x.checked=y.checked;}return;}
+  if(tag==='TEXTAREA'){if(!act&&x.value!==y.value)x.value=y.value;return;}
+  morphKids(x,y);
+  if(tag==='SELECT'&&!act){const o=y.querySelector('option[selected]');const v=o?o.value:(x.options[0]&&x.options[0].value);if(v!=null&&x.value!==v)x.value=v;}
+}
 /* ---------- 메인 화면 탭: 경기 운영(관리자) · 실시간 코트 · 인원 관리 ---------- */
 function mainTabsList(){return UI.admin?[['ops','경기 운영',IC.ops],['court','실시간 코트',IC.board],['people','인원 관리',IC.people]]:[['court','실시간 코트',IC.board],['people','참석 확인',IC.people]];}
 function mainTab(){const L=mainTabsList().map(x=>x[0]);let t=UI.mtab;if(!L.includes(t))t=UI.admin?'ops':'court';return t;}
@@ -3575,17 +3596,16 @@ function render(){
   else h=`<div class="main-live">${liveSection(mainLiveData(),false)}</div><div class="stack">${renderResult()}${payCardHtml(S.players,'입금 확인')}${renderBoard()}</div>`;
   if(UI.board)h+=renderDisplay();
   if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}${topNoticesHtml()}</div>`+h;
-  $('app').innerHTML=tabsH+h+verTag();
-  $('topActions').innerHTML=UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
+  navSync();
+  morphHTML($('app'),(showBack()?backBar():'')+tabsH+h+verTag());
+  morphHTML($('topActions'),UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
     +(feat('raffle')&&UI.view!=='raffle'?'<button class="small navy" onclick="openRaffle()">'+IC.gift+'<span class="lbl">경품 추첨</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
-    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">설정</span></button>':''));
+    +(UI.view==='admin'?'<button class="small navy" onclick="closeAdmin()">'+IC.home+'<span class="lbl">메인</span></button>':(UI.admin?'<button class="small admin-on" onclick="openAdmin()">'+IC.gear+'<span class="lbl">설정</span></button>':'')));
   if(UI.view==='main'&&S.phase==='setup')previewInfo();
   if(UI.board)fitCourts();
   persistLogin();
   if(UI.admin){publishMembers();if(SRV_ROSTER_AT===0&&Object.keys(ROSTER).length)pushRoster();}
-  navSync();
-  if(showBack())$('app').insertAdjacentHTML('afterbegin',backBar());
 }
 fixMessyNames();
 restoreLogin();
@@ -3605,6 +3625,12 @@ function autoRefresh(){
   Object.keys(ROOM_WATCH).forEach(fireWatch);
 }
 setInterval(autoRefresh,60000);
+// 당겨서 새로고침: 페이지를 다시 열지 않고 서버 데이터만 다시 받아요 (깜박임 없음). 새 버전이 있으면 그때만 다시 열려요
+function softRefresh(){
+  if(CLOUD_URL){try{ROOM_ES&&ROOM_ES.close();}catch(e){}ROOM_ES=null;ROOM_ES_READY=false;openRoomStream();Object.keys(ROOM_WATCH).forEach(fireWatch);}
+  refreshClub();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  render();
+}
 
 /* ---------- 앱 설치 (오프라인 지원) ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
@@ -3630,7 +3656,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||window.scrollY>0||blocked(e.target)){y0=null;return;}y0=e.touches[0].clientY;dy=0;},{passive:true});
   addEventListener('touchmove',e=>{if(y0==null)return;dy=(e.touches[0].clientY-y0)*0.5;if(dy<=0||window.scrollY>0){el.style.opacity=0;return;}set(dy);if(e.cancelable)e.preventDefault();},{passive:false});
   addEventListener('touchend',()=>{if(y0==null)return;y0=null;
-    if(dy>=T){busy=true;el.classList.add('spin');el.querySelector('.ptr-t').textContent='새로고침 중…';setTimeout(()=>location.reload(),150);}
+    if(dy>=T){busy=true;el.classList.add('spin');el.querySelector('.ptr-t').textContent='새로고침 중…';setTimeout(()=>{try{softRefresh();}catch(e){location.reload();return;}setTimeout(()=>{busy=false;el.classList.remove('spin');el.style.transition='transform .2s,opacity .2s';set(0);setTimeout(()=>el.style.transition='',220);},700);},150);}
     else{el.style.transition='transform .2s,opacity .2s';set(0);setTimeout(()=>el.style.transition='',220);}dy=0;});
 })();
 </script>
