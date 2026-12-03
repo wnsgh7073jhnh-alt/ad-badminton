@@ -458,6 +458,7 @@ table th{font-weight:600}
 .ck-me .ck-t{color:var(--sub);font-size:14px;margin-right:auto}
 .ck-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,calc(50% - 7px)),1fr));gap:6px 14px;margin-top:12px;font-size:14px}
 .ck-item{display:flex;align-items:center;min-width:0}.ck-item.me{font-weight:800}
+.ck-list .ck-n{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:0}.ck-list .ck-n .rtag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0 0 0 3px;padding:1px 5px;font-size:10.5px}.ck-list .ck-n .emt{flex:none}.ck-list .ck-m{gap:3px;padding-left:4px}
 .gtag{display:inline-block;margin-left:4px;font-size:10px;font-weight:700;color:#8a6a1f;border:1px solid #d9c38f;border-radius:3px;padding:0 4px;vertical-align:1px;white-space:nowrap;background:#fffaf0}
 .pick.on .gtag{background:transparent;color:var(--cream);border-color:rgba(243,234,219,.6)}
 .pick{border-radius:6px}.pick.on .lv{color:var(--cream)!important;border-color:rgba(243,234,219,.6)}.pick.on .gx{color:var(--cream);border-color:rgba(243,234,219,.6)}
@@ -785,7 +786,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v96';
+const APP_VER='v97';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
