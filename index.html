@@ -869,7 +869,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v110';
+const APP_VER='v111';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1277,11 +1277,12 @@ function openPostForm(){UI.postFormOpen=true;UI.pdT=UI.pdB=null;if(!UI.postEdit)
 function closePostForm(){UI.pdT=UI.pdB=null;UI.postFormOpen=false;UI.postEdit=null;UI.postPinNew=false;render();}
 function editPost(id){UI.postEdit=id;UI.pdT=UI.pdB=null;{const x=POSTS.find(y=>y.id===id);UI.postImgs=x&&x.imgs?x.imgs.map(y=>({...y})):[];}UI.postFormOpen=true;render();const b=$('postB');if(b)autoGrow(b);const f=$('postForm');if(f)f.scrollIntoView({block:'start'});const el=$('postT');if(el)el.focus({preventScroll:true});}
 /* ---------- 홈 (밴드처럼): 회원 누구나 글·사진·투표·댓글 ----------
-   글·투표·댓글은 rooms/<모임>/feed 에, 사진은 media/<모임>/<id> 에 따로 저장해요
+   글·투표·댓글은 rooms/<모임>/feed 에, 사진은 rooms/<모임>-media/<id> 에 따로 저장해요
    (사진을 모임 실시간 연결에 넣으면 앱을 열 때마다 모든 사진을 받게 돼서 따로 둬요). 사진은 올리기 전에 이 기기에서 줄여요(긴 쪽 1600px). */
 let FEED={};const IMG={};const IMG_WAIT={};
 const FEED_URL=p=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/feed${p||''}.json`;
-const MEDIA_URL=p=>`${CLOUD_URL.replace(/\/$/,'')}/media/${ROOM}${p||''}.json`;
+// 사진은 실시간 연결(rooms/<모임>)과 다른 칸(rooms/<모임>-media)에 둬서, 앱을 열 때 사진까지 한꺼번에 받지 않아요
+const MEDIA_URL=p=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}-media${p||''}.json`;
 const FEEDSEEN=CLUB.keyPrefix+'feed-seen';
 const myName=()=>ME?dn(ME.n):(UI.admin?'운영진':'');
 const vKey=n=>{let h=2166136261;const t=String(n);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return 'v'+(h>>>0).toString(36);};
