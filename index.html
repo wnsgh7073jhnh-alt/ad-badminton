@@ -547,7 +547,7 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 .main-tabs button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .main-tabs button.on{background:var(--card);color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 @media(max-width:400px){.main-tabs button{font-size:14px;gap:5px;padding:10px 4px}.main-tabs button svg{width:16px;height:16px}}
-.people-cols{align-items:start}.prow.mg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.prow.mg .pname{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.prow.mg .pn-main{font-weight:800}.prow.mg .pn-games{font-size:12px}.prow.mg .pctl{margin:0}.prow.mg .pbtns{display:flex;gap:6px;margin-left:auto}.prow.mg .pedit{flex-basis:100%;display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:8px;background:var(--soft);border:1px dashed var(--line)}.prow.mg .pedit .pctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.people-cols{align-items:stretch}.people-cols>.col{display:flex;flex-direction:column}.people-cols>.col>.card{margin:0 0 14px}.people-cols>.col>.card:last-child{flex:1;margin-bottom:0}.prow.mg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.prow.mg .pname{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.prow.mg .pn-main{font-weight:800}.prow.mg .pn-games{font-size:12px}.prow.mg .pctl{margin:0}.prow.mg .pbtns{display:flex;gap:6px;margin-left:auto}.prow.mg .pedit{flex-basis:100%;display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:8px;background:var(--soft);border:1px dashed var(--line)}.prow.mg .pedit .pctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 @media(min-width:760px){.mg-list{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}}.people-cols>.card{margin:0}
 .prep-sum a{color:var(--navy2);font-weight:800;text-decoration:underline;cursor:pointer}
 .admin-tabs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px;margin:12px 0}
@@ -824,7 +824,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v108';
+const APP_VER='v109';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -2759,7 +2759,7 @@ function attendHtml(){
   ${setupStatsHtml()}
   <div class="info${attendList().length&&attendList().length<4?' warn':''}" id="info">${esc(infoText())}</div>
   ${UI.admin&&L.length?`<div class="btns">${feat('paid')?'<button class="ghost danger small" onclick="resetPaid()">입금 체크 초기화 (다음 운동용)</button>':''}<button class="ghost danger small" onclick="resetAttend()">오늘 참석 인원 초기화</button></div>`:''}
-  </div>
+  </div><!--split-->
   <div class="card">
   <div class="attendee-head"><h2>선수 목록에서 선택</h2>${L.length?'<button class="ghost small" onclick="attendClear()">명단 비우기</button>':''}</div>
   <input type="search" placeholder="이름 검색" value="${esc(UI.q||'')}" oninput="setQuery(this.value)" style="margin-bottom:10px">
@@ -2826,7 +2826,8 @@ function renderSetup(){return renderSetupPeople()+renderSetupGame();}
 // 인원 관리 탭: 오늘 참석자 명단 + 선수 목록에서 선택 (PC에서는 나란히)
 function renderSetupPeople(){
   // 선수 등록 · 관리는 '설정 → 고정 멤버'에서, 게스트는 여기서 (자리 바꿈)
-  return `<div class="cols people-cols" id="setupLeft">${attendHtml()}</div>${UI.admin?guestCardHtml():''}`;
+  const [a,b]=attendHtml().split('<!--split-->');
+  return `<div class="cols people-cols" id="setupLeft"><div class="col">${a}</div><div class="col pc-right">${b||''}${UI.admin?guestCardHtml():''}</div></div>`;
 }
 // 경기 운영 탭(모임 시작 전): 경기 방식 + 시작 버튼
 function renderSetupGame(){
