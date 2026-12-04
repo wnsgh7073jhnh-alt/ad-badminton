@@ -631,6 +631,7 @@ const CLUBS={
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
     features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false,raffle:true},
+    gamePoint:25, // 25점 게임: 한쪽이 25점이 되어야 게임을 끝낼 수 있어요
     courtAd:'TECHNIST', // 후원사 이름: 코트 그림 양 끝(엔드 바닥)에 표시
     courtAdLogo:true, // 후원사 로고 그림으로 표시 (글자 대신)
     courtFloor:['#0f4f8f','#082e57'],
@@ -823,7 +824,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v107';
+const APP_VER='v108';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -2024,6 +2025,13 @@ function checkScores(T,sc){
     if(!hasVal(v))return `${t}번 팀 점수를 입력해 주세요.`;
     if(!Number.isInteger(v)||v<0||v>25)return `${t}번 팀 점수는 0~25 사이의 정수로 입력해 주세요.`;
   }
+  for(let t=1;t<T;t+=2){const e=gameEndErr(sc[t],sc[t+1]);if(e)return `${t}번 vs ${t+1}번 팀: ${e}`;}
+  return null;
+}
+// 몇 점 게임인지 정해진 모임(WAVE 25점): 한쪽이 그 점수가 되어야 끝낼 수 있어요
+function gameEndErr(a,b){
+  const gp=CLUB.gamePoint;if(!gp)return null;
+  if(Math.max(a,b)!==gp||a===b)return `${gp}점 게임이에요. 한쪽이 ${gp}점이 되어야 끝낼 수 있어요. (지금 ${a} : ${b})`;
   return null;
 }
 
@@ -2698,7 +2706,7 @@ function infoText(){
 function pickChipsHtml(){
   const q=(UI.q||'').trim(),L=attendList();
   const list=members().filter(n=>!q||n.includes(q));
-  if(!members().length)return `<div class="preview-empty">등록된 선수가 없어요. 위의 '선수 등록' 탭에서 먼저 선수를 등록해 주세요.</div>`;
+  if(!members().length)return `<div class="preview-empty">등록된 선수가 없어요. '설정 → 선수 등록 · 관리'에서 먼저 선수를 등록해 주세요.</div>`;
   if(!list.length)return `<div class="preview-empty">'${esc(q)}' 이름의 선수가 없어요.</div>`;
   return list.map(n=>{const on=L.includes(n);return `<button type="button" class="pick${on?' on':''}" onclick="toggleAttend(${esc(JSON.stringify(n))})">${on?`<b>${L.indexOf(n)+1}</b>`:'<b class="pk-plus">＋</b>'}<span class="pk-n">${esc(n)}${nameTag(n)}</span>${lvBadge(n,0,1)}</button>`;}).join('');
 }
@@ -2756,7 +2764,7 @@ function attendHtml(){
   <div class="attendee-head"><h2>선수 목록에서 선택</h2>${L.length?'<button class="ghost small" onclick="attendClear()">명단 비우기</button>':''}</div>
   <input type="search" placeholder="이름 검색" value="${esc(UI.q||'')}" oninput="setQuery(this.value)" style="margin-bottom:10px">
   <div class="chips" id="pickChips">${pickChipsHtml()}</div>
-  <div class="input-hint">누르면 참석, 한 번 더 누르면 빠져요. 새 사람은 '선수 등록' 탭에서 먼저 등록해 주세요.</div>
+  <div class="input-hint">누르면 참석, 한 번 더 누르면 빠져요. 새 고정 멤버는 '설정 → 선수 등록 · 관리'에서, 게스트는 아래 게스트 칸에서 등록해 주세요.</div>
   </div>`;
 }
 function membersHtml(){
@@ -2817,9 +2825,8 @@ function previewInfo(){}
 function renderSetup(){return renderSetupPeople()+renderSetupGame();}
 // 인원 관리 탭: 오늘 참석자 명단 + 선수 목록에서 선택 (PC에서는 나란히)
 function renderSetupPeople(){
-  const tab=UI.setupTab==='members'?'members':'attend';
-  return `<div class="tabs"><button class="${tab==='attend'?'on':''}" onclick="setupTab('attend')">오늘 참석자 명단 <span>${attendList().length}</span></button><button class="${tab==='members'?'on':''}" onclick="setupTab('members')">선수 등록 · 관리 <span>${members().filter(isFixed).length}</span></button></div>
-  <div class="${tab==='attend'?'cols people-cols':''}" id="setupLeft">${setupLeftHtml()}</div>`;
+  // 선수 등록 · 관리는 '설정 → 고정 멤버'에서, 게스트는 여기서 (자리 바꿈)
+  return `<div class="cols people-cols" id="setupLeft">${attendHtml()}</div>${UI.admin?guestCardHtml():''}`;
 }
 // 경기 운영 탭(모임 시작 전): 경기 방식 + 시작 버튼
 function renderSetupGame(){
@@ -3025,16 +3032,18 @@ function flowFinish(k){
   const c=S.current,g=c&&c.courts[k];if(!g)return;
   if(hasVal(g.scores[1])&&hasVal(g.scores[2])){
     for(const sd of [1,2]){const v=g.scores[sd];if(!Number.isInteger(v)||v<0||v>25){alert(`${courtName(k)} 점수는 0~25 사이의 정수로 입력해 주세요.`);return;}}
+    {const e=gameEndErr(g.scores[1],g.scores[2]);if(e){alert(`${courtName(k)}: ${e}`);return;}}
     flowEnd(k,g.scores[1],g.scores[2]);return;}
   const sc=askScore(courtName(k),g);if(sc===false)return;
   flowEnd(k,sc?sc[0]:'',sc?sc[1]:'');
 }
 function askScore(name,g){
   const lab=g&&g.tm?'A팀-B팀':'왼쪽-오른쪽';
-  const v=prompt(`${name} 게임 종료\n점수를 ${lab} 순서로 입력하세요 (예: 21-15)\n비워 두고 확인을 누르면 점수 없이 끝내요`,'');
+  const v=prompt(`${name} 게임 종료\n점수를 ${lab} 순서로 입력하세요 (예: ${CLUB.gamePoint?CLUB.gamePoint+'-15':'21-15'})\n비워 두고 확인을 누르면 점수 없이 끝내요`,'');
   if(v==null)return false;
   if(!v.trim())return null;
   const sc=parseScore(v);if(!sc){alert('점수는 21-15 처럼 입력해 주세요 (0~25).');return false;}
+  const e=gameEndErr(sc[0],sc[1]);if(e){alert(e);return false;}
   return sc;
 }
 // 진행 현황(위쪽 코트 그림)의 '게임 종료' 버튼: 진행 기기면 바로, 다른 관리자 기기면 진행 기기에 요청
@@ -3494,12 +3503,12 @@ function renderAdmin(){
   ${adminTabs(fixedN)}${adminBody(today,others)}`;
 }
 function adminTabs(fixedN){
-  const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`고정 멤버 <span>${fixedN}</span>`],['guest','게스트'],['notice','공지 · 안내'],['data','백업']];
-  const cur=UI.adminTab||(feat('paid')?'pay':'members');
+  const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`선수 등록 · 관리 <span>${fixedN}</span>`],['notice','공지 · 안내'],['data','백업']];
+  let cur=UI.adminTab||(feat('paid')?'pay':'members');if(cur==='guest')cur='members';
   return `<div class="tabs admin-tabs n${T.length}" style="--n:${T.length}">${T.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="UI.adminTab='${k}';UI.memOpen=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>`;
 }
 function adminBody(today,others){
-  const t=UI.adminTab||(feat('paid')?'pay':'members');
+  let t=UI.adminTab||(feat('paid')?'pay':'members');if(t==='guest')t='members';
   if(t==='members')return `<div class="admin-one">${membersHtml()}</div>`;
   if(t==='guest')return `<div class="admin-one">${guestCardHtml()}</div>`;
   if(t==='notice')return `<div class="admin-one">${topNoticeAdminHtml()}${noticeCardHtml()}${hostCardHtml()}</div>`;
@@ -3577,7 +3586,7 @@ function render(){
   else if(S.phase==='play'){
     const t=mainTab(),d=mainLiveData();
     // 게임이 시작되면 경기 진행(점수·게임 종료·대기 코트)은 실시간 코트 탭에서 코트 그림과 함께 해요
-    if(t==='people')h=`<div class="main-live">${liveSection(d,false,true)}</div><div class="stack">${checkinCardHtml()}${renderManage()}${payCardHtml(active(),'오늘 입금 확인')}</div>`;
+    if(t==='people')h=`<div class="main-live">${liveSection(d,false,true)}</div><div class="stack">${checkinCardHtml()}${renderManage()}${guestCardHtml()}${payCardHtml(active(),'오늘 입금 확인')}</div>`;
     else{const left=(UI.editIdx!=null&&S.rounds[UI.editIdx])?renderEdit():(S.current?renderRound():renderBetween());
       h=`<div class="main-live">${liveSection(d,false)}</div><div class="stack">${left}${cols(renderLiveRank(),renderBoard())}</div>`;}
     tabsH=mainTabsHtml();
