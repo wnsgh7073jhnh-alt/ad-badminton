@@ -519,6 +519,19 @@ input,select,textarea{border-radius:6px!important}
 .ff{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px!important;margin:6px 0;background:#fff!important;border:1px solid var(--line)!important;border-radius:8px}
 .ff-ic{font-size:20px}.ff-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text)}.ff-n small{display:block;color:var(--sub);font-weight:500}.ff-dl{color:var(--navy);font-weight:800;font-size:13px}
 .tag-l{color:#1a7fd0;font-weight:700;cursor:pointer}
+
+.fd-bar{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px}
+.fd-bar select{width:auto!important;min-width:0!important;flex:none;background:transparent!important;border:0!important;color:#fff;font-weight:800;font-size:15px;padding:6px 22px 6px 2px;margin:0;box-shadow:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 2px center!important;background-size:14px!important}
+.fd-bar select option{color:#000}
+.fd-vw{display:flex;gap:2px}.fd-vw button{background:none!important;border:0!important;padding:6px;box-shadow:none;color:rgba(255,255,255,.45)!important}.fd-vw button.on{color:#fff!important}
+.fd-vw svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fd-vw button:first-child svg{fill:currentColor;stroke:none}
+.fr-wrap{padding:0!important;overflow:hidden}
+.fr{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.fr:last-child{border-bottom:0}.fr:active{background:var(--soft)}
+.fr-m{flex:1;min-width:0}.fr-t{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-s{color:var(--sub);font-size:14px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fr-i{color:var(--sub);font-size:12.5px;margin-top:6px}.fr-i b{color:var(--text);font-weight:700}.fr-i .fr-c{color:#e2453c}
+.fr-th{width:64px;height:64px;border-radius:8px;overflow:hidden;flex:none;background:#eef2f6}.fr-th img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto!important}
+.fr-open{border-bottom:1px solid var(--line)}.fr-open>.card{box-shadow:none;border:0;margin:0;border-radius:0}.fr-fold{display:block;width:100%;background:var(--soft)!important;border:0!important;color:var(--sub);font-weight:700;padding:10px;border-radius:0}
 /* ---------- 코트 그림 v98: 정식 대회 코트처럼 (바깥 바닥 + 코트 매트 + 엔드 광고) ---------- */
 .bcourt{position:relative;--E:calc(var(--court-w,520px)*.024);--P:calc(var(--court-w,520px)*.022);--bl:max(2px,calc(var(--court-w,520px)*.0045));
   aspect-ratio:2.0948;padding:var(--P) var(--E);border:0;border-radius:6px;
@@ -914,7 +927,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v112';
+const APP_VER='v113';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1506,10 +1519,29 @@ function renderHome(){
     ${UI.stPick?`<div class="st-pick">${STICKERS.map(e=>`<button type="button" onclick="UI.fdSticker='${e}';UI.stPick=false;render()">${e}</button>`).join('')}</div>`:''}
     <div class="tbar">${tools}</div>
     <div class="fd-ff">${UI.admin?`<label class="chk"><input type="checkbox" id="fdPin" ${P&&P.pin?'checked':''}> 맨 위에 고정</label>`:'<span></span>'}<button class="primary fd-go" onclick="feedSave()">${P?'수정 완료':'게시'}</button></div></div>`;
-  const q=UI.fdQ||'',all=feedList(),L=all.filter(p=>feedMatch(p,q));
-  const posts=L.length?L.map(postHtml).join(''):`<div class="card"><p class="sub">${q?`'${esc(q)}' 검색 결과가 없어요.`:'아직 올라온 글이 없어요. 첫 글을 남겨 보세요!'}</p></div>`;
+  const q=UI.fdQ||'',all=feedList(),srt=fdPrefGet('fdSort','new'),mode=fdPrefGet('fdMode','card');
+  const L=all.filter(p=>feedMatch(p,q));if(srt==='act')L.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||lastAct(b)-lastAct(a));
+  const bar=`<div class="fd-bar"><select onchange="fdPref('fdSort',this.value)"><option value="new"${srt==='new'?' selected':''}>최신순</option><option value="act"${srt==='act'?' selected':''}>최근 활동순</option></select>
+    <span class="fd-vw"><button type="button" title="크게 보기" class="${mode==='card'?'on':''}" onclick="UI.fdExp=null;fdPref('fdMode','card')">${IC_V.card}</button><button type="button" title="간략하게 보기" class="${mode==='list'?'on':''}" onclick="UI.fdExp=null;fdPref('fdMode','list')">${IC_V.list}</button></span></div>`;
+  const posts=L.length?(mode==='list'?`<div class="card fr-wrap">${L.map(p=>UI.fdExp===p.id?`<div class="fr-open">${postHtml(p)}<button type="button" class="fr-fold" onclick="UI.fdExp=null;render()">접기 ▲</button></div>`:postRow(p)).join('')}</div>`:L.map(postHtml).join('')):`<div class="card"><p class="sub">${q?`'${esc(q)}' 검색 결과가 없어요.`:'아직 올라온 글이 없어요. 첫 글을 남겨 보세요!'}</p></div>`;
   return `<div class="home-wrap"><div class="fd-search">${IC_T.search}<input type="search" placeholder="글 내용, #태그, @작성자 검색" value="${esc(q)}" oninput="UI.fdQ=this.value;clearTimeout(window.__fq);window.__fq=setTimeout(render,250)">${q?`<button type="button" onclick="UI.fdQ='';render()">✕</button>`:''}</div>
-    ${q?`<p class="fd-qn">검색 결과 ${L.length}개</p>`:''}${q?'':form}${posts}</div>`;
+    ${q?`<p class="fd-qn">검색 결과 ${L.length}개</p>`:''}${q?'':form}${all.length?bar:''}${posts}</div>`;
+}
+
+const lastAct=p=>Math.max(p.at||0,p.ed||0,...Object.values(p.c||{}).map(c=>(c&&c.at)||0));
+function fdPref(k,v){UI[k]=v;try{localStorage.setItem('fd_'+k,v);}catch(e){}render();}
+function fdPrefGet(k,d){if(UI[k]==null){let v=null;try{v=localStorage.getItem('fd_'+k);}catch(e){}UI[k]=v||d;}return UI[k];}
+const IC_V={card:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="6" rx="1.5"/><rect x="4" y="13" width="16" height="6" rx="1.5"/></svg>',list:'<svg viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h11M19 6h1M19 12h1M19 18h1"/></svg>'};
+function postRow(p){
+  const first=(p.t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const title=first[0]||(p.poll?'투표: '+p.poll.q:p.ev?'일정: '+(p.ev.t||''):p.st?p.st:(p.imgs||[]).length?'사진':(p.vids||[]).length?'동영상':(p.files||[]).length?'파일: '+p.files[0].name:'');
+  const th=(p.imgs||[])[0]||((p.vids||[])[0]&&p.vids[0].w?p.vids[0]:null);
+  const cn=Object.keys(p.c||{}).length;
+  const tags=[(p.imgs||[]).length?'📷 '+p.imgs.length:'',(p.vids||[]).length?'🎬':'',p.poll?'📊 투표':'',p.ev?'📅 '+evText(p.ev).split(' (')[0]:'',(p.files||[]).length?'📎':''].filter(Boolean).join(' · ');
+  return `<div class="fr" onclick="UI.fdExp='${p.id}';render();setTimeout(()=>{const e=$('fd-${p.id}');if(e)e.scrollIntoView({block:'start'})},0)">
+    <div class="fr-m"><div class="fr-t">${p.pin?'<span class="pin">고정</span> ':''}${esc(title)}</div>${first[1]?`<div class="fr-s">${esc(first.slice(1).join(' '))}</div>`:''}
+    <div class="fr-i"><b>${esc(p.by||'')}</b> · ${fmtFull(p.at)}${cn?` · 댓글 <b class="fr-c">${cn}</b>`:''}${tags?` · ${tags}`:''}</div></div>
+    ${th?`<div class="fr-th">${imgTag(th,'t')}</div>`:''}</div>`;
 }
 function postHtml(p){
   const me=myName(),mine=p.by&&p.by===me,can=mine||UI.admin;
