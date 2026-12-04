@@ -756,7 +756,7 @@ const FB_DB='https://ad-badminton-cfc3b-default-rtdb.asia-southeast1.firebasedat
 const CLUB_CODE=((new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''))||'addiction';
 const CLUB_CACHEKEY='club-settings-v1:'+CLUB_CODE;
 // 서버 설정에서 받아들이는 항목 (서버 경로·저장 이름·해시 값은 코드에서만 정해요)
-const CLUB_FIELDS=['name','fullName','sub','logo','features','femaleOffset','levels','roles','adminId','adminPwHash','adminEnabled','adminRev','expiresAt','status','contact'];
+const CLUB_FIELDS=['name','fullName','sub','subOff','logo','features','femaleOffset','levels','roles','adminId','adminPwHash','adminEnabled','adminRev','expiresAt','status','contact'];
 let CLUB_SERVER=null;try{CLUB_SERVER=JSON.parse(localStorage.getItem(CLUB_CACHEKEY)||'null');}catch(e){}
 function clubTemplate(code){const a=CLUBS.addiction,w=CLUBS.wave;return{...a,themeColor:w.themeColor,theme:{...w.theme},courtFloor:w.courtFloor,code,name:code.toUpperCase(),fullName:code.toUpperCase(),sub:'BADMINTON CLUB',logo:'icon-192.png',css:w.css,room:'club-'+code,hashSalt:'club-'+code,keyPrefix:'club-'+code+'-',features:{...a.features}};}
 if(!CLUBS[CLUB_CODE]&&!CLUB_SERVER){
@@ -769,7 +769,8 @@ if(!CLUBS[CLUB_CODE]&&!CLUB_SERVER){
   throw new Error('club settings loading');
 }
 const CLUB=(()=>{const b=CLUBS[CLUB_CODE]||clubTemplate(CLUB_CODE),c={...b};const v=CLUB_SERVER||{};
-  CLUB_FIELDS.forEach(k=>{if(v[k]==null||(v[k]===''&&k!=='sub'))return;if(['theme','features','defaults'].includes(k))c[k]={...(b[k]||{}),...v[k]};else c[k]=v[k];});
+  CLUB_FIELDS.forEach(k=>{if(v[k]==null||v[k]==='')return;if(['theme','features','defaults'].includes(k))c[k]={...(b[k]||{}),...v[k]};else c[k]=v[k];});
+  if(v.subOff)c.sub=''; // 운영자 사이트에서 작은 글씨를 비움
   if(!CLUBS[CLUB_CODE]&&!v.logo){ // 로고를 아직 안 올린 새 모임: 이름 첫 글자로 임시 로고
     const ch=(c.name||CLUB_CODE).trim().charAt(0).toUpperCase().replace(/[<>&"']/g,''),bg=(c.theme&&c.theme['--bg'])||c.themeColor||'#1f4e8c';
     c.logo='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="${bg}"/><text x="50" y="66" font-size="52" font-family="Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${ch}</text></svg>`);}
@@ -930,7 +931,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v118';
+const APP_VER='v119';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{

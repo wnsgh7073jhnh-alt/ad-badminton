@@ -186,12 +186,12 @@ function openClub(code){
     <div><label>모임 코드</label><input value="${esc(code)}" disabled></div>
     <div><label>모임 이름 (짧게, 화면 위)</label><input id="f_name" value="${esc(s.name||b.name||code.toUpperCase())}"></div>
     <div><label>전체 이름 (로그인 화면)</label><input id="f_full" value="${esc(s.fullName||b.fullName||'')}"></div>
-    <div><label>작은 글씨 (이름 아래)</label><input id="f_sub" value="${esc(s.sub!=null?s.sub:(b.sub||'BADMINTON CLUB'))}"></div>
+    <div><label>작은 글씨 (이름 아래)</label><input id="f_sub" value="${esc(s.subOff?'':(s.sub||b.sub||'BADMINTON CLUB'))}"></div>
    </div>
    <label>로고 (정사각형 추천, 자동으로 줄여서 저장)</label>
    <div class="row"><img class="logo-prev" id="f_logo_prev" src="${esc(s.logo||b.logo||'icon-192.png')}" alt=""><input type="file" accept="image/*" id="f_logo" onchange="pickLogo(this)" style="max-width:260px"></div>
    <label>미리보기</label><div class="preview" id="pv"><img id="pv_img" alt=""><div><b id="pv_name"></b><div style="font-size:12px;opacity:.8" id="pv_sub"></div></div></div>
-   <p class="sub" style="margin-top:8px">고치고 칸 밖을 누르면 바로 저장돼요. 모임 앱에는 1분 안에(또는 다시 열 때) 바뀌어요. 작은 글씨를 비우면 앱에서도 안 보여요.</p><div class="msg" id="infoMsg"></div>
+   <p class="sub" style="margin-top:8px">고치면 바로 저장돼요. 모임 앱에는 1분 안에(또는 다시 열 때) 바뀌어요. 작은 글씨를 비우면 앱에서도 안 보여요.</p><div class="msg" id="infoMsg"></div>
   </div>
   <div class="card"><h2>기능 켜고 끄기</h2><p class="sub">새 기능은 모든 모임에 들어가지만 기본은 꺼져 있고, 여기서 켠 모임만 써요. 체크하면 바로 저장돼요. "준비 중"은 아직 앱에 연결 전이라 켜고 꺼도 화면이 그대로예요.</p>
    <div class="feats">${FEATURES.map(([k,l,ready])=>`<label><input type="checkbox" id="ft_${k}" onchange="saveFeat('${k}',this)"${(feats[k]!==undefined?feats[k]:k==='femaleAdj'?s.femaleOffset!==0:FEAT_DEFAULT_OFF[k]?FEAT_DEFAULT_OFF[k].includes(code):(BUILTIN[code]||!c.settings?true:false))?' checked':''}> ${esc(l)}${ready?'':' <span class="sub">(준비 중)</span>'}</label>`).join('')}</div><div class="msg" id="featMsg"></div>
@@ -225,18 +225,22 @@ function openClub(code){
   prev();renderBill();
   ['f_name','f_full','f_sub','f_aid','f_aen','f_st','f_exp','f_contact'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',autoSave);});
   ['f_name','f_sub'].forEach(id=>$(id).addEventListener('input',prev));
+  // 글자 칸은 칸 밖을 누르지 않아도, 입력을 멈추면 1초 뒤 저장돼요
+  ['f_name','f_full','f_sub','f_aid','f_contact'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>autoSave(1000));});
 }
 // 기본 정보·관리자·이용 기간은 칸을 고치면 바로 저장해요 (비밀번호만 '저장' 버튼으로)
 let AUTO_T=null;
-function autoSave(){clearTimeout(AUTO_T);AUTO_T=setTimeout(async()=>{const m=$('infoMsg');if(m){m.className='msg';m.textContent='저장 중…';}
+function autoSave(ms){clearTimeout(AUTO_T);AUTO_T=setTimeout(async()=>{const m=$('infoMsg');if(m){m.className='msg';m.textContent='저장 중…';}
   try{const s=collect(true);await db.ref('clubs/'+CUR+'/settings').set(s);CLUBS[CUR].settings=s;NEWLOGO=null;if(m){m.className='msg ok';m.textContent='저장했어요. 모임 앱에는 1분 안에(또는 다시 열 때) 바뀌어요.';}}
-  catch(e){if(m){m.className='msg err';m.textContent=explain(e);}else alert(explain(e));}},300);}
+  catch(e){if(m){m.className='msg err';m.textContent=explain(e);}else alert(explain(e));}},typeof ms==='number'?ms:300);}
 let NEWLOGO=null;
 function pickLogo(inp){const f=inp.files&&inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);const sc=Math.min(N/img.width,N/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(N-w)/2,(N-h)/2,w,h);NEWLOGO=cv.toDataURL('image/png');$('f_logo_prev').src=NEWLOGO;prev();autoSave();URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);}
 function prev(){const bg=(BUILTIN[CUR]&&BUILTIN[CUR].bg)||'#0b5394';$('pv').style.background=bg;$('pv_img').src=$('f_logo_prev').src;$('pv_name').textContent=$('f_name').value;$('pv_sub').textContent=$('f_sub').value;}
 function collect(noPw){
   const code=CUR,c=CLUBS[code],s={...(c.settings||{})};
   s.name=$('f_name').value.trim()||code.toUpperCase();s.fullName=$('f_full').value.trim()||s.name;s.sub=$('f_sub').value.trim();
+  // 서버(Firebase)는 빈 글자를 저장하지 않아서, 비웠다는 표시(subOff)를 따로 남겨요
+  if(s.sub){delete s.subOff;}else{delete s.sub;s.subOff=true;}
   // 색은 앱 코드에서 정해요 (운영자 사이트에서 바꾸지 않음): 예전에 저장된 색 값은 지워요
   delete s.tone;delete s.themeColor;delete s.theme;
   if(NEWLOGO)s.logo=NEWLOGO;
@@ -250,7 +254,7 @@ function collect(noPw){
   s.contact=$('f_contact').value.trim();
   s.updatedAt=Date.now();
   if(BUILTIN[code]&&!c.settings&&!NEWLOGO)delete s.logo; // 기본 모임은 로고를 안 바꿨으면 앱 로고 그대로
-  Object.keys(s).forEach(k=>{if(s[k]===null||(s[k]===''&&k!=='sub'))delete s[k];});
+  Object.keys(s).forEach(k=>{if(s[k]===null||s[k]==='')delete s[k];});
   return s;
 }
 async function save(){const m=$('saveMsg');m.className='msg';m.textContent='저장 중…';
