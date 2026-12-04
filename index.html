@@ -851,7 +851,7 @@ const UI={mpass:false,admin:false,setupTab:'attend',q:'',view:'main',histIdx:nul
 function newId(){return Date.now().toString(36)+randInt(1e6).toString(36);}
 function newState(){return{phase:'setup',players:[],info:{},courts:0,mode:'level',play:'auto',fOffset:0,exempt:CLUB.defaults.exempt.slice(),feeLow:CLUB.defaults.feeLow,feeHigh:CLUB.defaults.feeHigh,rounds:[],current:null,left:{},fq:[],id:newId(),date:Date.now()};}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof publishSoon==='function')publishSoon();try{publishToday();}catch(e){}try{pushConfig();}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}try{if(typeof pushGame==='function')pushGame();}catch(e){}if(typeof publishSoon==='function')publishSoon();try{publishToday();}catch(e){}try{pushConfig();}catch(e){}}
 function loadHistory(){try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
 function saveHistory(h){try{localStorage.setItem(HKEY,JSON.stringify(h));}catch(e){alert('기록 저장 공간이 부족해요. 백업 파일을 저장한 뒤 오래된 기록을 지워 주세요.');}}
 const $=id=>document.getElementById(id);
@@ -936,7 +936,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v122';
+const APP_VER='v123';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1782,7 +1782,82 @@ function subscribe(){
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{REMOTE=d;onRemote();}).catch(()=>{});
   refetch();roomWatch('live',refetch);
+  roomWatch('game',()=>pullGame());pullGame(true);
   openRoomStream();
+}
+/* ---------- 관리자 기기끼리 경기 상태 공유 ----------
+   경기 상태(S)를 서버 rooms/<방>/game 에 두고, 관리자로 로그인한 모든 기기가 같은 상태를 써요.
+   어느 기기에서 바꿔도(점수·추첨·저장·종료·리셋) 다른 관리자 기기에 바로 반영돼요. 회원 기기는 지금처럼 화면(live)만 봐요.
+   {rev:바뀐 횟수, at, by:기기, id:게임 id, s:상태(JSON 글자 그대로 — 서버가 빈 값을 지우지 않게)} */
+const GREVKEY=CLUB.keyPrefix+'game-rev-v1',GATKEY=CLUB.keyPrefix+'game-at-v1',GBASEKEY=CLUB.keyPrefix+'game-base-v1';
+const DEV_ID=(()=>{try{let d=localStorage.getItem('dev-id');if(!d){d=Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('dev-id',d);}return d;}catch(e){return 'x'+Math.random().toString(36).slice(2);}})();
+let GAME_REV=0,GAME_READY=false,GAME_APPLY=false,GAME_BASE=null,gPushT=null,gBusy=false;
+try{GAME_REV=+localStorage.getItem(GREVKEY)||0;GAME_BASE=localStorage.getItem(GBASEKEY);}catch(e){}
+const gameOn=()=>!!(CLOUD_URL&&UI.admin);
+const gameUrl=()=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/game.json`;
+function gameMark(rev,str){GAME_REV=rev;GAME_BASE=str;try{localStorage.setItem(GREVKEY,String(rev));localStorage.setItem(GBASEKEY,str);}catch(e){}}
+function adoptGame(g){
+  let ns;try{ns=JSON.parse(g.s);}catch(e){return;}if(!ns||typeof ns!=='object')return;
+  GAME_APPLY=true;
+  try{S=ns;try{localStorage.setItem(KEY,g.s);}catch(e){}gameMark(+g.rev||0,g.s);
+    if(UI.editIdx!=null&&!S.rounds[UI.editIdx])UI.editIdx=null;UI.swapSel=null;UI.freeSel=null;UI.fqSel=null;
+  }finally{GAME_APPLY=false;}
+  try{publishSoon(true);}catch(e){}render();
+}
+function pullGame(first){
+  if(!gameOn())return;
+  fetch(gameUrl(),{cache:'no-store'}).then(r=>r.json()).then(g=>{
+    if(g&&g.s&&(+g.rev||0)>GAME_REV){if(!gPushT&&!gBusy)adoptGame(g);}
+    else if(!g&&first){ // 서버에 아직 없으면: 진행 기기이거나 최근까지 경기하던 기기만 올려요
+      let at=0;try{at=+localStorage.getItem(GATKEY)||0;}catch(e){}
+      if(isHost()||(S.phase!=='setup'&&Date.now()-at<6*3600e3)){GAME_READY=true;pushGame(true);}
+    }
+    GAME_READY=true;
+  }).catch(()=>{});
+}
+// 같은 게임에서 동시에 다른 점수를 넣은 경우: 서버 상태에 내가 바꾼 점수만 얹어요
+function mergeGame(srv,base,mine){
+  try{
+    if(!srv||!base||srv.id!==mine.id||srv.phase!==mine.phase||(srv.rounds||[]).length!==(mine.rounds||[]).length)return null;
+    const sc=srv.current,mc=mine.current,bc=base.current;if(!sc||!mc||!bc)return null;
+    if(JSON.stringify(sc.assign)!==JSON.stringify(mc.assign)||JSON.stringify(bc.assign)!==JSON.stringify(mc.assign))return null;
+    const out=JSON.parse(JSON.stringify(srv));
+    Object.keys(mc.scores||{}).forEach(t=>{if((mc.scores||{})[t]!==(bc.scores||{})[t])out.current.scores[t]=mc.scores[t];});
+    if(mc.flow&&Array.isArray(mc.courts))mc.courts.forEach((g,k)=>{const b=(bc.courts||[])[k],o=(out.current.courts||[])[k];if(!g||!b||!o)return;[1,2].forEach(sd=>{if((g.scores||{})[sd]!==(b.scores||{})[sd])o.scores[sd]=g.scores[sd];});});
+    return out;
+  }catch(e){return null;}
+}
+function pushGame(now){
+  try{localStorage.setItem(GATKEY,String(Date.now()));}catch(e){}
+  if(!gameOn()||!GAME_READY||GAME_APPLY)return;
+  clearTimeout(gPushT);gPushT=setTimeout(async()=>{
+    gPushT=null;if(gBusy){pushGame();return;}gBusy=true;
+    try{
+      const g=await fetch(gameUrl(),{cache:'no-store'}).then(r=>r.json()).catch(()=>undefined);
+      if(g===undefined)return;
+      if(g&&g.s&&(+g.rev||0)>GAME_REV){ // 그사이 다른 기기가 바꿨어요
+        let srv=null;try{srv=JSON.parse(g.s);}catch(e){}
+        if(srv&&srv.id!==S.id&&(srv.date||0)>(S.date||0)){adoptGame(g);return;} // 이 기기 게임이 더 오래된 것
+        if(srv&&srv.id===S.id){let base=null;try{base=JSON.parse(GAME_BASE||'null');}catch(e){}
+          const m=mergeGame(srv,base,S);
+          if(m){S=m;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+          else if(JSON.stringify(base)===JSON.stringify(S)){adoptGame(g);return;}}
+      }
+      const str=JSON.stringify(S),rev=Math.max(GAME_REV,(g&&+g.rev)||0)+1,prevBase=GAME_BASE;
+      const r=await fetch(gameUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev,at:Date.now(),by:DEV_ID,id:S.id||'',s:str})});
+      if(!r.ok)return;gameMark(rev,str);
+      // 거의 같은 순간에 다른 기기도 저장했는지 확인: 내 것이 덮였으면 서버 상태에 내 변경을 다시 얹어 올려요
+      await new Promise(ok=>setTimeout(ok,250+Math.random()*350));
+      const v=await fetch(gameUrl(),{cache:'no-store'}).then(x=>x.json()).catch(()=>undefined);
+      if(v&&v.s&&(v.by!==DEV_ID||+v.rev!==rev)&&(+v.rev||0)>=rev){
+        let srv=null,base=null;try{srv=JSON.parse(v.s);base=JSON.parse(prevBase||'null');}catch(e){}
+        const m=mergeGame(srv,base,JSON.parse(str));
+        if(m&&JSON.stringify(m)!==v.s){S=m;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}gameMark(+v.rev,v.s);gBusy=false;pushGame(true);return;}
+        adoptGame(v);return;
+      }
+      render();
+    }catch(e){}finally{gBusy=false;}
+  },now?20:250);
 }
 // Firebase는 빈 값(null, 빈 배열)을 지워서 보내므로 모양을 다시 맞춰요
 function normRemote(d){
@@ -1905,7 +1980,6 @@ function liveFoot(d){
   const cs=d.courts||[],has=v=>v!=null&&v!=='';
   if(d.flow){
     const rd=cs.filter(c=>has((c.scores||[])[0])&&has((c.scores||[])[1]));
-    if(d.local&&S.current&&S.current.flow)return `<div class="lv-foot"><span>점수 자리를 누르면 입력해요 · 경기 종료는 아래 코트 순환 칸에서</span></div>`;
     return `<div class="lv-foot">${rd.length?rd.map(c=>`<button class="primary" onclick='liveEnd(${c.ck},${esc(JSON.stringify(c.name))},${esc(JSON.stringify(c.sig||''))})'>${esc(c.name)} 게임 종료</button>`).join(''):'<span>점수 자리를 누르면 입력해요 · 두 팀 점수를 넣으면 게임 종료 버튼이 나와요</span>'}</div>`;
   }
   const n=cs.length*2,f=cs.reduce((a,c)=>a+(has((c.scores||[])[0])?1:0)+(has((c.scores||[])[1])?1:0),0);
@@ -2004,7 +2078,7 @@ function openAdmin(){
 // 관리자 화면에서 나가도 관리자 권한은 유지돼요. 잠그려면 '잠그고 나가기'
 function lockAdmin(){UI.admin=false;UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
 function closeAdmin(){UI.view=loggedIn()?'main':'mlogin';render();window.scrollTo(0,0);}
-function adminOK(){UI.mpass=true;UI.admin=true;UI.view=feat('home')?'home':'main';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);}
+function adminOK(){UI.mpass=true;UI.admin=true;UI.view=feat('home')?'home':'main';UI.board=false;document.body.style.overflow='';render();window.scrollTo(0,0);try{pullGame(true);}catch(e){}}
 function adminToggle(){if(UI.admin)closeAdmin();else openAdmin();}
 const IDKEY=CLUB.keyPrefix+'adminid-v1';
 function savedAdminId(){try{return localStorage.getItem(IDKEY)||'';}catch(e){return '';}}
