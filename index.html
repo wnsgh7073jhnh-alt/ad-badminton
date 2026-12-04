@@ -9,14 +9,14 @@
    모임 목록은 아래 CLUBS와 같이 맞춰 주세요. */
 (function(){var c=((new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''))||'addiction';
 var M={addiction:{t:'ADDICTION',col:'#79133a',man:'manifest.json',ic:'icon-192.png',ap:'apple-touch-icon.png'},
-       wave:{t:'TEAM WAVE',col:'#0b5394',man:'manifest-wave.json',ic:'icon-wave-192.png',ap:'apple-touch-icon-wave.png'}};
+       wave:{t:'TEAM WAVE',col:'#1976d2',man:'manifest-wave.json',ic:'icon-wave-192.png',ap:'apple-touch-icon-wave.png'}};
 var m=M[c];var h='';
 if(m){h+='<title>'+m.t+'</title><meta name="theme-color" content="'+m.col+'"><link rel="manifest" href="'+m.man+'"><link rel="icon" type="image/png" sizes="192x192" href="'+m.ic+'"><link rel="apple-touch-icon" href="'+m.ap+'"><meta name="apple-mobile-web-app-title" content="'+m.t+'">';}
 // 운영자 사이트에서 만든 모임: 설치 정보 파일을 두지 않아서, 아이폰은 지금 주소(?c=코드) 그대로 홈 화면에 추가돼요
 else{h+='<title>배드민턴</title><meta name="theme-color" content="#1f4e8c"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="'+c.toUpperCase()+'">';}
 // 첫 화면부터 이 모임 색으로 (새로고침 때 다른 모임 색이 잠깐 보이는 깜박임 방지)
 var T=null;try{var cv=JSON.parse(localStorage.getItem('club-settings-v1:'+c)||'null');if(cv&&cv.theme&&cv.theme['--bg'])T=cv.theme;}catch(e){}
-if(!T&&c==='wave')T={'--bg':'#0b5394','--bg-deep':'#083b6b','--card':'#f8fbfe','--line':'#d4e3f1','--text':'#0f2236','--sub':'#5d7388','--navy':'#0b5394','--navy2':'#2f7fc1','--cream':'#e7f1fa','--soft':'#eef5fb'};
+if(!T&&c==='wave')T={'--bg':'#1976d2','--bg-deep':'#115aa8','--card':'#f9fcff','--line':'#d6e6f5','--text':'#0f2236','--sub':'#5b7189','--navy':'#1565c0','--navy2':'#42a5f5','--cream':'#e8f2fc','--soft':'#eef6fd'};
 if(T){var css='';for(var k in T)if(/^--[a-z0-9-]+$/.test(k)&&/^[#a-zA-Z0-9(),.\s%]+$/.test(String(T[k])))css+=k+':'+T[k]+';';h+='<style>html:root{'+css+'}html,body{background:'+(T['--bg']||'')+'}</style>';}
 document.write(h);})();
 </script>
@@ -447,6 +447,7 @@ input,select,textarea{border-radius:6px!important}
 .hsw button.dot::after{content:'';position:absolute;top:3px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff5a5a}
 @media(max-width:520px){.hsw{margin-left:8px}.hsw button{padding:7px 10px;font-size:13.5px;gap:4px}.hsw svg{width:15px;height:15px}}
 @media(max-width:520px){.brand:has(.hsw:not([hidden]))>div:not(.hsw){display:none}.hsw{margin-left:4px}.hsw button{padding:8px 14px}}
+@media(max-width:520px){.topbar:has(#topActions>:nth-child(4)) .hsw button span{display:none}.topbar:has(#topActions>:nth-child(4)) .hsw button{padding:8px 12px}}
 @media(max-width:360px){.hsw button span{display:none}.hsw button{padding:8px 12px}}
 .home-wrap{max-width:720px;margin:0 auto}
 .home-head{color:#fff;margin:4px 2px 12px}.home-head h2{margin:0;color:#fff;font-size:20px}.home-head .sub{color:rgba(255,255,255,.7)}
@@ -723,8 +724,8 @@ const CLUBS={
     code:'wave',
     name:'TEAM WAVE',fullName:'TEAM WAVE',sub:'BADMINTON CLUB',
     logo:'icon-wave-512.png',
-    themeColor:'#0b5394',
-    theme:{'--bg':'#0b5394','--bg-deep':'#083b6b','--card':'#f8fbfe','--line':'#d4e3f1','--text':'#0f2236','--sub':'#5d7388','--navy':'#0b5394','--navy2':'#2f7fc1','--cream':'#e7f1fa','--soft':'#eef5fb'},
+    themeColor:'#1976d2',
+    theme:{'--bg':'#1976d2','--bg-deep':'#115aa8','--card':'#f9fcff','--line':'#d6e6f5','--text':'#0f2236','--sub':'#5b7189','--navy':'#1565c0','--navy2':'#42a5f5','--cream':'#e8f2fc','--soft':'#eef6fd'},
     room:'team-wave',
     hashSalt:'team-wave',
     adminId:'TEAMWAVE',defaultPw:'1234',
@@ -737,10 +738,10 @@ const CLUBS={
     gamePoint:25, // 25점 게임: 한쪽이 25점이 되어야 게임을 끝낼 수 있어요
     courtAd:'TECHNIST', // 후원사 이름: 코트 그림 양 끝(엔드 바닥)에 표시
     courtAdLogo:true, // 후원사 로고 그림으로 표시 (글자 대신)
-    courtFloor:['#0f4f8f','#082e57'],
+    courtFloor:['#1a6cc4','#0e4a8a'],
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
-    css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}.topbar button.admin-on{background:#8fd0f7;border-color:#8fd0f7;color:#062c52}.notice-banner{background:linear-gradient(90deg,#e6f3fd,#cde7fa);color:#0a2c4e;border:1px solid #a9d2f2}.notice-banner .nb-ic{background:#0b5394;color:#fff}.bd-rest{background:#d4eafb;color:#0a2c4e}.rf-list li.new{background:#e3f1fc}.cswap-hint{background:#e6f3fd;border-color:#9cc9ee}.cpick.on{background:#cfe8fb;outline-color:#3d8fd6}.rf-prize{color:#0b5394}'
+    css:':root{--card:#f9fcff}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#0d3f78;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#0d3f78;color:#eef6fd}.bd-btn.on{color:#0d3f78}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}.topbar button.admin-on{background:#8fd0f7;border-color:#8fd0f7;color:#0d3f78}.notice-banner{background:linear-gradient(90deg,#e6f3fd,#cde7fa);color:#0f4785;border:1px solid #a9d2f2}.notice-banner .nb-ic{background:#1565c0;color:#fff}.bd-rest{background:#d4eafb;color:#0f4785}.rf-list li.new{background:#e3f1fc}.cswap-hint{background:#e6f3fd;border-color:#9cc9ee}.cpick.on{background:#cfe8fb;outline-color:#3d8fd6}.rf-prize{color:#1565c0}'
   }
 };
 // 후원사 로고(흰색, 투명 배경): 코트 양 끝 바닥에 세로로. L=왼쪽 끝(아래→위), R=오른쪽 끝(위→아래)
@@ -927,7 +928,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v113';
+const APP_VER='v114';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -983,17 +984,19 @@ function setNotice(text){
 function autoGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight+2,window.innerHeight*0.7)+'px';}
 function customNotice(){const el=$('noticeText');const t=(el&&el.value||'').trim();if(!t){alert('안내 내용을 입력해 주세요.');return;}setNotice(t);}
 function currentNotice(){return shouldPublish()||!REMOTE?NOTICE:(REMOTE.notice||null);}
+const NOTICE_TTL=30*60000; // 안내·공지는 30분 지나면 화면에서 자동으로 내려가요
+const freshAt=t=>Date.now()-(+t||0)<NOTICE_TTL;
 function noticeBanner(big){
-  const n=currentNotice();if(!n||!n.text)return '';
+  const n=currentNotice();if(!n||!n.text||!freshAt(n.at))return '';
   return `<div class="notice-banner${big?' big':''}"><span class="nb-ic">안내</span><span class="nb-tx">${esc(n.text).replace(/\n/g,'<br>')}</span><span class="nb-at">${fmtTime(n.at)}</span></div>`;
 }
 function noticeCardHtml(){
   const n=NOTICE;
   return `<div class="card"><h2>안내 띄우기 (진행 상황)</h2>
-  <p class="sub">쉬는 시간·곧 시작 같은 진행 안내예요. 한 번에 하나만 떠요. 새로 띄우면 이전 안내는 바뀌어요. 공지사항과는 따로 표시돼요.</p>
+  <p class="sub">쉬는 시간·곧 시작 같은 진행 안내예요. 30분이 지나면 자동으로 내려가요. 한 번에 하나만 떠요. 새로 띄우면 이전 안내는 바뀌어요. 공지사항과는 따로 표시돼요.</p>
   <div class="nbtns"><button onclick="setNotice('쉬는 시간이에요! 잠시 쉬었다가 다시 시작해요')">쉬는 시간</button><button onclick="setNotice('다음 게임 곧 시작해요. 코트로 모여 주세요')">곧 시작</button><button onclick="setNotice('물 마시고 오세요 (5분)')">5분 휴식</button><button onclick="setNotice('오늘 운동 끝! 수고하셨어요')">운동 끝</button></div>
   <div class="addrow"><input id="noticeText" type="text" placeholder="직접 입력 (예: 9시에 마무리해요)"><button class="small navy" onclick="customNotice()">띄우기</button></div>
-  ${n&&n.text?`<div class="hint">지금 안내: <b>${esc(n.text).replace(/\n/g,'<br>')}</b> <button class="ghost small" onclick="setNotice(null)">안내 내리기</button></div>`:'<p class="sub">지금 떠 있는 안내가 없어요.</p>'}
+  ${n&&n.text&&freshAt(n.at)?`<div class="hint">지금 안내: <b>${esc(n.text).replace(/\n/g,'<br>')}</b> <button class="ghost small" onclick="setNotice(null)">안내 내리기</button></div>`:'<p class="sub">지금 떠 있는 안내가 없어요.</p>'}
   </div>`;
 }
 
@@ -1611,7 +1614,7 @@ function deletePost(id){if(!UI.admin||!confirm('이 공지사항을 지울까요
 // 메인 화면 맨 위 공지 (게시판에서 '메인 화면 공지'로 체크한 글, 여러 개)
 const topPosts=()=>feat('posts')?POSTS.filter(x=>x.pin):[];
 function topNoticesHtml(){
-  const L=topPosts();if(!L.length)return '';
+  const L=topPosts().filter(x=>freshAt(x.ed||x.at));if(!L.length)return '';
   return `<div class="tn-box"><div class="tn-head"><span>공지사항 ${L.length}</span><a onclick="openPosts()">전체 보기</a></div>${L.map(x=>`<details class="tn-row"><summary><span class="tn-tag">공지</span><span class="tn-t">${esc(x.t||'(제목 없음)')}</span><span class="tn-d">${fmtTime(x.at)}</span></summary>${x.b?`<div class="tn-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}</details>`).join('')}</div>`;
 }
 function setPin(id,on){if(!UI.admin)return;setPosts(POSTS.map(x=>x.id===id?{...x,pin:!!on}:x),true);render();}
@@ -1908,7 +1911,7 @@ function liveHeadOnly(){return `<div class="live-head"><div></div><div class="ab
 function openMain(){UI.view='main';render();window.scrollTo(0,0);}
 function openLive(){openMain();}
 function hostCardHtml(){
-  return `<div class="card"><h2>실시간 공유</h2>
+  return `<div class="card"><h2>기기 설정</h2>
   <p class="sub" id="cloudState">${cloudStateText()}</p>
   ${isHost()?`<div class="hint">이 기기가 <b>진행용 기기</b>예요. 여기서 추첨·점수·공지를 하면 로그인한 모든 사람에게 실시간으로 보여요.</div><div class="btns"><button class="ghost small" onclick="setHost(false)">진행용 기기 해제</button></div>`
     :`<p class="sub">모임을 진행하는 패드에서 아래 버튼을 한 번 눌러 주세요. 그 기기의 진행 상황이 모두에게 공유돼요.</p><div class="btns"><button class="primary" onclick="setHost(true)">이 기기를 진행용 기기로 설정</button></div>`}
@@ -3884,7 +3887,7 @@ function renderAdmin(){
   ${adminTabs(fixedN)}${adminBody(today,others)}`;
 }
 function adminTabs(fixedN){
-  const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`선수 등록 · 관리 <span>${fixedN}</span>`],['notice','공지 · 안내'],['data','백업']];
+  const T=[...(feat('paid')?[['pay','입금']]:[]),['members',`선수 등록 · 관리 <span>${fixedN}</span>`],['notice','공지 · 안내'],['data','기기 설정 및 백업']];
   let cur=UI.adminTab||(feat('paid')?'pay':'members');if(cur==='guest')cur='members';
   return `<div class="tabs admin-tabs n${T.length}" style="--n:${T.length}">${T.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="UI.adminTab='${k}';UI.memOpen=null;render();window.scrollTo(0,0)">${l}</button>`).join('')}</div>`;
 }
@@ -3892,8 +3895,8 @@ function adminBody(today,others){
   let t=UI.adminTab||(feat('paid')?'pay':'members');if(t==='guest')t='members';
   if(t==='members')return `<div class="admin-one">${membersHtml()}</div>`;
   if(t==='guest')return `<div class="admin-one">${guestCardHtml()}</div>`;
-  if(t==='notice')return `<div class="admin-one">${topNoticeAdminHtml()}${noticeCardHtml()}${hostCardHtml()}</div>`;
-  if(t==='data')return `<div class="admin-one"><div class="card"><h2>데이터 백업</h2>
+  if(t==='notice')return `<div class="admin-one">${topNoticeAdminHtml()}${noticeCardHtml()}</div>`;
+  if(t==='data')return `<div class="admin-one">${hostCardHtml()}<div class="card"><h2>데이터 백업</h2>
   <p class="sub">고정 멤버와 지난 기록은 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 저장해 두세요.</p>
   <div class="btns"><button class="ghost" onclick="exportBackup()">백업 파일 저장</button><button class="ghost" onclick="$('importFile').click()">백업 불러오기</button></div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
@@ -4007,6 +4010,8 @@ function autoRefresh(){
   Object.keys(ROOM_WATCH).forEach(fireWatch);
 }
 setInterval(autoRefresh,60000);
+// 30분 지난 안내·공지를 화면에서 내리기 (바뀔 때만 다시 그려요)
+let NB_LAST=null;setInterval(()=>{const k=!!noticeBanner(false)+':'+topPosts().filter(x=>freshAt(x.ed||x.at)).length;if(NB_LAST!==null&&k!==NB_LAST&&!document.hidden&&!typingNow())render();NB_LAST=k;},30000);
 // 당겨서 새로고침: 페이지를 다시 열지 않고 서버 데이터만 다시 받아요 (깜박임 없음). 새 버전이 있으면 그때만 다시 열려요
 function softRefresh(){
   if(CLOUD_URL){try{ROOM_ES&&ROOM_ES.close();}catch(e){}ROOM_ES=null;ROOM_ES_READY=false;openRoomStream();Object.keys(ROOM_WATCH).forEach(fireWatch);}
