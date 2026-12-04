@@ -429,6 +429,51 @@ input,select,textarea{border-radius:6px!important}
 .bd-chip{border-radius:4px}
 .bd-rest{border-radius:6px!important;background:#e9c46a;color:#3b2506;font-weight:700}
 .bcourt{border-radius:2px;box-shadow:none}
+
+/* ---------- 홈 (밴드식 게시판) ---------- */
+.brand{position:relative}
+.home-btn{display:inline-flex;align-items:center;gap:6px;margin-left:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:15px;position:relative;box-shadow:none}
+.home-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home-btn.on{background:var(--card);color:var(--navy);border-color:var(--card)}
+.home-btn.dot::after{content:'';position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 2px var(--bg)}
+@media(max-width:520px){.home-btn{padding:7px 10px;margin-left:8px;font-size:14px}.home-btn span{display:none}}
+.home-wrap{max-width:720px;margin:0 auto}
+.home-head{color:#fff;margin:4px 2px 12px}.home-head h2{margin:0;color:#fff;font-size:20px}.home-head .sub{color:rgba(255,255,255,.7)}
+.fd-compose{display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--sub);font-size:15px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--line);font-weight:800;color:var(--navy);font-size:18px}
+.fd{padding:16px}.fd-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.fd-who{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}.fd-who .sub{flex-basis:100%;font-size:12px}
+.fd-menu{display:flex;gap:4px}.fd .pin{font-size:11px;font-weight:800;color:#fff;background:var(--navy);border-radius:4px;padding:2px 6px}
+.fd-t{font-size:15.5px;line-height:1.65;white-space:normal;word-break:break-word;margin-bottom:10px}.fd-t.shut{max-height:8.2em;overflow:hidden}.fd-more{color:var(--sub);cursor:pointer;font-size:14px;display:inline-block;margin:-6px 0 10px}
+.ig{display:grid;gap:4px;margin:6px 0 10px;border-radius:8px;overflow:hidden;cursor:pointer}
+.ig img{display:block;width:100%;background:var(--soft)}
+.ig1 img.one{height:auto;max-height:80vh;object-fit:contain;background:#0d1b2a}
+.ig2{grid-template-columns:1fr 1fr}.ig2 .ig-c img{aspect-ratio:1/1!important;object-fit:cover;height:100%}
+.ig3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:3/2}.ig3 .ig-c:first-child{grid-row:1/3}.ig3 .ig-c{position:relative;overflow:hidden}.ig3 .ig-c img{position:absolute;inset:0;height:100%;aspect-ratio:auto!important;object-fit:cover}
+.ig-c{position:relative}.ig-more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:26px;font-weight:800}
+.fd-foot{display:flex;gap:12px;color:var(--sub);font-size:13px;padding:8px 0;border-top:1px solid var(--line);margin-top:4px}
+.cm{display:flex;flex-direction:column;gap:10px}.cm-all{font-size:13px;color:var(--sub);cursor:pointer}
+.cm-r{display:flex;gap:8px}.cm-r .av{width:32px;height:32px;font-size:14px}.cm-b{flex:1;min-width:0;font-size:14px}.cm-t{margin:2px 0;word-break:break-word}.cm-b .sub{font-size:12px}.cm-b a{cursor:pointer;color:var(--sub);text-decoration:underline}
+.cm-in{display:flex;gap:6px}.cm-in input{flex:1;min-width:0;margin:0}
+.pl{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 12px;background:#fff}
+.pl-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}.pl-h>div{flex:1}.pl-ic{font-size:22px}.pl-st{color:#1a9be0;font-weight:800;font-size:13px}.pl.closed .pl-st{color:var(--sub)}.pl-q{font-size:17px;font-weight:800;margin-top:2px}
+.pl-o{padding:8px 0;border-top:1px solid var(--line)}
+.pl-ob{display:flex;align-items:center;gap:10px;width:100%;background:none!important;border:0!important;padding:4px 0;text-align:left;font-size:15px;box-shadow:none}
+.pl-ck{width:22px;height:22px;border-radius:50%;border:2px solid #c3ccd6;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;flex:none}
+.pl-o.on .pl-ck{background:#1a9be0;border-color:#1a9be0}.pl-l{flex:1;font-weight:700}.pl-n{color:#1a9be0}
+.pl-bar{height:6px;border-radius:3px;background:#edf1f5;margin:4px 0 4px 32px;overflow:hidden}.pl-bar i{display:block;height:100%;background:#1a9be0;border-radius:3px}
+.pl-who{margin-left:32px;font-size:12.5px;color:var(--sub);line-height:1.5}.pl-who.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pl-not{border-top:1px solid var(--line);padding-top:8px;font-size:13px}.pl-not a{cursor:pointer;color:var(--sub);font-weight:700}.pl-not .pl-who{margin:4px 0 0}
+.pl-form{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.pl-form h3{margin:0;font-size:15px}.pl-orow{display:flex;gap:6px;margin-top:6px}.pl-orow input{flex:1;margin:0}
+.ip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ip-c{position:relative;width:86px;height:86px;border-radius:8px;overflow:hidden;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.ip-c img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto!important}.ip-busy{font-size:11px;color:var(--sub)}
+.ip-x{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;border-radius:50%;background:rgba(0,0,0,.6)!important;color:#fff!important;border:0!important;font-size:12px;line-height:22px}
+.ip-add{width:86px;height:86px;border-radius:8px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer;background:#fff}
+.light{position:fixed;inset:0;z-index:80;background:rgba(5,10,20,.94);display:flex;align-items:center;justify-content:center}
+.light-img{max-width:100vw;max-height:calc(100vh - 70px);object-fit:contain}
+.light-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 10px;color:#fff;font-weight:700}
+.lt-btns{display:flex;gap:6px}.light-top button{background:rgba(255,255,255,.15)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important}
+.light-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;font-size:34px;background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;padding:0}.light-nav.prev{left:6px}.light-nav.next{right:6px}
+.post .ig{max-width:560px}
 /* ---------- 코트 그림 v98: 정식 대회 코트처럼 (바깥 바닥 + 코트 매트 + 엔드 광고) ---------- */
 .bcourt{position:relative;--E:calc(var(--court-w,520px)*.024);--P:calc(var(--court-w,520px)*.022);--bl:max(2px,calc(var(--court-w,520px)*.0045));
   aspect-ratio:2.0948;padding:var(--P) var(--E);border:0;border-radius:6px;
@@ -586,7 +631,7 @@ td.dropped{text-decoration:line-through;color:var(--sub);opacity:.7}
 </head>
 <body>
 <main>
-<div class="topbar"><div class="brand"><img class="logo" id="appLogo" src="" alt="ADDICTION CREW 로고"><div><h1>ADDICTION</h1><div class="brand-sub">BADMINTON CREW</div></div></div><div class="top-actions" id="topActions"></div></div>
+<div class="topbar"><div class="brand"><img class="logo" id="appLogo" src="" alt="ADDICTION CREW 로고"><div><h1>ADDICTION</h1><div class="brand-sub">BADMINTON CREW</div></div><button type="button" class="home-btn" id="homeBtn" hidden onclick="UI.view==='home'?openMain():openHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>홈</span></button></div><div class="top-actions" id="topActions"></div></div>
 <div id="app"></div>
 </main>
 <script>
@@ -613,7 +658,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:false,teamMode:false,flowPlay:false,attendTools:false,raffle:false},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:false,teamMode:false,flowPlay:false,attendTools:false,raffle:false,home:false},
     keyPrefix:'badminton-'
   },
   wave:{
@@ -630,7 +675,7 @@ const CLUBS={
     roles:[['회장','👑'],['부회장','🎖️'],['총무','💰'],['운영실장','📋'],['경기이사','🏸'],['재무','💳'],['홍보','📢'],['고문','🎓'],['코치','🎯'],['막내','🐣']],
     defaults:{exempt:[1,2],feeLow:4000,feeHigh:5000},
     // 기능 켜고 끄기: 새 기능은 모든 모임 코드에 넣되 기본은 꺼 두고, 요청한 모임만 켜요. 지금 있는 기능은 전부 켜져 있어요.
-    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false,raffle:true},
+    features:{memberLogin:true,checkin:true,paid:true,fines:true,freePlay:true,posts:true,roles:true,swap:true,arriveApprove:true,teamMode:false,flowPlay:false,attendTools:false,raffle:true,home:true},
     gamePoint:25, // 25점 게임: 한쪽이 25점이 되어야 게임을 끝낼 수 있어요
     courtAd:'TECHNIST', // 후원사 이름: 코트 그림 양 끝(엔드 바닥)에 표시
     courtAdLogo:true, // 후원사 로고 그림으로 표시 (글자 대신)
@@ -824,7 +869,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v109';
+const APP_VER='v110';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1208,7 +1253,7 @@ function checkinCardHtml(){
 /* ---------- 공지사항 게시판 ---------- */
 const POKEY=CLUB.keyPrefix+'posts-v1',POSEEN=CLUB.keyPrefix+'posts-seen-v1';
 let POSTS=(()=>{try{return JSON.parse(localStorage.getItem(POKEY)||'[]')||[];}catch(e){return [];}})();
-function normPosts(v){const a=Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);return a.filter(x=>x&&x.id&&(x.t||x.b)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);}
+function normPosts(v){const a=Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);return a.filter(x=>x&&x.id&&(x.t||x.b||(x.imgs&&x.imgs.length))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);}
 function setPosts(v,push){
   POSTS=normPosts(v);try{localStorage.setItem(POKEY,JSON.stringify(POSTS));}catch(e){}
   if(push&&CLOUD_URL)fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/posts.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(POSTS)}).catch(()=>alert('공지사항을 서버에 올리지 못했어요. 인터넷 연결을 확인해 주세요.'));
@@ -1220,15 +1265,181 @@ function openPosts(){if(!feat('posts'))return;UI.view='posts';UI.postEdit=null;U
 function savePost(){
   if(!UI.admin)return;
   const t=($('postT').value||'').trim(),b=($('postB').value||'').trim(),pin=$('postPin').checked;
-  if(!t&&!b){alert('제목이나 내용을 입력해 주세요.');return;}
+  if(!imgsReady('postImgs')){alert('사진을 올리는 중이에요. 잠시 뒤에 다시 눌러 주세요.');return;}
+  const imgs=imgsOf('postImgs');
+  if(!t&&!b&&!imgs.length){alert('제목이나 내용을 입력해 주세요.');return;}
   const id=UI.postEdit||(Date.now()+'-'+Math.random().toString(36).slice(2,6));
   const old=POSTS.find(x=>x.id===id);
-  const list=POSTS.filter(x=>x.id!==id);list.push({id,t,b,pin,at:old?old.at:Date.now(),ed:old?Date.now():0});
-  UI.postEdit=null;UI.postPinNew=false;UI.postFormOpen=false;setPosts(list,true);markPostsSeen();render();
+  const list=POSTS.filter(x=>x.id!==id);list.push({id,t,b,pin,imgs,at:old?old.at:Date.now(),ed:old?Date.now():0});UI.postImgs=[];
+  UI.postEdit=null;UI.postPinNew=false;UI.postFormOpen=false;UI.pdT=UI.pdB=null;setPosts(list,true);markPostsSeen();render();
 }
-function openPostForm(){UI.postFormOpen=true;render();const f=$('postForm');if(f)f.scrollIntoView({block:'start'});const el=$('postT');if(el)el.focus({preventScroll:true});}
-function closePostForm(){UI.postFormOpen=false;UI.postEdit=null;UI.postPinNew=false;render();}
-function editPost(id){UI.postEdit=id;UI.postFormOpen=true;render();const b=$('postB');if(b)autoGrow(b);const f=$('postForm');if(f)f.scrollIntoView({block:'start'});const el=$('postT');if(el)el.focus({preventScroll:true});}
+function openPostForm(){UI.postFormOpen=true;UI.pdT=UI.pdB=null;if(!UI.postEdit)UI.postImgs=[];render();const f=$('postForm');if(f)f.scrollIntoView({block:'start'});const el=$('postT');if(el)el.focus({preventScroll:true});}
+function closePostForm(){UI.pdT=UI.pdB=null;UI.postFormOpen=false;UI.postEdit=null;UI.postPinNew=false;render();}
+function editPost(id){UI.postEdit=id;UI.pdT=UI.pdB=null;{const x=POSTS.find(y=>y.id===id);UI.postImgs=x&&x.imgs?x.imgs.map(y=>({...y})):[];}UI.postFormOpen=true;render();const b=$('postB');if(b)autoGrow(b);const f=$('postForm');if(f)f.scrollIntoView({block:'start'});const el=$('postT');if(el)el.focus({preventScroll:true});}
+/* ---------- 홈 (밴드처럼): 회원 누구나 글·사진·투표·댓글 ----------
+   글·투표·댓글은 rooms/<모임>/feed 에, 사진은 media/<모임>/<id> 에 따로 저장해요
+   (사진을 모임 실시간 연결에 넣으면 앱을 열 때마다 모든 사진을 받게 돼서 따로 둬요). 사진은 올리기 전에 이 기기에서 줄여요(긴 쪽 1600px). */
+let FEED={};const IMG={};const IMG_WAIT={};
+const FEED_URL=p=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/feed${p||''}.json`;
+const MEDIA_URL=p=>`${CLOUD_URL.replace(/\/$/,'')}/media/${ROOM}${p||''}.json`;
+const FEEDSEEN=CLUB.keyPrefix+'feed-seen';
+const myName=()=>ME?dn(ME.n):(UI.admin?'운영진':'');
+const vKey=n=>{let h=2166136261;const t=String(n);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return 'v'+(h>>>0).toString(36);};
+function feedList(){return Object.entries(FEED||{}).filter(([k,x])=>x&&x.at).map(([k,x])=>({...x,id:k})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);}
+const hasNewFeed=()=>{let seen=0;try{seen=+localStorage.getItem(FEEDSEEN)||0;}catch(e){}return feedList().some(p=>p.at>seen&&p.by!==myName());};
+function subscribeFeed(){
+  if(!CLOUD_URL||!feat('home'))return;
+  const refetch=()=>fetch(FEED_URL(),{cache:'no-store'}).then(r=>r.json()).then(d=>{FEED=d&&typeof d==='object'?d:{};const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();else homeBadge();}).catch(()=>{});
+  refetch();roomWatch('feed',refetch);
+}
+function feedPut(path,val,method){
+  return fetch(FEED_URL(path),{method:method||(val===null?'DELETE':'PUT'),headers:{'Content-Type':'application/json'},body:val===null?undefined:JSON.stringify(val)})
+    .then(r=>{if(!r.ok)throw 0;}).catch(()=>alert('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+// 로컬 FEED 객체를 경로대로 고쳐요 (서버 응답 기다리지 않고 바로 화면에 반영)
+function feedLocal(path,val){const ks=path.split('/').filter(Boolean);let o=FEED;for(let i=0;i<ks.length-1;i++){if(!o[ks[i]]||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]];}const k=ks[ks.length-1];if(val===null)delete o[k];else o[k]=val;}
+function feedSet(path,val){feedLocal(path,val);render();return feedPut(path,val);}
+
+/* 사진: 줄이기 → 올리기 → 필요할 때만 받아 보기 */
+function shrinkImg(file,max,q){
+  return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();
+    im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok({d:c.toDataURL('image/jpeg',q),w,h});};
+    im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'));};im.src=u;});
+}
+async function uploadImg(file){
+  const [f,t]=await Promise.all([shrinkImg(file,1600,.84),shrinkImg(file,720,.74)]);
+  const id=newId();
+  const r=await fetch(MEDIA_URL('/'+id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({f:f.d,t:t.d,w:f.w,h:f.h,at:Date.now(),by:myName()})});
+  if(!r.ok)throw new Error('up '+r.status);
+  IMG[id+':t']=t.d;IMG[id+':f']=f.d;return {id,w:f.w,h:f.h};
+}
+function loadImg(id,k){
+  const key=id+':'+k;if(IMG[key])return Promise.resolve(IMG[key]);if(IMG_WAIT[key])return IMG_WAIT[key];
+  return IMG_WAIT[key]=fetch(MEDIA_URL('/'+id+'/'+k),{cache:'force-cache'}).then(r=>r.json()).then(d=>{if(typeof d==='string'){IMG[key]=d;}delete IMG_WAIT[key];return IMG[key];}).catch(()=>{delete IMG_WAIT[key];});
+}
+// 화면에 있는 사진 칸을 채워요 (화면을 다시 그리지 않고 그 칸만)
+function hydrateImgs(){
+  document.querySelectorAll('img[data-img]').forEach(el=>{const id=el.dataset.img,k=el.dataset.k||'t',key=id+':'+k;
+    if(IMG[key]){if(el.getAttribute('src')!==IMG[key])el.src=IMG[key];return;}
+    if(k==='f'&&IMG[id+':t']&&!el.getAttribute('src'))el.src=IMG[id+':t'];
+    loadImg(id,k).then(d=>{if(d)document.querySelectorAll(`img[data-img="${id}"][data-k="${k}"]`).forEach(e=>{e.src=d;});});});
+}
+const imgTag=(x,k,cls)=>`<img class="${cls||''}" data-img="${esc(x.id)}" data-k="${k}" alt="" ${IMG[x.id+':'+k]?`src="${IMG[x.id+':'+k]}"`:''} style="aspect-ratio:${x.w||4}/${x.h||3}">`;
+// 사진 모음: 1장은 원래 비율 그대로, 2장은 나란히, 3장 이상은 밴드처럼 큰 사진 + 작은 사진
+function imgGrid(imgs,ctx){
+  imgs=(imgs||[]).filter(x=>x&&x.id);if(!imgs.length)return '';
+  const open=i=>`onclick='openLight(${esc(JSON.stringify(imgs.map(x=>x.id)))},${i})'`;
+  if(imgs.length===1)return `<div class="ig ig1" ${open(0)}>${imgTag(imgs[0],'t','one')}</div>`;
+  const show=imgs.slice(0,imgs.length===2?2:3),more=imgs.length-show.length;
+  return `<div class="ig ig${show.length}">${show.map((x,i)=>`<div class="ig-c" ${open(i)}>${imgTag(x,'t')}${i===show.length-1&&more>0?`<span class="ig-more">+${more}</span>`:''}</div>`).join('')}</div>`;
+}
+function openLight(ids,i){UI.light={ids,i};render();}
+function lightHtml(){
+  const L=UI.light;if(!L)return '';const id=L.ids[L.i];
+  return `<div class="light" onclick="if(event.target===this){UI.light=null;render();}">
+    <div class="light-top"><span>${L.i+1} / ${L.ids.length}</span><span class="lt-btns"><button class="small" onclick="saveImg('${esc(id)}')">⬇ 저장</button><button class="small" onclick="UI.light=null;render()">✕ 닫기</button></span></div>
+    <img class="light-img" data-img="${esc(id)}" data-k="f" alt="" ${IMG[id+':f']?`src="${IMG[id+':f']}"`:(IMG[id+':t']?`src="${IMG[id+':t']}"`:'')}>
+    ${L.ids.length>1?`<button class="light-nav prev" onclick="UI.light.i=(UI.light.i+UI.light.ids.length-1)%UI.light.ids.length;render()">‹</button><button class="light-nav next" onclick="UI.light.i=(UI.light.i+1)%UI.light.ids.length;render()">›</button>`:''}</div>`;
+}
+function saveImg(id){loadImg(id,'f').then(d=>{if(!d){alert('사진을 불러오지 못했어요.');return;}const a=document.createElement('a');a.href=d;a.download=`${CLUB.code||'club'}-${id}.jpg`;document.body.appendChild(a);a.click();a.remove();});}
+
+/* 글쓰기에서 고른 사진 (올리는 중 표시 포함) */
+function pickImgs(input,slot){
+  const files=[...(input.files||[])];input.value='';if(!files.length)return;
+  const L=UI[slot]=UI[slot]||[];
+  const room=20-L.length;if(room<=0){alert('사진은 한 글에 20장까지 올릴 수 있어요.');return;}
+  files.slice(0,room).forEach(f=>{const tmp={tmp:newId(),busy:true};L.push(tmp);render();
+    uploadImg(f).then(x=>{Object.assign(tmp,x,{busy:false});render();}).catch(()=>{const i=L.indexOf(tmp);if(i>=0)L.splice(i,1);render();alert('사진을 올리지 못했어요. 인터넷 연결을 확인해 주세요.');});});
+}
+function dropImg(slot,i){(UI[slot]||[]).splice(i,1);render();}
+const imgPickerHtml=slot=>{const L=UI[slot]||[];return `<div class="ip">${L.map((x,i)=>`<div class="ip-c">${x.busy?'<span class="ip-busy">올리는 중…</span>':imgTag(x,'t')}<button type="button" class="ip-x" onclick="dropImg('${slot}',${i})">✕</button></div>`).join('')}
+  <label class="ip-add">📷 사진<input type="file" accept="image/*" multiple onchange="pickImgs(this,'${slot}')" hidden></label></div>`;};
+const imgsReady=slot=>!(UI[slot]||[]).some(x=>x.busy);
+const imgsOf=slot=>(UI[slot]||[]).filter(x=>x.id).map(x=>({id:x.id,w:x.w,h:x.h}));
+
+/* 화면 */
+function openHome(){if(!feat('home'))return;UI.view='home';UI.feedForm=false;UI.light=null;try{localStorage.setItem(FEEDSEEN,String(Date.now()));}catch(e){}render();window.scrollTo(0,0);}
+function homeBadge(){const b=$('homeBtn');if(!b)return;const on=feat('home')&&loggedIn()&&UI.view!=='mlogin';b.hidden=!on;b.classList.toggle('on',UI.view==='home');b.classList.toggle('dot',on&&UI.view!=='home'&&hasNewFeed());}
+function avatar(n){const e=emOf(n);return `<span class="av">${e||esc(String(n||'?').trim().charAt(0))}</span>`;}
+function renderHome(){
+  const me=myName(),P=UI.feedEdit?FEED[UI.feedEdit]:null;
+  const pf=UI.pollForm;
+  const form=!UI.feedForm?`<div class="card fd-compose" onclick="feedOpenForm()">${avatar(me)}<span>새로운 소식을 남겨 보세요 (사진 · 투표)</span></div>`
+    :`<div class="card fd-form" id="feedForm"><div class="attendee-head"><h2>${P?'글 수정':'글쓰기'}</h2></div>
+    <textarea id="fdT" rows="6" class="grow" oninput="UI.fdDraft=this.value;autoGrow(this)" placeholder="정모 후기, 단체 사진, 공지할 내용 등을 자유롭게 남겨 주세요">${esc(UI.fdDraft||'')}</textarea>
+    ${imgPickerHtml('fdImgs')}
+    ${P&&P.poll?'':pf?`<div class="pl-form"><div class="attendee-head"><h3>📊 투표</h3><button class="ghost small" onclick="UI.pollForm=null;render()">투표 빼기</button></div>
+      <input id="plQ" type="text" placeholder="투표 제목 (예: 12월 정모)" value="${esc(pf.q||'')}" oninput="UI.pollForm.q=this.value">
+      ${pf.o.map((o,i)=>`<div class="pl-orow"><input type="text" placeholder="항목 ${i+1}" value="${esc(o)}" oninput="UI.pollForm.o[${i}]=this.value">${pf.o.length>2?`<button class="ghost small" onclick="UI.pollForm.o.splice(${i},1);render()">✕</button>`:''}</div>`).join('')}
+      <div class="btns"><button class="ghost small" onclick="UI.pollForm.o.push('');render()">+ 항목 추가</button></div>
+      <label class="chk"><input type="checkbox" ${pf.multi?'checked':''} onchange="UI.pollForm.multi=this.checked"> 여러 개 고를 수 있게</label></div>`
+      :`<div class="btns"><button class="ghost small" onclick="UI.pollForm={q:'',o:['참','불참'],multi:false};render()">📊 투표 추가</button></div>`}
+    ${UI.admin?`<label class="chk"><input type="checkbox" id="fdPin" ${P&&P.pin?'checked':''}> 맨 위에 고정</label>`:''}
+    <div class="btns"><button class="primary" onclick="feedSave()">${P?'수정 저장':'올리기'}</button><button class="ghost" onclick="feedCloseForm()">취소</button></div></div>`;
+  const L=feedList();
+  const posts=L.length?L.map(postHtml).join(''):'<div class="card"><p class="sub">아직 올라온 글이 없어요. 첫 글을 남겨 보세요!</p></div>';
+  return `<div class="home-wrap"><div class="home-head"><h2>${esc(CLUB.name)} 홈</h2><span class="sub">회원 모두가 보는 게시판이에요</span></div>${form}${posts}</div>`;
+}
+function postHtml(p){
+  const me=myName(),mine=p.by&&p.by===me,can=mine||UI.admin;
+  const long=(p.t||'').length>220||(p.t||'').split('\n').length>8,open=UI.fdOpen===p.id;
+  const body=p.t?`<div class="fd-t${long&&!open?' shut':''}">${linkify(esc(p.t))}</div>${long&&!open?`<a class="fd-more" onclick="UI.fdOpen='${p.id}';render()">…더보기</a>`:''}`:'';
+  const cm=Object.entries(p.c||{}).map(([k,x])=>({...x,id:k})).filter(x=>x&&x.at).sort((a,b)=>a.at-b.at);
+  const cOpen=UI.cmOpen===p.id||cm.length<=3,shown=cOpen?cm:cm.slice(-3);
+  return `<article class="card fd" id="fd-${p.id}">
+    <div class="fd-h">${avatar(p.by)}<div class="fd-who"><b>${esc(p.by||'')}</b>${p.by?nameTag(p.by):''}<span class="sub">${fmtFull(p.at)}${p.ed?' · 수정됨':''}</span></div>${p.pin?'<span class="pin">고정</span>':''}
+      ${can?`<span class="fd-menu"><button class="ghost small" onclick="feedEdit('${p.id}')">수정</button><button class="ghost small danger" onclick="feedDel('${p.id}')">삭제</button></span>`:''}</div>
+    ${body}${p.poll?pollHtml(p):''}${imgGrid(p.imgs)}
+    <div class="fd-foot"><span>댓글 ${cm.length}</span></div>
+    <div class="cm">${cm.length>shown.length?`<a class="cm-all" onclick="UI.cmOpen='${p.id}';render()">이전 댓글 ${cm.length-shown.length}개 더 보기</a>`:''}
+      ${shown.map(c=>`<div class="cm-r">${avatar(c.by)}<div class="cm-b"><b>${esc(c.by||'')}</b>${c.by?nameTag(c.by):''}<div class="cm-t">${linkify(esc(c.t||''))}</div><span class="sub">${fmtFull(c.at)}${(c.by===me||UI.admin)?` · <a onclick="cmDel('${p.id}','${c.id}')">삭제</a>`:''}</span></div></div>`).join('')}
+      <div class="cm-in"><input type="text" id="cm-${p.id}" placeholder="댓글을 남겨 주세요" value="${esc((UI.cmDraft||{})[p.id]||'')}" oninput="(UI.cmDraft=UI.cmDraft||{})['${p.id}']=this.value" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();cmAdd('${p.id}')}"><button class="small navy" onclick="cmAdd('${p.id}')">등록</button></div></div>
+  </article>`;
+}
+function pollHtml(p){
+  const po=p.poll,V=Object.values(p.v||{}).filter(x=>x&&Array.isArray(x.o)),me=myName(),mv=(p.v||{})[vKey(me)];
+  const voters=V.length,closed=!!po.closed,can=(p.by===me||UI.admin);
+  const max=Math.max(1,...po.o.map((_,i)=>V.filter(v=>v.o.includes(i)).length));
+  const notV=members().filter(isFixed).map(dn).filter(n=>!V.some(v=>v.n===n));
+  const exp=UI.plOpen===p.id;
+  return `<div class="pl${closed?' closed':''}"><div class="pl-h"><span class="pl-ic">📊</span><div><span class="pl-st">${closed?'투표 완료':'투표 중'}</span> <span class="sub">${voters}명 참여${po.multi?' · 복수 선택':''}</span><div class="pl-q">${esc(po.q||'투표')}</div></div>
+    ${can?`<button class="ghost small" onclick="pollClose('${p.id}',${closed?'false':'true'})">${closed?'다시 열기':'투표 마감'}</button>`:''}</div>
+    ${po.o.map((o,i)=>{const who=V.filter(v=>v.o.includes(i)).sort((a,b)=>a.at-b.at).map(v=>v.n),on=!!(mv&&mv.o.includes(i));
+      return `<div class="pl-o${on?' on':''}"><button type="button" class="pl-ob" ${closed||!me?'disabled':''} onclick="pollVote('${p.id}',${i})"><span class="pl-ck">${on?'✓':''}</span><span class="pl-l">${esc(o)}</span><b class="pl-n">${who.length}</b></button>
+      <div class="pl-bar"><i style="width:${Math.round(who.length/max*100)}%"></i></div>${who.length?`<div class="pl-who${exp?'':' cut'}">${who.map(esc).join(', ')}</div>`:''}</div>`;}).join('')}
+    <div class="pl-not"><a onclick="UI.plOpen=UI.plOpen==='${p.id}'?null:'${p.id}';render()">미참여 인원 ${notV.length}명 ${exp?'접기 ▲':'보기 ▼'}</a>${exp?`<div class="pl-who">${notV.map(esc).join(', ')||'없어요'}</div>`:''}</div></div>`;
+}
+const linkify=s=>s.replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+function fmtFull(ts){const d=new Date(ts);return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${d.getHours()<12?'오전':'오후'} ${(d.getHours()%12)||12}:${pad(d.getMinutes())}`;}
+function feedOpenForm(){if(!myName()){alert('글을 쓰려면 회원 로그인을 해 주세요.');return;}UI.feedForm=true;UI.feedEdit=null;UI.fdDraft='';UI.fdImgs=[];UI.pollForm=null;render();setTimeout(()=>{const t=$('fdT');if(t)t.focus();},0);}
+function feedCloseForm(){if((UI.fdImgs||[]).length&&!UI.feedEdit&&!confirm('쓰던 글을 지울까요?'))return;UI.feedForm=false;UI.feedEdit=null;UI.fdImgs=[];UI.pollForm=null;render();}
+function feedEdit(id){const p=FEED[id];if(!p)return;UI.feedForm=true;UI.feedEdit=id;UI.fdDraft=p.t||'';UI.fdImgs=(p.imgs||[]).map(x=>({...x}));UI.pollForm=null;render();const f=$('feedForm');if(f)f.scrollIntoView({block:'start'});}
+function feedSave(){
+  const me=myName();if(!me)return;
+  if(!imgsReady('fdImgs')){alert('사진을 올리는 중이에요. 잠시 뒤에 다시 눌러 주세요.');return;}
+  const t=($('fdT').value||'').trim(),imgs=imgsOf('fdImgs'),pin=!!($('fdPin')&&$('fdPin').checked);
+  let poll=null;const pf=UI.pollForm;
+  if(pf){const o=pf.o.map(x=>String(x||'').trim()).filter(Boolean);if(!String(pf.q||'').trim()){alert('투표 제목을 입력해 주세요.');return;}if(o.length<2){alert('투표 항목을 2개 이상 입력해 주세요.');return;}poll={q:pf.q.trim(),o,multi:!!pf.multi};}
+  if(!t&&!imgs.length&&!poll){alert('내용이나 사진을 넣어 주세요.');return;}
+  const id=UI.feedEdit;
+  if(id){const old=FEED[id]||{};const nv={...old,t,imgs,pin,ed:Date.now()};
+    (old.imgs||[]).filter(x=>!imgs.some(y=>y.id===x.id)).forEach(x=>fetch(MEDIA_URL('/'+x.id),{method:'DELETE'}).catch(()=>{}));
+    feedLocal('/'+id,nv);feedPut('/'+id,{t,imgs,pin,ed:nv.ed},'PATCH');}
+  else{const nid=newId(),nv={at:Date.now(),by:me,t,imgs,pin,...(poll?{poll}:{})};feedLocal('/'+nid,nv);feedPut('/'+nid,nv);}
+  UI.feedForm=false;UI.feedEdit=null;UI.fdImgs=[];UI.pollForm=null;try{localStorage.setItem(FEEDSEEN,String(Date.now()));}catch(e){}render();window.scrollTo(0,0);
+}
+function feedDel(id){const p=FEED[id];if(!p||!confirm('이 글을 지울까요? (사진·투표·댓글도 같이 지워져요)'))return;(p.imgs||[]).forEach(x=>fetch(MEDIA_URL('/'+x.id),{method:'DELETE'}).catch(()=>{}));feedSet('/'+id,null);}
+function pollVote(id,i){
+  const p=FEED[id],me=myName();if(!p||!p.poll||p.poll.closed||!me)return;
+  const k=vKey(me),cur=((p.v||{})[k]||{}).o||[];let o;
+  if(p.poll.multi)o=cur.includes(i)?cur.filter(x=>x!==i):[...cur,i].sort((a,b)=>a-b);else o=cur.length===1&&cur[0]===i?[]:[i];
+  feedSet(`/${id}/v/${k}`,o.length?{n:me,o,at:Date.now()}:null);
+}
+function pollClose(id,c){feedSet(`/${id}/poll/closed`,c?true:null);}
+function cmAdd(id){const el=$('cm-'+id),me=myName();if(!el)return;const t=(el.value||'').trim();if(!t)return;if(!me){alert('댓글을 쓰려면 회원 로그인을 해 주세요.');return;}el.value='';if(UI.cmDraft)delete UI.cmDraft[id];feedSet(`/${id}/c/${newId()}`,{by:me,t,at:Date.now()});}
+function cmDel(id,c){if(!confirm('이 댓글을 지울까요?'))return;feedSet(`/${id}/c/${c}`,null);}
+
 function deletePost(id){if(!UI.admin||!confirm('이 공지사항을 지울까요?'))return;setPosts(POSTS.filter(x=>x.id!==id),true);render();}
 // 메인 화면 맨 위 공지 (게시판에서 '메인 화면 공지'로 체크한 글, 여러 개)
 const topPosts=()=>feat('posts')?POSTS.filter(x=>x.pin):[];
@@ -1348,8 +1559,9 @@ function renderPosts(){
   // 평소엔 버튼만, 누르면 쓰기 칸이 펼쳐져요 (목록 아래)
   const open=UI.postFormOpen||!!ed;
   const form=!UI.admin?'':!open?`<div class="card form-closed"><button class="primary" onclick="openPostForm()">＋ 공지사항 쓰기</button></div>`:`<div class="card" id="postForm"><div class="attendee-head"><h2>${ed?'공지사항 수정':'공지사항 쓰기'}</h2><button class="ghost small" onclick="closePostForm()">접기</button></div>
-    <input id="postT" type="text" placeholder="제목" value="${esc(ed?ed.t:'')}">
-    <textarea id="postB" rows="10" class="grow" oninput="autoGrow(this)" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px;min-height:240px">${esc(ed?ed.b:'')}</textarea>
+    <input id="postT" type="text" placeholder="제목" value="${esc(UI.pdT!=null?UI.pdT:(ed?ed.t:''))}" oninput="UI.pdT=this.value">
+    <textarea id="postB" rows="10" class="grow" oninput="UI.pdB=this.value;autoGrow(this)" placeholder="내용 (예: 이번 달 회비 안내, 다음 모임 장소 변경 등)" style="margin-top:8px;min-height:240px">${esc(UI.pdB!=null?UI.pdB:(ed?ed.b:''))}</textarea>
+    ${imgPickerHtml('postImgs')}
     <label class="chk"><input type="checkbox" id="postPin"${(ed?ed.pin:UI.postPinNew)?' checked':''}> 메인 화면 맨 위에 공지로 띄우기 (여러 개 가능)</label>
     <div class="btns"><button class="primary" onclick="savePost()">${ed?'수정 저장':'올리기'}</button><button class="ghost" onclick="closePostForm()">취소</button></div></div>`;
   // 긴 글은 카톡 공지처럼 제목 + 첫 줄만 한 줄로 보이고, 누르면 펼쳐져요
@@ -1357,7 +1569,7 @@ function renderPosts(){
   const firstLine=b=>(b||'').split('\n').map(l=>l.trim()).find(l=>l)||'';
   const list=POSTS.length?POSTS.map(x=>{const long=isLong(x.b),open=UI.postOpen===x.id;return `<article class="post${x.pin?' pinned':''}${long?' long':''}${long&&!open?' shut':''}">
       <div class="post-h"${long?` onclick="togglePost('${x.id}')"`:''}><span class="post-t">${x.pin?'<span class="pin">메인 공지</span>':''}${esc(x.t||'(제목 없음)')}</span><span class="post-d">${fmtTime(x.at)}${x.ed?' · 수정됨':''}${long?`<span class="post-arw">${open?'접기 ▲':'펼치기 ▼'}</span>`:''}</span></div>
-      ${long&&!open?`<div class="post-sum" onclick="togglePost('${x.id}')">${esc(firstLine(x.b))}</div>`:x.b?`<div class="post-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}
+      ${long&&!open?`<div class="post-sum" onclick="togglePost('${x.id}')">${esc(firstLine(x.b))}</div>`:x.b?`<div class="post-b">${esc(x.b).replace(/\n/g,'<br>')}</div>`:''}${long&&!open?'':imgGrid(x.imgs)}
       ${long&&!open?'':UI.admin?`<div class="post-a"><button class="ghost small" onclick="setPin('${x.id}',${x.pin?'false':'true'})">${x.pin?'메인에서 내리기':'메인에 띄우기'}</button><button class="ghost small" onclick="editPost('${x.id}')">수정</button><button class="ghost small danger" onclick="deletePost('${x.id}')">삭제</button></div>`:''}
     </article>`;}).join(''):'<p class="sub">아직 올라온 공지사항이 없어요.</p>';
   return `<div class="posts-wrap"><div class="card"><h2>공지사항</h2>${list}</div>${form}</div>`;
@@ -1387,7 +1599,7 @@ function openRoomStream(){
   ROOM_ES.onerror=()=>{CLOUD_STATE='error';const el=$('cloudState');if(el)el.innerHTML=cloudStateText();};
 }
 function subscribe(){
-  subscribeShared();subscribePosts();subscribeRaffle();subscribeCheckin();subscribePaid();subscribeCtl();
+  subscribeShared();subscribePosts();subscribeFeed();subscribeRaffle();subscribeCheckin();subscribePaid();subscribeCtl();
   if(!CLOUD_URL)return;
   const url=`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/live.json`;
   const refetch=()=>fetch(url,{cache:'no-store'}).then(r=>r.json()).then(d=>{REMOTE=d;onRemote();}).catch(()=>{});
@@ -2297,7 +2509,7 @@ function importBackup(input){
 let NAV_KEY=null,NAV_DEPTH=0,NAV_POP=false;
 // 화면·탭 하나하나를 기록해서 뒤로가기가 바로 전에 누른 곳으로 가요
 const navKey=()=>[UI.view,UI.histIdx==null?'':UI.histIdx,UI.board?1:0,UI.view==='admin'?(UI.adminTab||''):'',UI.view==='main'?(UI.setupTab||''):''].join('|');
-const showBack=()=>(UI.view==='main'&&NAV_DEPTH>0)||(UI.view==='login'&&loggedIn())||['admin','history','posts','raffle'].includes(UI.view)||(UI.view==='mlogin'&&loggedIn());
+const showBack=()=>(UI.view==='main'&&NAV_DEPTH>0)||(UI.view==='login'&&loggedIn())||['admin','history','posts','raffle','home'].includes(UI.view)||(UI.view==='mlogin'&&loggedIn());
 const backBar=()=>`<div class="backbar"><button class="ghost back-btn" onclick="goBack()">← 뒤로</button></div>`;
 function navSync(){
   const k=navKey();
@@ -3575,6 +3787,7 @@ function render(){
   else if(UI.view==='history')h=renderHistory();
   else if(UI.view==='posts')h=renderPosts();
   else if(UI.view==='raffle')h=renderRaffle();
+  else if(UI.view==='home'&&feat('home'))h=renderHome();
   else if(S.phase==='setup'){
     const showLive=!isHost()&&(REMOTE||(ME&&!UI.admin)),t=mainTab();
     const top=showLive?`<div class="main-live">${liveSection(mainLiveData(),true,true)}</div>`:(ME||UI.mpass?liveHeadOnly():'');
@@ -3596,7 +3809,8 @@ function render(){
   if(UI.board)h+=renderDisplay();
   if(UI.view==='history'||(UI.view==='main'&&S.phase==='setup'&&!h.includes('main-live')))h=`<div id="noticeSlot">${noticeBanner(false)}${topNoticesHtml()}</div>`+h;
   navSync();
-  morphHTML($('app'),(showBack()?backBar():'')+tabsH+h+verTag());
+  morphHTML($('app'),(showBack()?backBar():'')+tabsH+h+lightHtml()+verTag());
+  homeBadge();setTimeout(hydrateImgs,0);
   morphHTML($('topActions'),UI.view==='mlogin'||(UI.view==='login'&&!loggedIn())?'':(UI.view==='posts'?'<button class="small navy" onclick="openMain()">'+IC.home+'<span class="lbl">메인</span></button>':(feat('posts')?'<button class="small navy" onclick="openPosts()">'+IC.post+'<span class="lbl">공지사항</span>'+(hasNewPost()?'<i class="newdot"></i>':'')+'</button>':''))
     +(feat('raffle')&&UI.view!=='raffle'?'<button class="small navy" onclick="openRaffle()">'+IC.gift+'<span class="lbl">경품 추첨</span></button>':'')
     +'<button class="ghost small" onclick="openHistory()">'+IC.hist+'<span class="lbl">지난 기록</span></button>'
