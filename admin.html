@@ -71,7 +71,7 @@ const APP_BASE=location.href.split('?')[0].replace(/[^/]*$/,'');
 // 앱(index.html)에 들어 있는 기본 모임. 서버에 설정을 저장하면 그 값이 우선이에요.
 const BUILTIN={
   addiction:{name:'ADDICTION',fullName:'ADDICTION CREW',sub:'BADMINTON CREW',logo:'icon-192.png',themeColor:'#79133a',bg:'#6e1233',tone:'warm',adminId:'ADDICTION',salt:'ad-crew'},
-  wave:{name:'TEAM WAVE',fullName:'TEAM WAVE',sub:'BADMINTON CLUB',logo:'icon-wave-192.png',themeColor:'#1976d2',bg:'#1976d2',tone:'cool',adminId:'TEAMWAVE',salt:'team-wave'}
+  wave:{name:'TEAM WAVE',fullName:'TEAM WAVE',sub:'BADMINTON CLUB',logo:'icon-wave-192.png',themeColor:'#0b5394',bg:'#0b5394',tone:'cool',adminId:'TEAMWAVE',salt:'team-wave'}
 };
 const saltOf=code=>BUILTIN[code]?BUILTIN[code].salt:'club-'+code;
 // 앱과 같은 방식의 비밀번호 해시 (index.html의 pinHash와 똑같아야 해요)
@@ -176,7 +176,7 @@ window.addEventListener('popstate',()=>{if(IN_CLUB){IN_CLUB=false;renderList();w
 function openClub(code){
   if(!IN_CLUB){try{history.pushState({club:code},'');}catch(e){}IN_CLUB=true;}
   CUR=code;const c=CLUBS[code],b=BUILTIN[code]||{},s=c.settings||{};
-  const bg=b.bg||'#1976d2';
+  const bg=b.bg||'#0b5394';
   const feats=s.features||{};
   const link=APP_BASE+(code==='addiction'?'':'?c='+code);
   $('app').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><button class="small" onclick="backToList()">← 뒤로</button><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></div></div>
@@ -230,7 +230,7 @@ function openClub(code){
 }
 let NEWLOGO=null;
 function pickLogo(inp){const f=inp.files&&inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);const sc=Math.min(N/img.width,N/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(N-w)/2,(N-h)/2,w,h);NEWLOGO=cv.toDataURL('image/png');$('f_logo_prev').src=NEWLOGO;prev();URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);}
-function prev(){const bg=(BUILTIN[CUR]&&BUILTIN[CUR].bg)||'#1976d2';$('pv').style.background=bg;$('pv_img').src=$('f_logo_prev').src;$('pv_name').textContent=$('f_name').value;$('pv_sub').textContent=$('f_sub').value;}
+function prev(){const bg=(BUILTIN[CUR]&&BUILTIN[CUR].bg)||'#0b5394';$('pv').style.background=bg;$('pv_img').src=$('f_logo_prev').src;$('pv_name').textContent=$('f_name').value;$('pv_sub').textContent=$('f_sub').value;}
 function collect(){
   const code=CUR,c=CLUBS[code],s={...(c.settings||{})};
   s.name=$('f_name').value.trim()||code.toUpperCase();s.fullName=$('f_full').value.trim()||s.name;s.sub=$('f_sub').value.trim();
