@@ -339,7 +339,7 @@ tr.exempt{background:var(--green-weak)}
 .bslot.top{top:0}.bslot.bottom{top:50%}
 .bslot span{font-size:calc(var(--court-w,520px)*.058);font-weight:800;line-height:1.15;background:rgba(6,40,24,.62);padding:.12em .45em;border-radius:.35em;overflow-wrap:anywhere;max-width:100%}
 .bscore{position:absolute;top:0;bottom:0;width:29.6%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--court-w,520px)*.085);font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.bscore.tap{cursor:pointer;pointer-events:auto;z-index:3}.bscore.tap:active{filter:brightness(1.3)}.sc-plus{font-size:calc(var(--court-w,520px)*.03);font-weight:800;padding:.35em .6em;border-radius:6px;background:rgba(255,255,255,.92);color:#0f2236;border:2px dashed rgba(15,34,54,.35)}
+.bscore.tap{cursor:pointer;pointer-events:auto;z-index:3}.bscore.tap:active{filter:brightness(1.3)}.bscore.empty.tap{opacity:1!important}.sc-plus{display:inline-flex;align-items:center;justify-content:center;min-width:3.2em;font-size:clamp(13px,calc(var(--court-w,520px)*.036),18px);font-weight:900;padding:.5em .55em;border-radius:8px;background:#fff;color:#0b3d73;border:2px solid #fde047;box-shadow:0 2px 8px rgba(0,0,0,.35);text-shadow:none;white-space:nowrap;line-height:1}.bscore.tap:not(.empty){text-decoration:underline dotted rgba(255,255,255,.6);text-underline-offset:6px}
 .lv-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0 4px;color:rgba(255,255,255,.8);font-size:13.5px;text-align:center}.lv-foot button{flex:1 1 200px;max-width:420px;min-height:46px}
 .bhalf.left .bscore{right:0}
 .bhalf.right .bscore{left:0}
@@ -936,7 +936,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v121';
+const APP_VER='v122';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
