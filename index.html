@@ -339,6 +339,8 @@ tr.exempt{background:var(--green-weak)}
 .bslot.top{top:0}.bslot.bottom{top:50%}
 .bslot span{font-size:calc(var(--court-w,520px)*.058);font-weight:800;line-height:1.15;background:rgba(6,40,24,.62);padding:.12em .45em;border-radius:.35em;overflow-wrap:anywhere;max-width:100%}
 .bscore{position:absolute;top:0;bottom:0;width:29.6%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--court-w,520px)*.085);font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.bscore.tap{cursor:pointer;pointer-events:auto;z-index:3}.bscore.tap:active{filter:brightness(1.3)}.sc-plus{font-size:calc(var(--court-w,520px)*.03);font-weight:800;padding:.35em .6em;border-radius:6px;background:rgba(255,255,255,.92);color:#0f2236;border:2px dashed rgba(15,34,54,.35)}
+.lv-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0 4px;color:rgba(255,255,255,.8);font-size:13.5px;text-align:center}.lv-foot button{flex:1 1 200px;max-width:420px;min-height:46px}
 .bhalf.left .bscore{right:0}
 .bhalf.right .bscore{left:0}
 .bscore.empty{opacity:.4}
@@ -934,7 +936,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v120';
+const APP_VER='v121';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1825,12 +1827,12 @@ function liveData(){
 // 혹시 이름에 번호·급수가 섞여 있어도 화면에는 이름만 보여요
 function dn(n){n=String(n||'');if(EMO_RE.test(n)){EMO_RE.lastIndex=0;n=noEmo(n)||n;}EMO_RE.lastIndex=0;if(!/[\/|]|01[016789][\s.\-]?\d{3,4}|^\s*[-–•]/.test(n))return n;return parseMemberLine(n).name||n;}
 function lvLabel(m){const l=LEVELS.find(x=>x.v===m.lv);return (m.g==='F'?'여':'남')+(l?l.short:'')+(m.gs?' · 게스트':'')+(m.pl?' · 경기 중':'');}
-function liveHalf(team,tn,side,score,win,meName,tl){
+function liveHalf(team,tn,side,score,win,meName,tl,tap){
   return `<div class="bhalf ${side}" style="--team:${tl?TMC[tl]:COLORS[(tn-1)%COLORS.length]}">
     <div class="blines"><i class="l-ssl"></i><i class="l-cl"></i><i class="l-lsl"></i><i class="l-st"></i><i class="l-sb"></i></div>
     <span class="bteam">${tl?tl+'팀':tn+'번'}</span>
     ${[0,1].map(i=>{const m=team[i];const sw=m&&SWAP_ON;return `<div class="bslot ${i?'bottom':'top'}"><div class="bchip"><span class="${m?'g-'+(m.g==='F'?'F':'M')+' ':''}${m&&dn(m.n)===meName?'me':''}${sw?' swp':''}${sw&&UI.swapSel===m.n?' sel':''}"${sw?` onclick='pickSwap(${esc(JSON.stringify(m.n))})'`:''}>${m?esc(dn(m.n))+(m.em?`<span class="emt">${m.em}</span>`:'')+`<small>${lvLabel({...m,gs:0})}</small>`:''}</span>${m?roleBadge(m.r)+(m.gs?`<em class="role-b gst${m.r&&feat('roles')?' l':''}">게스트</em>`:''):''}</div></div>`;}).join('')}
-    <div class="bscore${score==null?' empty':''}${win?' win':''}">${score==null?'–':score}</div>
+    <div class="bscore${score==null?' empty':''}${win?' win':''}${tap?' tap':''}"${tap?` onclick="${tap}"`:''}>${score==null?(tap?'<span class="sc-plus">점수</span>':'–'):score}</div>
   </div>`;
 }
 /* ---------- 추첨 후 선수 자리 바꾸기 ---------- */
@@ -1881,6 +1883,64 @@ function myStatus(d,me){
   if((d.rest||[]).some(m=>dn(m.n)===me))return `<div class="mystatus rest"><b>${esc(me)}</b> 님은 ${d.flow?'지금 <b>쉬는 중</b>이에요':'이번 라운드 <b>휴식</b>이에요'}</div>`;
   return '';
 }
+/* 실시간 코트 그림에서 바로 점수 입력 (관리자만)
+   진행 기기: 바로 반영 · 다른 관리자 기기: 진행 기기에 요청(rooms/<방>/ctl/sc, ctl/save) → 진행 기기가 확인 후 반영 */
+let LIVE_D=null;
+const canLiveScore=d=>!!(UI.admin&&d&&d.live&&UI.view==='main'&&UI.editIdx==null&&(d.local?(S.phase==='play'&&S.current&&!S.current.free):(CLOUD_URL&&!(S.phase==='play'&&S.current))));
+const ctlUrl=p=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/${p}.json`;
+const teamKey=team=>(team||[]).map(m=>dn(m.n)).sort().join('|');
+function liveScore(i,side){
+  const d=LIVE_D,c=d&&d.courts[i];if(!c||!canLiveScore(d))return;
+  const names=(c.teams[side]||[]).map(m=>dn(m.n)).join(' · '),cur=(c.scores||[])[side];
+  const v=prompt(`${c.name} ${c.tl?c.tl[side]+'팀':(side?'오른쪽':'왼쪽')} (${names}) 점수\n비우면 점수를 지워요`,cur==null?'':cur);
+  if(v==null)return;const t=v.trim();let x='';
+  if(t!==''){x=Number(t);if(!Number.isInteger(x)||x<0||x>25){alert('0~25 사이의 정수로 입력해 주세요.');return;}}
+  if(d.local){setScore(c.tn[side],x);render();return;}
+  // 다른 기기: 화면에는 바로 보이게 하고 진행 기기로 보내요
+  c.scores=c.scores||[null,null];c.scores[side]=x===''?null:x;render();
+  const req={at:Date.now(),no:d.no,flow:!!d.flow,ck:c.ck??null,sig:c.sig||null,side,team:teamKey(c.teams[side]),v:x===''?null:x};
+  fetch(ctlUrl('sc'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)}).then(r=>{if(!r.ok)throw 0;}).catch(()=>alert('점수를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+function liveFoot(d){
+  const cs=d.courts||[],has=v=>v!=null&&v!=='';
+  if(d.flow){
+    const rd=cs.filter(c=>has((c.scores||[])[0])&&has((c.scores||[])[1]));
+    if(d.local&&S.current&&S.current.flow)return `<div class="lv-foot"><span>점수 자리를 누르면 입력해요 · 경기 종료는 아래 코트 순환 칸에서</span></div>`;
+    return `<div class="lv-foot">${rd.length?rd.map(c=>`<button class="primary" onclick='liveEnd(${c.ck},${esc(JSON.stringify(c.name))},${esc(JSON.stringify(c.sig||''))})'>${esc(c.name)} 게임 종료</button>`).join(''):'<span>점수 자리를 누르면 입력해요 · 두 팀 점수를 넣으면 게임 종료 버튼이 나와요</span>'}</div>`;
+  }
+  const n=cs.length*2,f=cs.reduce((a,c)=>a+(has((c.scores||[])[0])?1:0)+(has((c.scores||[])[1])?1:0),0);
+  return `<div class="lv-foot">${f===n?`<button class="primary" onclick="liveSaveRound()">${d.no}라운드 점수 저장</button>`:`<span>점수 자리를 누르면 입력해요 · ${f}/${n}팀 입력</span>`}</div>`;
+}
+function liveSaveRound(){
+  const d=LIVE_D;if(!d||!canLiveScore(d))return;
+  for(const c of d.courts){const e=gameEndErr(+c.scores[0],+c.scores[1]);if(e){alert(`${c.name}: ${e}`);return;}}
+  if(!confirm(`${d.no}라운드 점수를 저장할까요?`))return;
+  if(d.local){const c=S.current,err=checkScores(teamCount(c),c.scores);if(err){alert(err);return;}commitRound();window.scrollTo(0,0);return;}
+  fetch(ctlUrl('save'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),at:Date.now(),no:d.no})})
+    .then(r=>{if(!r.ok)throw 0;}).catch(()=>alert('저장 요청을 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
+}
+// 진행 기기: 다른 관리자 기기에서 보낸 점수·저장 요청 처리
+const SVKEY=CLUB.keyPrefix+'savedone-v1';
+function applyCtlScores(){
+  if(!CLOUD_URL||!shouldPublish()||S.phase!=='play'||!S.current)return;
+  fetch(ctlUrl('sc'),{cache:'no-store'}).then(r=>r.json()).then(q=>{
+    if(!q||typeof q!=='object')return;const c=S.current;let ch=false;
+    Object.entries(q).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).forEach(([id,x])=>{
+      fetch(ctlUrl('sc/'+id),{method:'DELETE'}).catch(()=>{});
+      if(!x||Date.now()-(+x.at||0)>600000)return;
+      const v=x.v==null?'':Number(x.v);if(v!==''&&(!Number.isInteger(v)||v<0||v>25))return;
+      let t=null;
+      if(c.flow){const g=c.courts[+x.ck];if(!g||(x.sig&&gameSig(g)!==x.sig))return;t=Object.keys(c.tmap||{}).find(k=>c.tmap[k][0]===+x.ck&&c.tmap[k][1]===x.side+1);}
+      else{if(c.free||x.no!==S.rounds.length+1)return;const T=teamCount(c);for(let k=1;k<=T;k++){if(S.players.filter(p=>c.assign[p]===k).map(dn).sort().join('|')===x.team){t=k;break;}}}
+      if(t==null)return;setScore(+t,v);ch=true;});
+    if(ch)render();
+  }).catch(()=>{});
+  fetch(ctlUrl('save'),{cache:'no-store'}).then(r=>r.json()).then(q=>{
+    if(!q||!q.id)return;let done='';try{done=localStorage.getItem(SVKEY)||'';}catch(e){}if(done===q.id)return;try{localStorage.setItem(SVKEY,q.id);}catch(e){}
+    const c=S.current;if(!c||c.flow||c.free||Date.now()-(+q.at||0)>600000||q.no!==S.rounds.length+1)return;
+    if(checkScores(teamCount(c),c.scores))return;commitRound();render();
+  }).catch(()=>{});
+}
 function liveSection(d,withRank,headOnly){try{return liveSection_(d,withRank,headOnly);}catch(e){console.error(e);return '<div class="live-box"><div class="live-empty">진행 상황을 불러오는 중이에요…</div></div>';}}
 function liveSection_(d,withRank,headOnly){
   SWAP_LOCAL=feat('swap')&&!!(d&&d.local&&d.live&&!d.flow&&S.phase==='play'&&S.current&&!S.current.flow&&UI.view==='main'&&UI.editIdx==null);
@@ -1893,16 +1953,17 @@ function liveSection_(d,withRank,headOnly){
   if(!d.courts||!d.courts.length){
     body=`<div class="live-empty">${d.phase==='done'?'오늘 게임이 끝났어요. 수고하셨어요!':'아직 시작된 게임이 없어요.<br>관리자가 추첨하면 여기에 바로 떠요.'}</div>`;
   }else{
-    const courts=d.courts.map(c=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
-      const endBtn=''; // 게임 종료는 아래 '코트 순환' 칸의 코트별 버튼으로만
-      return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me,c.tl&&c.tl[0])}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me,c.tl&&c.tl[1])}</div>${endBtn}</div>`;}).join('');
+    const scOn=canLiveScore(d);LIVE_D=d;
+    const courts=d.courts.map((c,i)=>{const [a,b]=c.scores||[null,null],win=a!=null&&b!=null&&a!==b?(a>b?0:1):-1;
+      const endBtn=''; // 게임 종료는 아래 버튼으로
+      return `<div class="bcourt-wrap"><div class="bcourt-label">${c.name}</div><div class="bcourt">${liveHalf(c.teams[0]||[],c.tn[0],'left',a,win===0,me,c.tl&&c.tl[0],scOn?`liveScore(${i},0)`:'')}<div class="bnet"></div>${liveHalf(c.teams[1]||[],c.tn[1],'right',b,win===1,me,c.tl&&c.tl[1],scOn?`liveScore(${i},1)`:'')}</div>${endBtn}</div>`;}).join('');
     const qtl=q=>(q[0]||[]).length&&(q[0]||[]).every(m=>m.tm==='A')&&(q[1]||[]).every(m=>m.tm==='B');
     // 진행하는 관리자 화면에서는 아래 '대기 코트' 칸에 같은 내용이 있어서 그림은 생략해요
     const qh=d.flow&&!(S.phase==='play'&&UI.admin&&S.current&&S.current.flow)?`<div class="q-head">대기 코트 <small>· 코트가 끝나면 1번부터 들어가요${(d.queue||[]).some(q=>q.some(t=>(t||[]).some(m=>m.pl)))?' · 쉬는 사람은 무조건 들어가고, \'경기 중\' 자리는 먼저 끝난 코트 사람 중 실력 맞는 사람으로 채워져요':''}</small></div>`+((d.queue||[]).length?`<div class="live-courts">${d.queue.map((q,i)=>`<div class="bcourt-wrap qwait"><div class="bcourt-label">대기 ${i+1}</div><div class="bcourt">${liveHalf(q[0]||[],1,'left',null,false,me,qtl(q)?'A':null)}<div class="bnet"></div>${liveHalf(q[1]||[],2,'right',null,false,me,qtl(q)?'B':null)}</div></div>`).join('')}</div>`:'<div class="live-empty" style="padding:14px">대기 게임이 아직 없어요.</div>'):'';
     body=`${teamScoreHtml(d.tsc)}<div class="live-round"><span>${d.flow?`코트 순환 · 끝난 경기 ${d.done||0}`:`${d.no}라운드`}</span><span class="bd-chip ${d.live?'live':''}">${d.live?'경기 중':'결과'}</span></div>
       ${SWAP_ON?`<div class="swap-hint">${UI.swapSel?`<b>${esc(UI.swapSel)}</b> 님과 바꿀 사람을 눌러 주세요 · <a onclick="pickSwap(null)">취소</a>`:'이름을 누르고, 바꿀 사람을 누르면 자리가 바뀌어요 (휴식자 포함)'}</div>`:''}
       ${(d.rest||[]).length?`<div class="bd-rest">${d.flow?'쉬는 중':'휴식'} · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'><b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b>${liveTag(m)} <small>${lvLabel(m)}</small></span>`:`<b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b>${liveTag(m)} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
-      <div class="live-courts">${courts}</div>${qh}`;
+      <div class="live-courts">${courts}</div>${scOn?liveFoot(d):''}${qh}`;
   }
   const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${(d.rank[0]&&d.rank[0].b)?d.rank[0].b+'경기 합계':d.uneven?'평균':'합계'}</th><th>경기</th>${(d.rank[0]&&d.rank[0].b)?'<th>제외</th>':''}</tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}${nameTag(dn(x.n))}${x.gs?'<span class="gtag">게스트</span>':''}</td><td class="total">${esc(String(x.v))}</td><td>${x.g}</td>${(d.rank[0]&&d.rank[0].b)?`<td>${x.x||'-'}</td>`:''}</tr>`).join('')}</table></div>${(d.rank[0]&&d.rank[0].b)?`<p class="sub">경기 수가 달라서 모두 ${d.rank[0].b}경기 기준이에요. 더 많이 한 사람은 점수가 가장 낮은 경기를 뺐어요.</p>`:''}</div>`:'';
   return head+noticeBanner(true)+topNoticesHtml()+myStatus(d,me)+`<div class="live-box">${body}</div>`+(withRank?rank:'');
@@ -3441,7 +3502,9 @@ function liveEnd(k,name,sig){
   if(!UI.admin)return;
   if(S.current&&S.current.flow&&S.phase==='play'){flowFinish(k);return;}
   if(!CLOUD_URL)return;
-  const sc=askScore(name,null);if(sc===false)return;
+  const cc=LIVE_D&&(LIVE_D.courts||[]).find(x=>x.ck===k),pre=cc&&cc.scores&&cc.scores[0]!=null&&cc.scores[1]!=null?[+cc.scores[0],+cc.scores[1]]:null;
+  if(pre){const e=gameEndErr(pre[0],pre[1]);if(e){alert(`${name}: ${e}`);return;}if(!confirm(`${name} 게임을 ${pre[0]}-${pre[1]}로 끝낼까요?`))return;}
+  const sc=pre||askScore(name,null);if(sc===false)return;
   const req={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),at:Date.now(),k,sig,a:sc?sc[0]:null,b:sc?sc[1]:null};
   fetch(`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/fin.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)})
     .then(r=>{if(!r.ok)throw 0;}).catch(()=>alert('게임 종료를 보내지 못했어요. 인터넷 연결을 확인해 주세요.'));
@@ -3718,7 +3781,7 @@ function subscribeFin(){
     const g=c.courts[+q.k];if(!g||(q.sig&&gameSig(g)!==q.sig))return;  // 이미 바뀐 코트면 무시
     flowEnd(+q.k,q.a==null?'':+q.a,q.b==null?'':+q.b);
   }).catch(()=>{});
-  refetch();roomWatch('ctl',()=>{refetch();if(window.__ctlReset)window.__ctlReset();});
+  refetch();applyCtlScores();roomWatch('ctl',()=>{refetch();if(window.__ctlReset)window.__ctlReset();applyCtlScores();});
 }
 function subscribeCtl(){
   subscribeFin();
