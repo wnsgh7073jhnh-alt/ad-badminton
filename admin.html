@@ -176,7 +176,7 @@ window.addEventListener('popstate',()=>{if(IN_CLUB){IN_CLUB=false;renderList();w
 function openClub(code){
   if(!IN_CLUB){try{history.pushState({club:code},'');}catch(e){}IN_CLUB=true;}
   CUR=code;const c=CLUBS[code],b=BUILTIN[code]||{},s=c.settings||{};
-  const bg=(s.theme&&s.theme['--bg'])||b.bg||'#1f4e8c',tone=s.tone||b.tone||'warm';
+  const bg=b.bg||'#1976d2';
   const feats=s.features||{};
   const link=APP_BASE+(code==='addiction'?'':'?c='+code);
   $('app').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><button class="small" onclick="backToList()">← 뒤로</button><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></div></div>
@@ -186,8 +186,6 @@ function openClub(code){
     <div><label>모임 이름 (짧게, 화면 위)</label><input id="f_name" value="${esc(s.name||b.name||code.toUpperCase())}"></div>
     <div><label>전체 이름 (로그인 화면)</label><input id="f_full" value="${esc(s.fullName||b.fullName||'')}"></div>
     <div><label>작은 글씨 (이름 아래)</label><input id="f_sub" value="${esc(s.sub||b.sub||'BADMINTON CLUB')}"></div>
-    <div><label>대표 색</label><input type="color" id="f_bg" value="${esc(bg)}" oninput="prev()"></div>
-    <div><label>바탕 느낌</label><select id="f_tone" onchange="prev()"><option value="warm"${tone==='warm'?' selected':''}>따뜻한 (크림색)</option><option value="cool"${tone==='cool'?' selected':''}>시원한 (하늘색)</option></select></div>
    </div>
    <label>로고 (정사각형 추천, 자동으로 줄여서 저장)</label>
    <div class="row"><img class="logo-prev" id="f_logo_prev" src="${esc(s.logo||b.logo||'icon-192.png')}" alt=""><input type="file" accept="image/*" id="f_logo" onchange="pickLogo(this)" style="max-width:260px"></div>
@@ -232,11 +230,12 @@ function openClub(code){
 }
 let NEWLOGO=null;
 function pickLogo(inp){const f=inp.files&&inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);const sc=Math.min(N/img.width,N/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(N-w)/2,(N-h)/2,w,h);NEWLOGO=cv.toDataURL('image/png');$('f_logo_prev').src=NEWLOGO;prev();URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);}
-function prev(){const bg=$('f_bg').value;$('pv').style.background=bg;$('pv_img').src=$('f_logo_prev').src;$('pv_name').textContent=$('f_name').value;$('pv_sub').textContent=$('f_sub').value;}
+function prev(){const bg=(BUILTIN[CUR]&&BUILTIN[CUR].bg)||'#1976d2';$('pv').style.background=bg;$('pv_img').src=$('f_logo_prev').src;$('pv_name').textContent=$('f_name').value;$('pv_sub').textContent=$('f_sub').value;}
 function collect(){
   const code=CUR,c=CLUBS[code],s={...(c.settings||{})};
   s.name=$('f_name').value.trim()||code.toUpperCase();s.fullName=$('f_full').value.trim()||s.name;s.sub=$('f_sub').value.trim();
-  const bg=$('f_bg').value,tone=$('f_tone').value;s.tone=tone;s.themeColor=bg;s.theme=themeFrom(bg,tone);
+  // 색은 앱 코드에서 정해요 (운영자 사이트에서 바꾸지 않음): 예전에 저장된 색 값은 지워요
+  delete s.tone;delete s.themeColor;delete s.theme;
   if(NEWLOGO)s.logo=NEWLOGO;
   s.features={};FEATURES.forEach(([k])=>s.features[k]=$('ft_'+k).checked);
   s.femaleOffset=+$('f_fo').value;

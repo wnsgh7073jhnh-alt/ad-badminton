@@ -13,11 +13,11 @@ var M={addiction:{t:'ADDICTION',col:'#79133a',man:'manifest.json',ic:'icon-192.p
 var m=M[c];var h='';
 if(m){h+='<title>'+m.t+'</title><meta name="theme-color" content="'+m.col+'"><link rel="manifest" href="'+m.man+'"><link rel="icon" type="image/png" sizes="192x192" href="'+m.ic+'"><link rel="apple-touch-icon" href="'+m.ap+'"><meta name="apple-mobile-web-app-title" content="'+m.t+'">';}
 // 운영자 사이트에서 만든 모임: 설치 정보 파일을 두지 않아서, 아이폰은 지금 주소(?c=코드) 그대로 홈 화면에 추가돼요
-else{h+='<title>배드민턴</title><meta name="theme-color" content="#1f4e8c"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="'+c.toUpperCase()+'">';}
+else{h+='<title>배드민턴</title><meta name="theme-color" content="#1976d2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="'+c.toUpperCase()+'">';}
 // 첫 화면부터 이 모임 색으로 (새로고침 때 다른 모임 색이 잠깐 보이는 깜박임 방지)
-var T=null;try{var cv=JSON.parse(localStorage.getItem('club-settings-v1:'+c)||'null');if(cv&&cv.theme&&cv.theme['--bg'])T=cv.theme;}catch(e){}
-if(T&&c==='wave'&&String(T['--bg']).toLowerCase()==='#0b5394')T=null; // 예전 저장색은 무시
-if(!T&&c==='wave')T={'--bg':'#1976d2','--bg-deep':'#115aa8','--card':'#f9fcff','--line':'#d6e6f5','--text':'#0f2236','--sub':'#5b7189','--navy':'#1565c0','--navy2':'#42a5f5','--cream':'#e8f2fc','--soft':'#eef6fd'};
+// 색은 코드에서만 정해요 (운영자 사이트에서 바꾸지 않음). ADDICTION 말고는 모두 밝은 파란 테마
+var T=null;
+if(c!=='addiction')T={'--bg':'#1976d2','--bg-deep':'#115aa8','--card':'#f9fcff','--line':'#d6e6f5','--text':'#0f2236','--sub':'#5b7189','--navy':'#1565c0','--navy2':'#42a5f5','--cream':'#e8f2fc','--soft':'#eef6fd'};
 if(T){var css='';for(var k in T)if(/^--[a-z0-9-]+$/.test(k)&&/^[#a-zA-Z0-9(),.\s%]+$/.test(String(T[k])))css+=k+':'+T[k]+';';h+='<style>html:root{'+css+'}html,body{background:'+(T['--bg']||'')+'}</style>';}
 document.write(h);})();
 </script>
@@ -740,7 +740,6 @@ const CLUBS={
     courtAd:'TECHNIST', // 후원사 이름: 코트 그림 양 끝(엔드 바닥)에 표시
     courtAdLogo:true, // 후원사 로고 그림으로 표시 (글자 대신)
     courtFloor:['#1a6cc4','#0e4a8a'],
-    legacyBg:['#0b5394'], // 예전에 운영자 사이트에 저장된 색: 무시하고 새 테마를 써요
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
     css:':root{--card:#f9fcff}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#0d3f78;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#0d3f78;color:#eef6fd}.bd-btn.on{color:#0d3f78}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}.topbar button.admin-on{background:#8fd0f7;border-color:#8fd0f7;color:#0d3f78}.notice-banner{background:linear-gradient(90deg,#e6f3fd,#cde7fa);color:#0f4785;border:1px solid #a9d2f2}.notice-banner .nb-ic{background:#1565c0;color:#fff}.bd-rest{background:#d4eafb;color:#0f4785}.rf-list li.new{background:#e3f1fc}.cswap-hint{background:#e6f3fd;border-color:#9cc9ee}.cpick.on{background:#cfe8fb;outline-color:#3d8fd6}.rf-prize{color:#1565c0}.pick.on{background:#e6f2fd;color:var(--text);border:1.5px solid #6aaef0;box-shadow:0 1px 3px rgba(25,118,210,.15)}.pick.on b{background:var(--navy);color:#fff}.pick.on .lv,.pick.on .gtag,.pick.on .gx{color:var(--navy)!important;border-color:#9cc9ee!important}'
@@ -756,9 +755,9 @@ const FB_DB='https://ad-badminton-cfc3b-default-rtdb.asia-southeast1.firebasedat
 const CLUB_CODE=((new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''))||'addiction';
 const CLUB_CACHEKEY='club-settings-v1:'+CLUB_CODE;
 // 서버 설정에서 받아들이는 항목 (서버 경로·저장 이름·해시 값은 코드에서만 정해요)
-const CLUB_FIELDS=['name','fullName','sub','logo','themeColor','theme','features','femaleOffset','defaults','levels','roles','adminId','adminPwHash','adminEnabled','adminRev','expiresAt','status','contact','tone'];
+const CLUB_FIELDS=['name','fullName','sub','logo','features','femaleOffset','defaults','levels','roles','adminId','adminPwHash','adminEnabled','adminRev','expiresAt','status','contact'];
 let CLUB_SERVER=null;try{CLUB_SERVER=JSON.parse(localStorage.getItem(CLUB_CACHEKEY)||'null');}catch(e){}
-function clubTemplate(code){const a=CLUBS.addiction;return{...a,code,name:code.toUpperCase(),fullName:code.toUpperCase(),sub:'BADMINTON CLUB',logo:'icon-192.png',css:'',room:'club-'+code,hashSalt:'club-'+code,keyPrefix:'club-'+code+'-',features:{...a.features}};}
+function clubTemplate(code){const a=CLUBS.addiction,w=CLUBS.wave;return{...a,themeColor:w.themeColor,theme:{...w.theme},courtFloor:w.courtFloor,code,name:code.toUpperCase(),fullName:code.toUpperCase(),sub:'BADMINTON CLUB',logo:'icon-192.png',css:w.css,room:'club-'+code,hashSalt:'club-'+code,keyPrefix:'club-'+code+'-',features:{...a.features}};}
 if(!CLUBS[CLUB_CODE]&&!CLUB_SERVER){
   // 처음 여는 새 모임: 서버에서 설정을 받아 기억한 뒤 다시 열어요
   document.body.insertAdjacentHTML('beforeend','<div id="clubBoot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1f2937;color:#fff;font-size:18px;z-index:99;padding:24px;text-align:center">모임 정보를 불러오는 중이에요…</div>');
@@ -769,8 +768,7 @@ if(!CLUBS[CLUB_CODE]&&!CLUB_SERVER){
   throw new Error('club settings loading');
 }
 const CLUB=(()=>{const b=CLUBS[CLUB_CODE]||clubTemplate(CLUB_CODE),c={...b};const v=CLUB_SERVER||{};
-  const oldBg=(b.legacyBg||[]).includes(String((v.theme&&v.theme['--bg'])||v.themeColor||'').toLowerCase());
-  CLUB_FIELDS.forEach(k=>{if(v[k]==null||v[k]===''||(oldBg&&(k==='theme'||k==='themeColor')))return;if(['theme','features','defaults'].includes(k))c[k]={...(b[k]||{}),...v[k]};else c[k]=v[k];});
+  CLUB_FIELDS.forEach(k=>{if(v[k]==null||v[k]==='')return;if(['theme','features','defaults'].includes(k))c[k]={...(b[k]||{}),...v[k]};else c[k]=v[k];});
   if(!CLUBS[CLUB_CODE]&&!v.logo){ // 로고를 아직 안 올린 새 모임: 이름 첫 글자로 임시 로고
     const ch=(c.name||CLUB_CODE).trim().charAt(0).toUpperCase().replace(/[<>&"']/g,''),bg=(c.theme&&c.theme['--bg'])||c.themeColor||'#1f4e8c';
     c.logo='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="${bg}"/><text x="50" y="66" font-size="52" font-family="Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${ch}</text></svg>`);}
@@ -796,7 +794,7 @@ const clubDaysLeft=()=>CLUB.expiresAt?Math.ceil((CLUB.expiresAt-Date.now())/864e
 const feat=name=>!!(CLUB.features&&CLUB.features[name]);
 const noFee=()=>S.play==='free'||!feat('fines'); // 벌금 기능 꺼짐 또는 자율 게임이면 면제·금액 없음
 (function applyClub(){
-  const xcss=CLUB.css||(CLUB.tone==='cool'?CLUBS.wave.css:'');
+  const xcss=CLUB.css||'';
   if(xcss){const st=document.createElement('style');st.textContent=xcss;document.head.appendChild(st);}
   const r=document.documentElement.style;for(const k in CLUB.theme)r.setProperty(k,CLUB.theme[k]);
   const ad=String(CLUB.courtAd||'').trim();
@@ -931,7 +929,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v115';
+const APP_VER='v116';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
