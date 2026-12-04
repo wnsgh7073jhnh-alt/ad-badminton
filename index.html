@@ -741,6 +741,8 @@ const CLUBS={
     courtAd:'TECHNIST', // 후원사 이름: 코트 그림 양 끝(엔드 바닥)에 표시
     courtAdLogo:true, // 후원사 로고 그림으로 표시 (글자 대신)
     courtFloor:['#0f4f8f','#082e57'],
+    titleFont:'Montserrat:ital,wght@0,600;1,800', // 맨 위 모임 이름 글꼴 (구글 글꼴)
+    titleCss:".brand h1{font-family:'Montserrat','Pretendard',sans-serif;font-style:italic;font-weight:800;letter-spacing:.6px}.brand-sub{font-family:'Montserrat','Pretendard',sans-serif;font-weight:600;letter-spacing:3px}",
     keyPrefix:'wave-badminton-',
     // 화면 곳곳의 따뜻한(크림·버건디) 색을 파란 계열로 바꾸는 덧칠
     css:':root{--card:#f8fbfe}.logo{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(208,228,246,.35)}.brand-sub{color:rgba(208,228,246,.7)}.topbar button.ghost{border-color:rgba(208,228,246,.3)}.pr{background:#fbfdff}.pr.new{border-color:#9cc3e4;background:#f1f7fd}.pr .num{color:#7f95a8}.seg button{background:#fbfdff}select{border:1px solid #c9dcec;background:#fbfdff}.live-box{background:#062c52;color:#eef6fd}.live-empty{color:#a9c2d8}.swap-hint{color:#cfe1f1}.gchip{background:#fbfdff}.posts-wrap textarea{background:#fbfdff}.tabs button{border-color:rgba(208,228,246,.3)}.ar,.mr{background:#fbfdff}.pick{background:#fbfdff}textarea,input{border:1px solid #c9dcec;background:#fbfdff}button{background:#fbfdff}.name-chip{background:#fbfdff;color:#16324d}.name-chip .num{color:#7f95a8}.name-chip.duplicate{border-color:#9cc3e4;background:#f1f7fd}.preview-empty{color:#7f95a8}.stat{background:#fbfdff}.vs{color:#7f95a8}td.rest{color:#7f95a8}.rest-box{background:#f1f7fd}.prow.is-left .pname{color:#7f95a8}.board{background:#062c52;color:#eef6fd}.bd-btn.on{color:#062c52}.bcourt-label{color:#cfe1f1}.bd-foot{color:#a9c2d8}.bd-empty{color:#a9c2d8}.bd-logo{box-shadow:0 0 0 2px rgba(208,228,246,.3)}.brand-sub{color:rgba(219,234,248,.55)}.logo{outline:1px solid rgba(219,234,248,.25)}.topbar button.ghost{border-color:rgba(219,234,248,.35)}.court{background:#eef4fa}.me-chip{border:1px solid rgba(219,234,248,.35)}.live-head .ab-btns button{border-color:rgba(219,234,248,.35)}.gtag{background:#f8fbfe}.pick.on .gtag{border-color:rgba(219,234,248,.6)}.pick.on .lv{border-color:rgba(219,234,248,.6)}.pick.on .gx{border-color:rgba(219,234,248,.6)}.member-foot button{color:rgba(219,234,248,.6);border-color:rgba(219,234,248,.25)}.app-ver{color:rgba(219,234,248,.4)}.fcourt{background:#eef4fa}.topbar button.admin-on{background:#8fd0f7;border-color:#8fd0f7;color:#062c52}.notice-banner{background:linear-gradient(90deg,#e6f3fd,#cde7fa);color:#0a2c4e;border:1px solid #a9d2f2}.notice-banner .nb-ic{background:#0b5394;color:#fff}.bd-rest{background:#d4eafb;color:#0a2c4e}.rf-list li.new{background:#e3f1fc}.cswap-hint{background:#e6f3fd;border-color:#9cc9ee}.cpick.on{background:#cfe8fb;outline-color:#3d8fd6}.rf-prize{color:#0b5394}.pick.on{background:#e6f2fd;color:var(--text);border:1.5px solid #6aaef0;box-shadow:0 1px 3px rgba(25,118,210,.15)}.pick.on b{background:var(--navy);color:#fff}.pick.on .lv,.pick.on .gtag,.pick.on .gx{color:var(--navy)!important;border-color:#9cc9ee!important}'
@@ -798,6 +800,7 @@ const noFee=()=>S.play==='free'||!feat('fines'); // 벌금 기능 꺼짐 또는 
 (function applyClub(){
   const xcss=CLUB.css||'';
   if(xcss){const st=document.createElement('style');st.textContent=xcss;document.head.appendChild(st);}
+  if(CLUB.titleFont&&/^[A-Za-z0-9 :,;@.+]+$/.test(CLUB.titleFont)){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+CLUB.titleFont.replace(/ /g,'+')+'&display=swap';document.head.appendChild(l);if(CLUB.titleCss){const st=document.createElement('style');st.textContent=CLUB.titleCss;document.head.appendChild(st);}}
   const r=document.documentElement.style;for(const k in CLUB.theme)r.setProperty(k,CLUB.theme[k]);
   const ad=String(CLUB.courtAd||'').trim();
   if(/^[A-Za-z0-9 .&'+-]{1,20}$/.test(ad)){document.documentElement.classList.add('court-ad');r.setProperty('--court-ad',JSON.stringify(ad.toUpperCase()));}
@@ -931,7 +934,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v119';
+const APP_VER='v120';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
