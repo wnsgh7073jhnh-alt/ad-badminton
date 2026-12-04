@@ -92,7 +92,8 @@ const FEATURES=[
   ['flowPlay','코트 순환 (경기 끝난 코트에 대기 게임 자동 배정)',true],
   ['attendTools','참석자 명단: 게임 수 표시 + 급수·성별 정렬 버튼',true],
   ['raffle','경품 추첨 (오늘 참석자 중 무작위, 중복 당첨 없음)',true],
-  ['home','홈 게시판 (밴드처럼 글·사진·투표·댓글, 회원 모두 보기)',true]
+  ['home','홈 게시판 (밴드처럼 글·사진·투표·댓글, 회원 모두 보기)',true],
+  ['femaleAdj','여성 급수 한 단계 낮게 계산 (여자 A = 남자 B)',true]
 ];
 // 새로 생긴 기능은 처음엔 꺼진 상태 (적어 둔 모임만 처음부터 켜짐)
 const FEAT_DEFAULT_OFF={arriveApprove:['wave'],teamMode:[],flowPlay:[],attendTools:[],raffle:['wave'],home:['wave']};
@@ -185,21 +186,16 @@ function openClub(code){
     <div><label>모임 코드</label><input value="${esc(code)}" disabled></div>
     <div><label>모임 이름 (짧게, 화면 위)</label><input id="f_name" value="${esc(s.name||b.name||code.toUpperCase())}"></div>
     <div><label>전체 이름 (로그인 화면)</label><input id="f_full" value="${esc(s.fullName||b.fullName||'')}"></div>
-    <div><label>작은 글씨 (이름 아래)</label><input id="f_sub" value="${esc(s.sub||b.sub||'BADMINTON CLUB')}"></div>
+    <div><label>작은 글씨 (이름 아래)</label><input id="f_sub" value="${esc(s.sub!=null?s.sub:(b.sub||'BADMINTON CLUB'))}"></div>
    </div>
    <label>로고 (정사각형 추천, 자동으로 줄여서 저장)</label>
    <div class="row"><img class="logo-prev" id="f_logo_prev" src="${esc(s.logo||b.logo||'icon-192.png')}" alt=""><input type="file" accept="image/*" id="f_logo" onchange="pickLogo(this)" style="max-width:260px"></div>
    <label>미리보기</label><div class="preview" id="pv"><img id="pv_img" alt=""><div><b id="pv_name"></b><div style="font-size:12px;opacity:.8" id="pv_sub"></div></div></div>
+   <p class="sub" style="margin-top:8px">고치고 칸 밖을 누르면 바로 저장돼요. 모임 앱에는 1분 안에(또는 다시 열 때) 바뀌어요. 작은 글씨를 비우면 앱에서도 안 보여요.</p><div class="msg" id="infoMsg"></div>
   </div>
   <div class="card"><h2>기능 켜고 끄기</h2><p class="sub">새 기능은 모든 모임에 들어가지만 기본은 꺼져 있고, 여기서 켠 모임만 써요. 체크하면 바로 저장돼요. "준비 중"은 아직 앱에 연결 전이라 켜고 꺼도 화면이 그대로예요.</p>
-   <div class="feats">${FEATURES.map(([k,l,ready])=>`<label><input type="checkbox" id="ft_${k}" onchange="saveFeat('${k}',this)"${(feats[k]!==undefined?feats[k]:FEAT_DEFAULT_OFF[k]?FEAT_DEFAULT_OFF[k].includes(code):(BUILTIN[code]||!c.settings?true:false))?' checked':''}> ${esc(l)}${ready?'':' <span class="sub">(준비 중)</span>'}</label>`).join('')}</div><div class="msg" id="featMsg"></div>
+   <div class="feats">${FEATURES.map(([k,l,ready])=>`<label><input type="checkbox" id="ft_${k}" onchange="saveFeat('${k}',this)"${(feats[k]!==undefined?feats[k]:k==='femaleAdj'?s.femaleOffset!==0:FEAT_DEFAULT_OFF[k]?FEAT_DEFAULT_OFF[k].includes(code):(BUILTIN[code]||!c.settings?true:false))?' checked':''}> ${esc(l)}${ready?'':' <span class="sub">(준비 중)</span>'}</label>`).join('')}</div><div class="msg" id="featMsg"></div>
   </div>
-  <div class="card"><h2>규칙</h2><div class="grid">
-    <div><label>여성 급수 보정 (단계)</label><select id="f_fo">${[0,1,2].map(n=>`<option${(s.femaleOffset!=null?s.femaleOffset:1)==n?' selected':''}>${n}</option>`).join('')}</select></div>
-    <div><label>벌금 면제 등수 기본값 (예: 1,2)</label><input id="f_ex" value="${esc(((s.defaults&&s.defaults.exempt)||[1,2]).join(','))}"></div>
-    <div><label>면제 등수 금액 (원)</label><input id="f_fl" type="number" value="${esc((s.defaults&&s.defaults.feeLow)||4000)}"></div>
-    <div><label>나머지 금액 (원)</label><input id="f_fh" type="number" value="${esc((s.defaults&&s.defaults.feeHigh)||5000)}"></div>
-  </div></div>
   <div class="card"><h2>모임 관리자 계정</h2>
    <p class="sub">모임 관리자는 앱의 "관리자로 로그인"에서 이 아이디와 비밀번호로 들어가요. 비밀번호를 여기서 정하면 그 모임은 이 비밀번호만 쓸 수 있어요.</p>
    <div class="grid">
@@ -227,28 +223,34 @@ function openClub(code){
   </div>
   <div class="card"><div class="row"><button class="primary" onclick="save()">저장</button>${BUILTIN[code]&&c.settings?'<button class="danger" onclick="resetClub()">서버 설정 지우기 (앱 기본값으로)</button>':''}</div><div class="msg" id="saveMsg"></div></div>`;
   prev();renderBill();
+  ['f_name','f_full','f_sub','f_aid','f_aen','f_st','f_exp','f_contact'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',autoSave);});
+  ['f_name','f_sub'].forEach(id=>$(id).addEventListener('input',prev));
 }
+// 기본 정보·관리자·이용 기간은 칸을 고치면 바로 저장해요 (비밀번호만 '저장' 버튼으로)
+let AUTO_T=null;
+function autoSave(){clearTimeout(AUTO_T);AUTO_T=setTimeout(async()=>{const m=$('infoMsg');if(m){m.className='msg';m.textContent='저장 중…';}
+  try{const s=collect(true);await db.ref('clubs/'+CUR+'/settings').set(s);CLUBS[CUR].settings=s;NEWLOGO=null;if(m){m.className='msg ok';m.textContent='저장했어요. 모임 앱에는 1분 안에(또는 다시 열 때) 바뀌어요.';}}
+  catch(e){if(m){m.className='msg err';m.textContent=explain(e);}else alert(explain(e));}},300);}
 let NEWLOGO=null;
-function pickLogo(inp){const f=inp.files&&inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);const sc=Math.min(N/img.width,N/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(N-w)/2,(N-h)/2,w,h);NEWLOGO=cv.toDataURL('image/png');$('f_logo_prev').src=NEWLOGO;prev();URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);}
+function pickLogo(inp){const f=inp.files&&inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);const sc=Math.min(N/img.width,N/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(N-w)/2,(N-h)/2,w,h);NEWLOGO=cv.toDataURL('image/png');$('f_logo_prev').src=NEWLOGO;prev();autoSave();URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);}
 function prev(){const bg=(BUILTIN[CUR]&&BUILTIN[CUR].bg)||'#0b5394';$('pv').style.background=bg;$('pv_img').src=$('f_logo_prev').src;$('pv_name').textContent=$('f_name').value;$('pv_sub').textContent=$('f_sub').value;}
-function collect(){
+function collect(noPw){
   const code=CUR,c=CLUBS[code],s={...(c.settings||{})};
   s.name=$('f_name').value.trim()||code.toUpperCase();s.fullName=$('f_full').value.trim()||s.name;s.sub=$('f_sub').value.trim();
   // 색은 앱 코드에서 정해요 (운영자 사이트에서 바꾸지 않음): 예전에 저장된 색 값은 지워요
   delete s.tone;delete s.themeColor;delete s.theme;
   if(NEWLOGO)s.logo=NEWLOGO;
   s.features={};FEATURES.forEach(([k])=>s.features[k]=$('ft_'+k).checked);
-  s.femaleOffset=+$('f_fo').value;
-  const ex=$('f_ex').value.split(',').map(x=>parseInt(x,10)).filter(n=>n>0);
-  s.defaults={exempt:ex,feeLow:+$('f_fl').value||0,feeHigh:+$('f_fh').value||0};
+  // 여성 급수 보정은 기능 스위치로, 벌금 면제 등수·금액은 모임 앱 안의 경기 설정에서 정해요
+  s.femaleOffset=s.features.femaleAdj?1:0;delete s.defaults;
   s.adminId=$('f_aid').value.trim().toUpperCase()||code.toUpperCase();
-  const pw=$('f_apw').value.trim();if(pw){if(pw.length<4)throw new Error('비밀번호는 4자리 이상으로 정해 주세요.');s.adminPwHash=pinHash(pw,saltOf(code));}
+  const pw=noPw?'':$('f_apw').value.trim();if(pw){if(pw.length<4)throw new Error('비밀번호는 4자리 이상으로 정해 주세요.');s.adminPwHash=pinHash(pw,saltOf(code));}
   s.adminEnabled=$('f_aen').checked;
   s.status=$('f_st').value;const d=$('f_exp').value;s.expiresAt=d?new Date(d+'T23:59:59').getTime():null;
   s.contact=$('f_contact').value.trim();
   s.updatedAt=Date.now();
   if(BUILTIN[code]&&!c.settings&&!NEWLOGO)delete s.logo; // 기본 모임은 로고를 안 바꿨으면 앱 로고 그대로
-  Object.keys(s).forEach(k=>{if(s[k]===null||s[k]==='')delete s[k];});
+  Object.keys(s).forEach(k=>{if(s[k]===null||(s[k]===''&&k!=='sub'))delete s[k];});
   return s;
 }
 async function save(){const m=$('saveMsg');m.className='msg';m.textContent='저장 중…';
@@ -259,7 +261,7 @@ async function saveFeat(k,el){
   const c=CLUBS[CUR],m=$('featMsg');if(m){m.className='msg';m.textContent='저장 중…';}
   try{
     if(!c.settings){const s=collect();await db.ref('clubs/'+CUR+'/settings').set(s);c.settings=s;}
-    else{const f={};FEATURES.forEach(([x])=>f[x]=$('ft_'+x).checked);await db.ref('clubs/'+CUR+'/settings').update({features:f,updatedAt:Date.now()});c.settings.features=f;}
+    else{const f={};FEATURES.forEach(([x])=>f[x]=$('ft_'+x).checked);const fo=f.femaleAdj?1:0;await db.ref('clubs/'+CUR+'/settings').update({features:f,femaleOffset:fo,updatedAt:Date.now()});c.settings.features=f;c.settings.femaleOffset=fo;}
     if(m){m.className='msg ok';m.textContent=`'${(FEATURES.find(x=>x[0]===k)||[])[1]||k}' ${el.checked?'켰어요':'껐어요'}. 모임 앱은 1분 안에(또는 다시 열 때) 바뀌어요.`;}
   }catch(e){el.checked=!el.checked;if(m){m.className='msg err';m.textContent=explain(e);}else alert(explain(e));}
 }
