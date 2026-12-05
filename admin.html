@@ -93,10 +93,11 @@ const FEATURES=[
   ['attendTools','참석자 명단: 게임 수 표시 + 급수·성별 정렬 버튼',true],
   ['raffle','경품 추첨 (오늘 참석자 중 무작위, 중복 당첨 없음)',true],
   ['home','홈 게시판 (밴드처럼 글·사진·투표·댓글, 회원 모두 보기)',true],
-  ['femaleAdj','여성 급수 한 단계 낮게 계산 (여자 A = 남자 B)',true]
+  ['femaleAdj','여성 급수 한 단계 낮게 계산 (여자 A = 남자 B)',true],
+  ['deuce','자율 게임 듀스 (24:24부터 2점 차, 최대 30점 · 앱 경기 방식에서 켜고 끔)',true]
 ];
 // 새로 생긴 기능은 처음엔 꺼진 상태 (적어 둔 모임만 처음부터 켜짐)
-const FEAT_DEFAULT_OFF={arriveApprove:['wave'],teamMode:[],flowPlay:[],attendTools:[],raffle:['wave'],home:['wave']};
+const FEAT_DEFAULT_OFF={arriveApprove:['wave'],teamMode:[],flowPlay:[],attendTools:[],raffle:['wave'],home:['wave'],deuce:['addiction']};
 const WARM={'--card':'#fbf7ef','--line':'#e2d6c3','--text':'#26131b','--sub':'#7b6a6f','--cream':'#f3eadb','--soft':'#f3ede2'};
 const COOL={'--card':'#f8fbfe','--line':'#d4e3f1','--text':'#0f2236','--sub':'#5d7388','--cream':'#e7f1fa','--soft':'#eef5fb'};
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
