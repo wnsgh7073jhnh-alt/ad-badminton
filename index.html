@@ -936,7 +936,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v123';
+const APP_VER='v124';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -2039,7 +2039,7 @@ function liveSection_(d,withRank,headOnly){
       ${(d.rest||[]).length?`<div class="bd-rest">${d.flow?'쉬는 중':'휴식'} · ${d.rest.map(m=>SWAP_ON?`<span class="swp rest-chip${UI.swapSel===m.n?' sel':''}" onclick='pickSwap(${esc(JSON.stringify(m.n))})'><b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b>${liveTag(m)} <small>${lvLabel(m)}</small></span>`:`<b class="rest-g-${m.g==='F'?'F':'M'}">${esc(dn(m.n))}</b>${liveTag(m)} <small>${lvLabel(m)}</small>`).join(' · ')}</div>`:''}
       <div class="live-courts">${courts}</div>${scOn?liveFoot(d):''}${qh}`;
   }
-  const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${(d.rank[0]&&d.rank[0].b)?d.rank[0].b+'경기 합계':d.uneven?'평균':'합계'}</th><th>경기</th>${(d.rank[0]&&d.rank[0].b)?'<th>제외</th>':''}</tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}${nameTag(dn(x.n))}${x.gs?'<span class="gtag">게스트</span>':''}</td><td class="total">${esc(String(x.v))}</td><td>${x.g}</td>${(d.rank[0]&&d.rank[0].b)?`<td>${x.x||'-'}</td>`:''}</tr>`).join('')}</table></div>${(d.rank[0]&&d.rank[0].b)?`<p class="sub">경기 수가 달라서 모두 ${d.rank[0].b}경기 기준이에요. 더 많이 한 사람은 점수가 가장 낮은 경기를 뺐어요.</p>`:''}</div>`:'';
+  const rank=(d.rank||[]).length?`<div class="card" style="margin-top:16px"><h2>현재 순위</h2><div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${(d.rank[0]&&d.rank[0].b)?d.rank[0].b+'경기 합계':d.uneven?'평균':'합계'}</th><th>경기</th>${(d.rank[0]&&d.rank[0].b)?'<th>제외</th>':''}</tr>${d.rank.map(x=>`<tr class="${dn(x.n)===me?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(dn(x.n))}${nameTag(dn(x.n))}${x.gs?'<span class="gtag">게스트</span>':''}</td><td class="total">${esc(String(x.v))}</td><td>${x.g}</td>${(d.rank[0]&&d.rank[0].b)?`<td>${x.x||'-'}</td>`:''}</tr>`).join('')}</table></div>${(d.rank[0]&&d.rank[0].b)?`<p class="sub">경기 수가 달라서 모두 ${d.rank[0].b}경기 기준이에요. 더 많이 한 사람은 점수가 가장 낮은 경기를 뺐어요.</p>`:''}<p class="sub">${TIE_NOTE}</p></div>`:'';
   return head+noticeBanner(true)+topNoticesHtml()+myStatus(d,me)+`<div class="live-box">${body}</div>`+(withRank?rank:'');
 }
 function renderLive(){return liveSection(liveData(),true);}
@@ -2697,19 +2697,25 @@ function rankBase(){
   const mx=Math.max(...g),need=Math.ceil(mx/2);
   return Math.min(...g.filter(x=>x>=need));
 }
+// 순위 동점 처리용 나이 (선수 등록의 나이·생년월일). 없으면 -1 → 나이 있는 사람보다 아래
+function rankAge(p){const v=(ROSTER[p]&&ROSTER[p].a)??(S.info[p]&&S.info[p].a);const a=ageFrom(v==null?'':String(v));return a===''?-1:a;}
+const TIE_NOTE='점수가 같으면 승률이 높은 사람, 승률도 같으면 나이가 많은 사람이 위예요.';
 function ranking(){
   const u=uneven(),N=u?rankBase():0;
   const list=S.players.map(p=>{
     const sc=gameScores(p).sort((a,b)=>b-a),games=sc.length,tot=sc.reduce((a,b)=>a+b,0);
     const short=u&&games<N,cmp=u&&!short?sc.slice(0,N).reduce((a,b)=>a+b,0):tot;
-    return {name:p,left:isLeft(p),total:tot,games,avg:games?tot/games:0,cmp,base:N,drop:u&&!short?games-N:0,short};
+    const w=wins(p);
+    return {name:p,left:isLeft(p),total:tot,games,avg:games?tot/games:0,cmp,base:N,drop:u&&!short?games-N:0,short,w,wr:games?w/games:0,age:rankAge(p)};
   });
-  const key=x=>x.short?x.avg:x.cmp;
-  list.sort((a,b)=>(a.short-b.short)||(key(b)-key(a)));
+  // 순서: 점수(같은 경기 수 합계 또는 평균) → 승률(승÷경기) → 나이 많은 순. 나이가 없으면 나이 있는 사람보다 아래, 둘 다 없거나 같으면 공동 순위.
+  const key=x=>x.short?x.avg:x.cmp,EPS=1e-9;
+  const cmp=(a,b)=>(a.short-b.short)||(Math.abs(key(b)-key(a))>EPS?key(b)-key(a):0)||(Math.abs(b.wr-a.wr)>EPS?b.wr-a.wr:0)||(b.age-a.age);
+  list.sort(cmp);
   list.forEach((x,i)=>{
     // 공동 순위 다음은 건너뛰지 않고 바로 다음 번호 (1, 2, 2, 3 …)
     const pv=list[i-1];
-    x.rank=i===0?1:(pv.short===x.short&&Math.abs(key(x)-key(pv))<1e-9?pv.rank:pv.rank+1);
+    x.rank=i===0?1:(cmp(pv,x)===0?pv.rank:pv.rank+1);
     x.fee=noFee()?0:(S.exempt.includes(x.rank)?S.feeLow:S.feeHigh);
   });
   return list;
@@ -3946,7 +3952,7 @@ function renderLiveRank(){
   <div class="scroll"><table><tr><th>순위</th><th class="name">이름</th><th>${B?`${B}경기 합계`:'합계'}</th>${B?'<th>전체 합계</th>':''}<th>경기</th>${B?'<th>제외</th>':''}<th>승</th>${noFee()?'':'<th>예상 입금</th>'}</tr>`;
   list.forEach(x=>{h+=`<tr class="${!noFee()&&S.exempt.includes(x.rank)?'exempt':''}"><td>${x.rank}</td><td class="name">${esc(x.name)}${lvBadge(x.name)}${x.left?LEFT_BADGE:''}</td>
     ${B?cmpCell(x):`<td class="total">${x.total}</td>`}${B?`<td>${x.total}</td>`:''}<td>${x.games}</td>${B?`<td>${x.drop||'-'}</td>`:''}<td>${wins(x.name)}</td>${noFee()?'':`<td>${won(x.fee)}</td>`}</tr>`;});
-  return h+`</table></div>${B?baseNote(B):''}<p class="sub">점수를 저장할 때마다 바로 바뀌어요.${noFee()?'':` 초록색 줄은 지금 기준 면제 등수(${fmtRanks(S.exempt)}위)예요.`}</p></div>`;
+  return h+`</table></div>${B?baseNote(B):''}<p class="sub">${TIE_NOTE} 점수를 저장할 때마다 바로 바뀌어요.${noFee()?'':` 초록색 줄은 지금 기준 면제 등수(${fmtRanks(S.exempt)}위)예요.`}</p></div>`;
 }
 function renderBoard(){
   if(!S.rounds.length)return '';
@@ -3979,7 +3985,7 @@ function rankTable(s){
     ?`${cmpCell(x)}<td>${x.total}</td><td>${x.games}</td><td>${x.drop||'-'}</td>`
     :s.uneven?`<td class="total">${x.avg.toFixed(1)}</td><td>${x.total}</td><td>${x.games}</td>`
     :`<td class="total">${x.total}</td>`}${s.free?'':`<td>${won(x.fee)}</td>`}</tr>`);
-  return h+'</table></div>'+(B?baseNote(B):'');
+  return h+'</table></div>'+(B?baseNote(B):'')+`<p class="sub">${TIE_NOTE}</p>`;
 }
 function snapBoard(s){
   let h=`<div class="scroll"><table><tr><th class="name">이름</th>`;
