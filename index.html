@@ -502,8 +502,10 @@ input,select,textarea{border-radius:6px!important}
 .fd-x{background:none!important;border:0!important;font-size:18px;color:var(--sub);padding:4px 8px}
 .fd-form textarea{border:0!important;background:transparent!important;padding:6px 2px;font-size:16px;min-height:140px;width:100%;resize:none;outline:none;box-shadow:none}
 .tbar{display:flex;flex-wrap:wrap;gap:2px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
-.tb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;padding:6px 4px;border:0!important;background:none!important;color:#6b7a89;font-size:11px;font-weight:700;cursor:pointer;border-radius:8px;box-shadow:none}
-.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tbar{align-items:flex-start}
+.tb{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;box-sizing:border-box;width:56px;min-width:56px;height:56px;min-height:0;margin:0!important;padding:6px 2px!important;line-height:1;font-family:inherit;vertical-align:top;border:0!important;background:none!important;color:#6b7a89;font-size:11px;font-weight:700;cursor:pointer;border-radius:8px;box-shadow:none}
+.tb span{display:block;line-height:14px;height:14px;font-size:11px;white-space:nowrap}
+.tb svg{display:block;flex:0 0 24px;width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tb:hover,.tb.on{color:var(--navy);background:var(--soft)!important}
 .fd-ff{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.fd-go{width:auto!important;min-width:110px}
 .st-pick{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:8px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff}
@@ -946,7 +948,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v127';
+const APP_VER='v128';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1516,7 +1518,7 @@ function feedMatch(p,q){
 function renderHome(){
   const me=myName(),P=UI.feedEdit?FEED[UI.feedEdit]:null,pf=UI.pollForm,ef=UI.evForm;
   const pend=(slot,kind)=>(UI[slot]||[]).map((x,i)=>`<div class="pa">${kind==='vid'?'🎬':'📎'} <span class="pa-n">${esc(x.name||'')}</span><small>${x.busy?`올리는 중 ${x.pct||0}%`:fmtSize(x.size||0)}</small><button type="button" class="pa-x" onclick="dropImg('${slot}',${i})">✕</button></div>`).join('');
-  const tools=[['img','갤러리'],['vid','동영상'],['st','스티커'],['file','파일'],['poll','투표'],['cal','일정']].map(([k,l])=>{
+  const tools=[['img','갤러리'],['vid','동영상'],['st','스티커'],['poll','투표'],['cal','일정']].map(([k,l])=>{
     const on=(k==='st'&&(UI.stPick||UI.fdSticker))||(k==='poll'&&pf)||(k==='cal'&&ef);
     const inner=`${IC_T[k]}<span>${l}</span>`;
     if(k==='img')return `<label class="tb" title="${l}">${inner}<input type="file" accept="image/*" multiple hidden onchange="pickImgs(this,'fdImgs')"></label>`;
