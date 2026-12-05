@@ -71,7 +71,8 @@ const APP_BASE=location.href.split('?')[0].replace(/[^/]*$/,'');
 // 앱(index.html)에 들어 있는 기본 모임. 서버에 설정을 저장하면 그 값이 우선이에요.
 const BUILTIN={
   addiction:{name:'ADDICTION',fullName:'ADDICTION CREW',sub:'BADMINTON CREW',logo:'icon-192.png',themeColor:'#79133a',bg:'#6e1233',tone:'warm',adminId:'ADDICTION',salt:'ad-crew'},
-  wave:{name:'TEAM WAVE',fullName:'TEAM WAVE',sub:'BADMINTON CLUB',logo:'icon-wave-192.png',themeColor:'#0b5394',bg:'#0b5394',tone:'cool',adminId:'TEAMWAVE',salt:'team-wave'}
+  wave:{name:'TEAM WAVE',fullName:'TEAM WAVE',sub:'BADMINTON CLUB',logo:'icon-wave-192.png',themeColor:'#0b5394',bg:'#0b5394',tone:'cool',adminId:'TEAMWAVE',salt:'team-wave'},
+  yonex:{name:'YONEX',fullName:'YONEX',sub:'BADMINTON CLUB',logo:'icon-yonex-192.png',themeColor:'#0b50a1',bg:'#0b50a1',tone:'cool',adminId:'YONEX',salt:'yonex'}
 };
 const saltOf=code=>BUILTIN[code]?BUILTIN[code].salt:'club-'+code;
 // 앱과 같은 방식의 비밀번호 해시 (index.html의 pinHash와 똑같아야 해요)
