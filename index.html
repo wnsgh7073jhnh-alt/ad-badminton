@@ -800,9 +800,9 @@ const clubDaysLeft=()=>CLUB.expiresAt?Math.ceil((CLUB.expiresAt-Date.now())/864e
 const feat=name=>!!(CLUB.features&&CLUB.features[name]);
 const noFee=()=>S.play==='free'||!feat('fines'); // 벌금 기능 꺼짐 또는 자율 게임이면 면제·금액 없음
 // 듀스 (기능 스위치 deuce, 자율 게임에서만): 24:24가 되면 2점 차가 나야 끝, 최대 30점 (29:29면 30점 먼저 낸 쪽 승)
-// 앱 안 '경기 방식'에서 켜고 끌 수 있어요 (S.deuce, 기본 켜짐). 듀스가 아니면 점수는 0~25.
+// 켜고 끄기는 운영자 사이트에서만 해요. 듀스가 아니면 점수는 0~25.
 const DEUCE_FROM=25,DEUCE_CAP=30;
-const deuceOn=()=>feat('deuce')&&S.play==='free'&&S.deuce!==false;
+const deuceOn=()=>feat('deuce')&&S.play==='free';
 const scoreMax=()=>deuceOn()?DEUCE_CAP:25;
 const scoreOk=v=>Number.isInteger(v)&&v>=0&&v<=scoreMax();
 const scoreRangeMsg=()=>`0~${scoreMax()} 사이의 정수로 입력해 주세요.`;
@@ -946,7 +946,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v125';
+const APP_VER='v126';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1123,7 +1123,7 @@ function applyServerRoster(d){
   if(extra&&UI.admin){rosterLast='';pushRoster();}
   const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();
 }
-const cfgOf=()=>({courts:S.courts,mode:S.mode,deuce:S.deuce!==false,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh,pin:CLUB.adminPwHash?null:(()=>{try{return localStorage.getItem(AKEY)||null;}catch(e){return null;}})()});
+const cfgOf=()=>({courts:S.courts,mode:S.mode,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh,pin:CLUB.adminPwHash?null:(()=>{try{return localStorage.getItem(AKEY)||null;}catch(e){return null;}})()});
 function pushConfig(now){
   if(!CLOUD_URL||!UI.admin)return;
   clearTimeout(cfgT);cfgT=setTimeout(()=>{
@@ -1137,7 +1137,7 @@ function applyServerConfig(d){
   const at=+d.at||0;if(at<=rsGet(CSYNC))return;
   if(S.phase==='setup'){ // 게임 중에는 진행 중인 설정을 건드리지 않아요
     if(d.courts!=null)S.courts=d.courts;if(d.mode)S.mode=d.mode;if(Array.isArray(d.exempt))S.exempt=d.exempt.map(Number);
-    if(d.feeLow!=null)S.feeLow=+d.feeLow;if(d.feeHigh!=null)S.feeHigh=+d.feeHigh;if(typeof d.deuce==='boolean')S.deuce=d.deuce;
+    if(d.feeLow!=null)S.feeLow=+d.feeLow;if(d.feeHigh!=null)S.feeHigh=+d.feeHigh;
     try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   }
   if(d.pin&&!CLUB.adminPwHash){try{localStorage.setItem(AKEY,d.pin);}catch(e){}}
@@ -2178,7 +2178,7 @@ function resetAttend(){
     :`오늘 참석 인원 ${n}명을 모두 비울까요?\n등록된 선수 목록과 입금 체크는 그대로 남아요.`;
   if(!confirm(m))return;
   countGuestVisits(S.phase==='setup'?attendList():S.players);clearGuests();clearCheckin();
-  S={...newState(),players:[],attend:[],info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh,deuce:S.deuce};
+  S={...newState(),players:[],attend:[],info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;UI.swapSel=null;save();render();window.scrollTo(0,0);
 }
 const resetBtns=()=>`<div class="btns"><button class="ghost danger" onclick="resetPaid()">입금 체크 초기화 (다음 운동용)</button><button class="ghost danger" onclick="resetAttend()">오늘 참석 인원 초기화</button></div>`;
@@ -2705,7 +2705,7 @@ function reset(){
   const startNew=S.phase==='done';
   if(startNew){countGuestVisits(S.players);clearGuests();}
   const keep=S.players.filter(n=>validInfo(ROSTER[n]));
-  S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh,deuce:S.deuce};
+  S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;save();render();window.scrollTo(0,0);
 }
 
@@ -3811,13 +3811,11 @@ function playSeg(sfx){
   <div class="input-hint">${hint}</div>`;
 }
 // 듀스 켜기/끄기 (자율 게임 + 기능 스위치 deuce)
+// 듀스가 켜진 모임: 자율 게임 설정에 규칙만 안내 (켜고 끄기는 운영자 사이트에서)
 function deuceSegHtml(){
-  if(!feat('deuce')||S.play!=='free')return '';
-  const on=S.deuce!==false;
-  return `<label>듀스</label><div class="seg play-seg" style="--n:2"><button type="button" class="${on?'on':''}" onclick="setDeuce(true)">듀스 있음</button><button type="button" class="${on?'':'on'}" onclick="setDeuce(false)">듀스 없음 (25점 끝)</button></div>
-  <div class="input-hint">${on?`${deuceRule()}. 예) 26:24, 28:26, 30:29. 점수 칸에 ${DEUCE_CAP}점까지 들어가요.`:'25점이 최대예요. 점수 칸에 25보다 큰 숫자는 들어가지 않아요.'}</div>`;
+  if(!deuceOn())return '';
+  return `<div class="input-hint"><b>${deuceRule()}.</b> 예) 26:24, 28:26, 30:29. 점수 칸에 ${DEUCE_CAP}점까지 들어가요.</div>`;
 }
-function setDeuce(on){if(!UI.admin||!feat('deuce'))return;S.deuce=!!on;save();try{pushConfig(true);}catch(e){}render();}
 function setPlay(v){
   const nv=v==='free'&&feat('freePlay')?'free':v==='flow'&&feat('flowPlay')?'flow':'auto';
   const c=S.current;
@@ -3841,7 +3839,7 @@ function resetGame(){
 }
 function resetGameNow(){
   const keep=S.players.length?S.players.slice():attendList();
-  S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh,deuce:S.deuce};
+  S={...newState(),players:keep,attend:keep.slice(),info:{},courts:S.courts,mode:S.mode,play:S.play,fOffset:S.fOffset,exempt:S.exempt,feeLow:S.feeLow,feeHigh:S.feeHigh};
   UI.manage=false;UI.editIdx=null;UI.freeSel=null;UI.fqSel=null;UI.swapSel=null;
   save();publish();render();window.scrollTo(0,0);
 }
@@ -3926,7 +3924,7 @@ function renderRound(){
   if(rest.length)h+=`<div class="rest-box">이번 라운드 휴식: <b>${rest.map(p=>`${esc(p)}${nameTag(p)}(${restCount(p)+1}번째)`).join(', ')}</b></div>`;
   h+=teamScoreHtml(teamOn()?teamScore():null)+courtsHtml(c.assign,c.scores,'setScore',c);
   const back=again?'← 돌아가기 취소':(S.rounds.length?'← 추첨 취소':'← 설정으로 돌아가기');
-  return h+`<p class="sub">경기가 끝나면 팀 점수만 입력하세요. 팀원 모두에게 같은 점수가 기록돼요.${feat('deuce')&&S.play==='free'?` <b>${deuceOn()?deuceRule()+'.':'듀스 없음 (25점이 최대).'}</b> <button type="button" class="ghost small" onclick="setDeuce(${deuceOn()?'false':'true'})">${deuceOn()?'듀스 끄기':'듀스 켜기'}</button>`:''}</p>
+  return h+`<p class="sub">경기가 끝나면 팀 점수만 입력하세요. 팀원 모두에게 같은 점수가 기록돼요.${deuceOn()?` <b>${deuceRule()}.</b>`:''}</p>
   <div class="msg" id="msg"></div>
   <div class="btns"><button class="primary" onclick="saveRound()">${rn}라운드 점수 저장</button></div>
   <div class="btns"><button class="ghost" onclick="cancelDraw()">${back}</button><button class="ghost" onclick="redraw()">다시 추첨</button></div>${S.play==='free'&&!again?freeQueueHtml(1):''}${resetGameBtn()}</div>`;
