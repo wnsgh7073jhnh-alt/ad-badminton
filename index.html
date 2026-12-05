@@ -946,7 +946,7 @@ function mKey(e){if(e.key==='Enter'){e.preventDefault();memberLogin();}}
 function memberLogout(){if(!confirm('로그아웃할까요?'))return;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){}UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
 const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
 // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
-const APP_VER='v126';
+const APP_VER='v127';
 const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
 function persistLogin(){
   try{
@@ -1062,6 +1062,7 @@ function liveExtra(){
   const o={},c=S.phase==='play'?S.current:null;
   if(c&&c.flow){o.flow=1;o.done=S.rounds.length;const on=onCourtSet(c);o.queue=c.queue.map(g=>[1,2].map(sd=>flowGameNames(g,sd).map(p=>{const m=lvOf(p);if(on.has(p))m.pl=1;return m;})));}
   const ts=teamOn()?teamScore():null;if(ts)o.tsc=ts;
+  if(c&&!c.flow&&S.play==='free')o.free=1; // 자율 게임: 코트 그림에서 점수 입력 안 함 (아래 점수 칸만)
   if(feat('attendTools')&&S.phase!=='setup')o.gc=S.players.map(p=>[dn(p),played(p)]);
   return o;
 }
@@ -1971,7 +1972,7 @@ function myStatus(d,me){
 /* 실시간 코트 그림에서 바로 점수 입력 (관리자만)
    진행 기기: 바로 반영 · 다른 관리자 기기: 진행 기기에 요청(rooms/<방>/ctl/sc, ctl/save) → 진행 기기가 확인 후 반영 */
 let LIVE_D=null;
-const canLiveScore=d=>!!(UI.admin&&d&&d.live&&UI.view==='main'&&UI.editIdx==null&&(d.local?(S.phase==='play'&&S.current&&!S.current.free):(CLOUD_URL&&!(S.phase==='play'&&S.current))));
+const canLiveScore=d=>!!(UI.admin&&d&&d.live&&!d.free&&!(d.local&&S.play==='free')&&UI.view==='main'&&UI.editIdx==null&&(d.local?(S.phase==='play'&&S.current&&!S.current.free):(CLOUD_URL&&!(S.phase==='play'&&S.current))));
 const ctlUrl=p=>`${CLOUD_URL.replace(/\/$/,'')}/rooms/${ROOM}/ctl/${p}.json`;
 const teamKey=team=>(team||[]).map(m=>dn(m.n)).sort().join('|');
 function liveScore(i,side){
