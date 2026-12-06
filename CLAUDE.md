@@ -45,7 +45,7 @@ manifest.json         PWA 설치 정보
 - 버전 올리기: `node scripts/bump-version.mjs` (또는 `... v50`)
 - 새 모임으로 바꾸기: `node scripts/new-club.mjs <테마이름>` (목록: 인자 없이 실행)
 - 로컬 실행: `npx serve .` 또는 `python -m http.server` 후 브라우저로 열기
-- 배포: main에 푸시 → GitHub Pages 반영 (`/release` 명령 사용)
+- 배포: 실제 사이트는 **gh-pages 브랜치**에서 나감 (main만 푸시하면 안 바뀜). `/release` 명령 사용
 
 ## 코딩 컨벤션
 - 기존 스타일 유지: 짧은 함수, 한 줄 화살표 함수, `$()`=getElementById, `esc()`로 HTML 이스케이프 필수.
