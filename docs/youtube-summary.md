@@ -108,6 +108,7 @@
 | TODO.md 워크플로우 | ✅ | `TODO.md` |
 | 무거운 작업은 스크립트로 / 작은 도구 | ✅ | `scripts/check.mjs`, `scripts/bump-version.mjs` |
 | 스킬 (description에 트리거 표현) | ✅ | `.claude/skills/badminton-feature/SKILL.md` |
+| 커스텀 스킬로 보고서 자동 생성 (데모의 클라이언트 리포트) | ✅ | `.claude/skills/update-notice/SKILL.md` (회원용 업데이트 안내문) |
 | 서브에이전트 (Sonnet, 읽기 위주) | ✅ | `.claude/agents/ipad-qa-reviewer.md` |
 | Hooks (PostToolUse 점검) | ✅ | `.claude/settings.json` |
 | 위험 명령 차단 (권한) | ✅ | `.claude/settings.json` (force push, reset --hard 금지) |
