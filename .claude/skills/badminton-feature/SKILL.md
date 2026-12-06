@@ -4,7 +4,7 @@ description: ADDICTION 배드민턴 앱(index.html)에 기능을 추가하거나
 ---
 # 배드민턴 앱 기능 추가 절차
 
-이 앱은 index.html 한 파일(약 2,300줄)이다. 파일 전체를 읽지 말고 필요한 함수만 찾아 읽는다 (`grep -n "function 이름"`).
+이 앱은 index.html 한 파일(약 2,300줄)이다. 파일 전체를 읽지 말고 필요한 함수만 찾아 읽는다 (`node scripts/map.mjs 키워드` → Read에 offset/limit 300줄 이하).
 
 ## 1. 위치 찾기
 | 바꾸려는 것 | 먼저 볼 곳 |

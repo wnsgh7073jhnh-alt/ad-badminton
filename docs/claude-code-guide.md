@@ -17,6 +17,8 @@
 ## 자동으로 도는 것
 - **스킬 `badminton-feature`**: "기능 추가해 줘", "추첨 방식 바꿔 줘" 같은 요청이면 자동으로 불러와 정해진 절차(위치 찾기 → 계획 → 구현 규칙 → 체크리스트)를 따른다.
 - **훅**: Claude가 파일을 고칠 때마다 `node scripts/check.mjs --quiet` 실행. 문법 오류나 버전 불일치가 있으면 Claude에게 바로 알려 고치게 한다.
+- **AI 직원 팀**: `/team 할 일`이라고 하면 팀장이 개발·QA·기록 분석·운영 직원에게 나눠 맡김. 현황판: `node scripts/team-board.mjs` 후 `docs/team-board.html` 열기.
+- **사용량 절약**: `docs/usage-tips.md` 참고.
 - **스킬 `update-notice`**: "업데이트 공지 써 줘"라고 하면 바뀐 내용을 회원용 카톡 안내문으로 정리.
 - **에이전트 `ipad-qa-reviewer`** (Sonnet): "리뷰해 줘"라고 하면 바뀐 부분을 데이터 보존·아이패드 사파리·보안 관점에서 점검.
 

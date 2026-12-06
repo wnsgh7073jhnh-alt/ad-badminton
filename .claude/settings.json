@@ -6,12 +6,17 @@
       "Bash(node scripts/bump-version.mjs*)",
       "Bash(git status*)",
       "Bash(git diff*)",
-      "Bash(git log*)"
+      "Bash(git log*)",
+      "Bash(node scripts/map.mjs*)",
+      "Bash(node scripts/stats.mjs*)",
+      "Bash(node scripts/team-board.mjs*)"
     ],
     "deny": [
       "Bash(git push --force*)",
       "Bash(git push -f*)",
-      "Bash(git reset --hard*)"
+      "Bash(git reset --hard*)",
+      "Read(./*.png)",
+      "Read(./data/**)"
     ]
   },
   "hooks": {
@@ -26,6 +31,19 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-read.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
-  }
+  },
+  "model": "sonnet"
 }

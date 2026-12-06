@@ -33,8 +33,15 @@ manifest.json         PWA 설치 정보
 ```
 상세 구조/데이터 흐름: `docs/architecture.md` (필요할 때만 읽기)
 
+## 사용량 절약 규칙 (중요)
+- index.html(약 18만 글자)은 **통째로 읽지 않는다**. `node scripts/map.mjs <키워드>`로 줄 번호 → Read에 offset/limit(300줄 이하). 459줄(로고 이미지) 금지. (훅이 막음)
+- 큰 데이터는 스크립트로 처리하고 결과만 본다 (`scripts/stats.mjs`). docs/는 필요할 때만.
+- 작은 일은 직접, 직원(서브에이전트)은 서로 독립적인 큰 일에만. 기본 모델은 Sonnet, 어려운 일만 `/model opus`.
+- 답변은 짧게. 한 세션 한 작업, 끝나면 `/clear`.
+
 ## 명령
 - 점검: `node scripts/check.mjs`
+- 함수 위치 찾기: `node scripts/map.mjs draw paid`
 - 버전 올리기: `node scripts/bump-version.mjs` (또는 `... v50`)
 - 새 모임으로 바꾸기: `node scripts/new-club.mjs <테마이름>` (목록: 인자 없이 실행)
 - 로컬 실행: `npx serve .` 또는 `python -m http.server` 후 브라우저로 열기
@@ -50,6 +57,10 @@ manifest.json         PWA 설치 정보
 ## 도메인 요약
 급수 N(초심)·D·C·B·A·S(자강), 여성은 1단계 보정. 모드: 자동 추첨(점수·순위·벌금) / 자율 게임(관리자가 직접 배정).
 상세 규칙: `docs/domain.md`
+
+## AI 직원 팀
+팀장(`/team`, 스킬 team-lead)이 일을 나눈다: developer 개발 · ipad-qa-reviewer QA · records-analyst 기록 분석(haiku) · ops-assistant 운영(haiku) · update-notice 공지(스킬).
+업무 기록 `docs/team-log.md`, 현황판 `node scripts/team-board.mjs` → `docs/team-board.html`. 백업 JSON은 `data/`(git 제외).
 
 ## 트리거 키워드
 - "배포", "올려줘", "릴리즈" → `/release` 절차를 따른다 (점검 → 버전 올리기 → 커밋 → 푸시).
