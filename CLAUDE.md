@@ -18,16 +18,16 @@
 ## 구조 (index.html)
 ```
 index.html
-├─ <script> 0         ~15–110줄  모임 테마 설정 THEMES / THEME_ID → CSS 변수·이름·로고 적용 (?theme=로 미리보기)
+├─ <script> 0         맨 위       모임 테마 설정 THEMES / THEME_ID → CSS 변수·이름·로고 적용 (?theme=로 미리보기)
 ├─ <style>            CSS (색은 테마 변수 var(--bg), var(--navy) …)
-├─ <script> 1         458–2336줄 앱 전체
+├─ <script> 1         앱 전체 (줄 번호는 `node scripts/map.mjs`로 확인)
 │   ├─ 상태/저장       S(오늘 모임), ROSTER(선수 명단), 기록(HKEY) → localStorage
 │   ├─ 로그인          회원(이름+전화 해시) / 관리자(ADMIN_ID + PIN 해시)
 │   ├─ 실시간 공유      Firebase RTDB REST + EventSource (live, checkin, paid, posts, notice)
 │   ├─ 대진 추첨        rating(), makeBalancedAssignment(), draw()
 │   ├─ 점수·순위·벌금   rounds[].scores, 벌금 면제 등수(exempt) feeLow/feeHigh
 │   └─ 화면 그리기      render*() 함수들이 HTML 문자열을 만들어 innerHTML로 교체
-└─ <script> 2         2338–2350줄 서비스워커 등록
+└─ <script> 2         서비스워커 등록
 sw.js                 오프라인 캐시 (network-first), VERSION
 manifest.json         PWA 설치 정보
 ```

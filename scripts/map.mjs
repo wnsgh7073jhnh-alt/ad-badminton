@@ -17,6 +17,12 @@ lines.forEach((l, i) => {
   out.push(`${name}:${i + 1}`);
 });
 const big = lines.map((l, i) => [i + 1, l.length]).filter(([, n]) => n > 3000).map(([i, n]) => `${i}(${Math.round(n / 1000)}KB)`);
-console.log(`index.html ${lines.length}줄 · <style> 15–457 · <script> 458–2336 · SW등록 2338–2350`);
+const blocks = []; let open = null;
+lines.forEach((l, i) => {
+  const o = /<(style|script)(?![^>]*\bsrc=)[^>]*>/.exec(l), c = /<\/(style|script)>/.exec(l);
+  if (o && !open) open = [o[1], i + 1];
+  if (c && open) { blocks.push(`<${open[0]}> ${open[1]}–${i + 1}`); open = null; }
+});
+console.log(`index.html ${lines.length}줄 · ${blocks.join(' · ')}`);
 if (big.length) console.log(`⚠ 아주 긴 줄(읽지 말 것, 로고 이미지 등): ${big.join(', ')}`);
 console.log(out.join('  '));
