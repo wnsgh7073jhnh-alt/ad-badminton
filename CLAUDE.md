@@ -34,7 +34,7 @@ manifest.json         PWA 설치 정보
 상세 구조/데이터 흐름: `docs/architecture.md` (필요할 때만 읽기)
 
 ## 사용량 절약 규칙 (중요)
-- index.html(약 18만 글자)은 **통째로 읽지 않는다**. `node scripts/map.mjs <키워드>`로 줄 번호 → Read에 offset/limit(300줄 이하). 459줄(로고 이미지) 금지. (훅이 막음)
+- index.html(약 18만 글자)은 **통째로 읽지 않는다**. `node scripts/map.mjs <키워드>`로 줄 번호 → Read에 offset/limit(300줄 이하). `LOGO_ADDICTION` 줄(로고 이미지, 약 551줄) 금지. (훅이 막음)
 - 큰 데이터는 스크립트로 처리하고 결과만 본다 (`scripts/stats.mjs`). docs/는 필요할 때만.
 - 작은 일은 직접, 직원(서브에이전트)은 서로 독립적인 큰 일에만. 기본 모델은 Sonnet, 어려운 일만 `/model opus`.
 - 답변은 짧게. 한 세션 한 작업, 끝나면 `/clear`.
