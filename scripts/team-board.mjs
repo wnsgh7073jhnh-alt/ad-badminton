@@ -9,11 +9,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // 이름, 부서, 옷 색, 머리 색, 소품
 const META = {
   'team-lead': ['팀장', '본부', '#f5c542', '#3b2a1a', 'crown'],
-  developer: ['개발', '개발부', '#4f8cff', '#1e1e2a', 'code'],
-  'ipad-qa-reviewer': ['QA', '개발부', '#ff6b6b', '#5a3a22', 'glass'],
-  'records-analyst': ['기록 분석', '분석부', '#35c48a', '#2a1a10', 'chart'],
-  'ops-assistant': ['운영', '운영부', '#b07cff', '#1a1a1a', 'clip'],
-  'update-notice': ['공지', '운영부', '#ff9f43', '#6b3b1b', 'mega'],
+  'bug-triage': ['오류 접수', '개발부', '#35c48a', '#2a1a10', 'chat'],
+  developer: ['수정', '개발부', '#4f8cff', '#1e1e2a', 'code'],
+  'ipad-qa-reviewer': ['점검', '개발부', '#ff6b6b', '#5a3a22', 'glass'],
+  'update-notice': ['공지', '공지', '#ff9f43', '#6b3b1b', 'mega'],
 };
 const staff = [];
 const ad = join(root, '.claude/agents');
@@ -77,7 +76,7 @@ code{background:#1b2447;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
 <div class="meters px" id="meters"></div>
 <div class="floors" id="floors"></div>
 <section class="lg"><h2 class="px">최근 업무 기록</h2><ul id="log"></ul></section>
-<p class="how">일 시키기: Claude Code에서 <code>/team 할 일</code> · 이 화면 새로 만들기: <code>node scripts/team-board.mjs</code></p>
+<p class="how">카톡 상담 오류: <code>/kakao 상담 내용</code> · 일 시키기: <code>/team 할 일</code> · 이 화면 새로 만들기: <code>node scripts/team-board.mjs</code></p>
 <dialog id="dlg"><h3 id="dt"></h3><div class="mdl" id="dm"></div><p id="dd"></p><div class="sub" id="dl"></div><button id="dx">닫기</button></dialog>
 <script>
 {
@@ -90,6 +89,7 @@ const PROP={
  glass:'<rect x="44" y="40" width="6" height="6" fill="none" stroke="#cfe3ff" stroke-width="1.5"/><rect x="49" y="45" width="3" height="2" fill="#cfe3ff"/>',
  chart:'<rect x="53" y="28" width="2" height="4" fill="#3ddc84"/><rect x="56" y="25" width="2" height="7" fill="#3ddc84"/><rect x="59" y="22" width="2" height="10" fill="#3ddc84"/>',
  clip:'<rect x="6" y="38" width="8" height="10" fill="#d9c7a3"/><rect x="8" y="37" width="4" height="2" fill="#777"/><rect x="7" y="41" width="6" height="1" fill="#888"/><rect x="7" y="44" width="5" height="1" fill="#888"/>',
+ chat:'<rect x="4" y="30" width="14" height="9" rx="2" fill="#ffe14d"/><polygon points="8,39 12,39 8,43" fill="#ffe14d"/><rect x="7" y="33" width="8" height="1" fill="#3b2a1a"/><rect x="7" y="35" width="6" height="1" fill="#3b2a1a"/>',
  mega:'<rect x="5" y="36" width="4" height="4" fill="#ff9f43"/><polygon points="9,35 15,32 15,44 9,41" fill="#ffc078"/>'};
 const sprite=c=>\`<svg viewBox="0 0 72 54" role="img" aria-label="\${e(c.ko)} 직원">
 <rect x="0" y="48" width="72" height="6" fill="#1b2650"/>

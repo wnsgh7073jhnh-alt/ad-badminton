@@ -59,8 +59,9 @@ manifest.json         PWA 설치 정보
 상세 규칙: `docs/domain.md`
 
 ## AI 직원 팀
-팀장(`/team`, 스킬 team-lead)이 일을 나눈다: developer 개발 · ipad-qa-reviewer QA · records-analyst 기록 분석(haiku) · ops-assistant 운영(haiku) · update-notice 공지(스킬).
-업무 기록 `docs/team-log.md`, 현황판 `node scripts/team-board.mjs` → `docs/team-board.html`. 백업 JSON은 `data/`(git 제외).
+팀장(`/team`, 스킬 team-lead)이 일을 나눈다. 개발부: bug-triage 오류 접수(haiku) · developer 수정(sonnet) · ipad-qa-reviewer 점검(sonnet). 공지: update-notice(스킬).
+카톡 상담 → `/kakao` (상담 파일은 `inbox/`, git 제외) → 오류 목록 `docs/bugs.md` → 수정 → 점검 → 공지.
+업무 기록 `docs/team-log.md`, 현황판 `node scripts/team-board.mjs` → `docs/team-board.html`.
 
 ## 트리거 키워드
 - "배포", "올려줘", "릴리즈" → `/release` 절차를 따른다 (점검 → 버전 올리기 → 커밋 → 푸시).
