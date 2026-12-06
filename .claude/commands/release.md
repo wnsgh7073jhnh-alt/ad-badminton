@@ -3,7 +3,7 @@ description: 점검 → 버전 올리기 → 커밋 → main 푸시 (배포)
 argument-hint: [커밋 메시지(선택)]
 allowed-tools: Bash(node scripts/*), Bash(git status*), Bash(git diff*), Bash(git add*), Bash(git commit*), Bash(git push*), Bash(git log*), Bash(git branch*)
 ---
-ADDICTION 배드민턴 앱을 배포한다. 아래 순서대로 하고, 실패하면 그 자리에서 멈추고 이유를 보고한다.
+민턴 앱을 배포한다. 아래 순서대로 하고, 실패하면 그 자리에서 멈추고 이유를 보고한다.
 
 1. `git status`와 `git diff --stat`으로 바뀐 파일을 확인하고 요약한다. 바뀐 게 없으면 멈춘다.
 2. `node scripts/check.mjs` 실행. 실패하면 멈추고 오류를 보고한다.

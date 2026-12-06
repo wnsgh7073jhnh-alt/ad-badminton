@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADDICTION AI 본부</title>
+<title>민턴 AI 본부</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 /* VOICE: 게임 속 작은 사무실, 장난스럽지만 정돈된 관제실
@@ -37,7 +37,7 @@ code{background:#1b2447;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
 .busy .hands{animation:tap .35s steps(2) infinite}.busy .scr{animation:glow 1.2s steps(3) infinite}
 @media (prefers-reduced-motion:reduce){.busy .hands,.busy .scr{animation:none}}
 </style></head><body>
-<header><div><h1 class="px">🏸 <b>ADDICTION</b> AI 본부</h1><div class="sub" id="up"></div></div><div class="sub">직원을 누르면 하는 일이 보여요</div></header>
+<header><div><h1 class="px">🏸 <b>민턴</b> AI 본부</h1><div class="sub" id="up"></div></div><div class="sub">직원을 누르면 하는 일이 보여요</div></header>
 <div class="meters px" id="meters"></div>
 <div class="floors" id="floors"></div>
 <section class="lg"><h2 class="px">최근 업무 기록</h2><ul id="log"></ul></section>
@@ -45,7 +45,7 @@ code{background:#1b2447;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
 <dialog id="dlg"><h3 id="dt"></h3><div class="mdl" id="dm"></div><p id="dd"></p><div class="sub" id="dl"></div><button id="dx">닫기</button></dialog>
 <script>
 {
-const D={"cards":[{"id":"team-lead","ko":"팀장","dept":"본부","shirt":"#f5c542","hair":"#3b2a1a","prop":"crown","kind":"스킬","model":"세션","desc":"AI 직원 팀장. 일을 받아 개발·QA·기록 분석·운영·공지 직원에게 나눠 맡길지 정한다. \"팀한테 시켜\", \"직원들한테 나눠\", \"/team\", 여러 종류 일이 섞인 요청에 사용.","last":"2026-12-06 · 팀장 · AI 직원 팀 구성 (개발, QA, 기록 분석, 운영, 공지)","count":1,"busy":true},{"id":"developer","ko":"개발","dept":"개발부","shirt":"#4f8cff","hair":"#1e1e2a","prop":"code","kind":"에이전트","model":"sonnet","desc":"민턴 앱 개발 직원. 계획이 확정된 기능 구현·버그 수정을 맡긴다 (index.html 수정).","last":"","count":0,"busy":false},{"id":"ipad-qa-reviewer","ko":"QA","dept":"개발부","shirt":"#ff6b6b","hair":"#5a3a22","prop":"glass","kind":"에이전트","model":"sonnet","desc":"ADDICTION 배드민턴 앱의 변경 사항(git diff)을 아이패드 사파리·PWA·데이터 보존 관점에서 리뷰한다. 기능을 고친 뒤 배포 전에, 또는 \"리뷰해 줘\", \"괜찮은지 봐 줘\" 요청에 사용.","last":"","count":0,"busy":false},{"id":"records-analyst","ko":"기록 분석","dept":"분석부","shirt":"#35c48a","hair":"#2a1a10","prop":"chart","kind":"에이전트","model":"haiku","desc":"기록 분석 직원. 백업 파일로 출석·경기·평균 점수·1등·벌금 통계와 월간 리포트를 만든다.","last":"","count":0,"busy":false},{"id":"ops-assistant","ko":"운영","dept":"운영부","shirt":"#b07cff","hair":"#1a1a1a","prop":"clip","kind":"에이전트","model":"haiku","desc":"운영 직원. 운동 공지 초안, 참석·입금 정리, 게스트 안내 같은 동호회 운영 글을 쓴다.","last":"","count":0,"busy":false},{"id":"update-notice","ko":"공지","dept":"운영부","shirt":"#ff9f43","hair":"#6b3b1b","prop":"mega","kind":"스킬","model":"세션","desc":"배드민턴 앱을 고친 뒤 회원에게 보낼 업데이트 안내문(카톡 단톡방용)을 만든다. \"공지 써 줘\", \"업데이트 안내\", \"회원들한테 뭐 바뀌었는지 알려 줘\", \"패치노트\" 같은 요청에 사용.","last":"","count":0,"busy":false}],"recent":["2026-12-06 · 팀장 · AI 직원 팀 구성 (개발, QA, 기록 분석, 운영, 공지)"],"updated":"2026. 12. 6. 오전 8:51:43"};
+const D={"cards":[{"id":"team-lead","ko":"팀장","dept":"본부","shirt":"#f5c542","hair":"#3b2a1a","prop":"crown","kind":"스킬","model":"세션","desc":"AI 직원 팀장. 일을 받아 개발·QA·기록 분석·운영·공지 직원에게 나눠 맡길지 정한다. \"팀한테 시켜\", \"직원들한테 나눠\", \"/team\", 여러 종류 일이 섞인 요청에 사용.","last":"2026-12-06 · 팀장 · AI 직원 팀 구성 (개발, QA, 기록 분석, 운영, 공지)","count":1,"busy":true},{"id":"developer","ko":"개발","dept":"개발부","shirt":"#4f8cff","hair":"#1e1e2a","prop":"code","kind":"에이전트","model":"sonnet","desc":"민턴 앱 개발 직원. 계획이 확정된 기능 구현·버그 수정을 맡긴다 (index.html 수정).","last":"","count":0,"busy":false},{"id":"ipad-qa-reviewer","ko":"QA","dept":"개발부","shirt":"#ff6b6b","hair":"#5a3a22","prop":"glass","kind":"에이전트","model":"sonnet","desc":"민턴 앱의 변경 사항(git diff)을 아이패드 사파리·PWA·데이터 보존 관점에서 리뷰한다. 기능을 고친 뒤 배포 전에, 또는 \"리뷰해 줘\", \"괜찮은지 봐 줘\" 요청에 사용.","last":"","count":0,"busy":false},{"id":"records-analyst","ko":"기록 분석","dept":"분석부","shirt":"#35c48a","hair":"#2a1a10","prop":"chart","kind":"에이전트","model":"haiku","desc":"기록 분석 직원. 백업 파일로 출석·경기·평균 점수·1등·벌금 통계와 월간 리포트를 만든다.","last":"","count":0,"busy":false},{"id":"ops-assistant","ko":"운영","dept":"운영부","shirt":"#b07cff","hair":"#1a1a1a","prop":"clip","kind":"에이전트","model":"haiku","desc":"운영 직원. 운동 공지 초안, 참석·입금 정리, 게스트 안내 같은 동호회 운영 글을 쓴다.","last":"","count":0,"busy":false},{"id":"update-notice","ko":"공지","dept":"운영부","shirt":"#ff9f43","hair":"#6b3b1b","prop":"mega","kind":"스킬","model":"세션","desc":"배드민턴 앱을 고친 뒤 회원에게 보낼 업데이트 안내문(카톡 단톡방용)을 만든다. \"공지 써 줘\", \"업데이트 안내\", \"회원들한테 뭐 바뀌었는지 알려 줘\", \"패치노트\" 같은 요청에 사용.","last":"","count":0,"busy":false}],"recent":["2026-12-06 · 팀장 · AI 직원 팀 구성 (개발, QA, 기록 분석, 운영, 공지)"],"updated":"2026. 12. 6. 오전 8:55:41"};
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cost=m=>m==='haiku'?'가벼움':m==='sonnet'?'보통':m==='opus'?'무거움':'세션 모델';
 const PROP={

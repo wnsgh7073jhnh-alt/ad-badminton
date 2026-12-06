@@ -35,7 +35,7 @@ const cards = staff.map(s => {
 });
 const data = JSON.stringify({ cards, recent, updated: now.toLocaleString('ko-KR') }).replace(/</g, '\\u003c');
 const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADDICTION AI 본부</title>
+<title>민턴 AI 본부</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 /* VOICE: 게임 속 작은 사무실, 장난스럽지만 정돈된 관제실
@@ -73,7 +73,7 @@ code{background:#1b2447;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere
 .busy .hands{animation:tap .35s steps(2) infinite}.busy .scr{animation:glow 1.2s steps(3) infinite}
 @media (prefers-reduced-motion:reduce){.busy .hands,.busy .scr{animation:none}}
 </style></head><body>
-<header><div><h1 class="px">🏸 <b>ADDICTION</b> AI 본부</h1><div class="sub" id="up"></div></div><div class="sub">직원을 누르면 하는 일이 보여요</div></header>
+<header><div><h1 class="px">🏸 <b>민턴</b> AI 본부</h1><div class="sub" id="up"></div></div><div class="sub">직원을 누르면 하는 일이 보여요</div></header>
 <div class="meters px" id="meters"></div>
 <div class="floors" id="floors"></div>
 <section class="lg"><h2 class="px">최근 업무 기록</h2><ul id="log"></ul></section>
