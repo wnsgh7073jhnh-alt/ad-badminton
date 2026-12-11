@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>운영자 관리</title>
+<meta name="robots" content="noindex">
+<!-- 휴대폰 홈 화면에 '민턴 운영자' 앱으로 설치 (모임 앱과 따로) -->
+<link rel="manifest" href="manifest-admin.json">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="apple-touch-icon-app.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-app-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="민턴 운영자">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--line:#e2e5ea;--text:#1d2330;--sub:#667085;--accent:#1f4e8c;--good:#167a46;--warn:#b45309;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));background:#1d2330;color:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}
+header .who{font-size:13px;opacity:.8;display:flex;gap:10px;align-items:center}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--sub);font-size:13px;line-height:1.6}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--bad);border-color:#f1c4bf}
+button.small{padding:6px 10px;font-size:13px}
+input,select,textarea{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+input[type=color]{padding:2px;height:38px}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.club{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left}
+.club img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#eee;flex-shrink:0}
+.club b{display:block}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:4px}
+.pill.ok{background:#e7f5ec;color:var(--good)}.pill.warn{background:#fff4e5;color:var(--warn)}.pill.bad{background:#fdecea;color:var(--bad)}.pill.none{background:#eef0f3;color:var(--sub)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;margin-top:6px}
+.feats label{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text);margin:0;padding:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 4px}
+.plan{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;font-weight:500;display:block;width:100%}
+.plan.on{border-color:var(--accent);background:#f2f7fd}
+.plan b{font-size:16px}.plan .price{font-size:14px;font-weight:700;margin:2px 0 6px}.plan ul{margin:0;padding-left:18px;font-size:13px;color:var(--sub)}
+.fgroup{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.fgroup h3{margin:0 0 2px;font-size:14px;display:flex;gap:8px;align-items:center}
+.memline{margin:6px 0 2px;font-size:14px}
+.ptag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#eef0f3;color:var(--sub)}
+.ptag.free{background:#e7f5ec;color:var(--good)}.ptag.standard{background:#e6f0fb;color:#0b5394}.ptag.pro{background:#f3e8fb;color:#6b2c91}
+.ptag.extra{background:#fff4e5;color:var(--warn)}
+.logo-prev{width:96px;height:96px;border-radius:12px;border:1px solid var(--line);object-fit:cover;background:#fafafa}
+.preview{border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;color:#fff}
+.preview img{width:48px;height:48px;border-radius:8px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+pre{background:#f6f7f9;border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-all}
+.msg{margin-top:10px;font-size:14px}.msg.ok{color:var(--good)}.msg.err{color:var(--bad)}
+.hidden{display:none!important}
+/* 화면 구성: 왼쪽 모임 목록 + 오른쪽 내용 */
+.layout{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.side{position:sticky;top:64px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 80px);overflow:auto}
+.side-h{font-size:12px;font-weight:700;color:var(--sub);padding:10px 8px 4px}
+.navi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:8px;font-weight:600}
+.navi:hover{background:#f2f4f7}.navi.on{background:#e8eef7;color:var(--accent)}
+.navi img{width:32px;height:32px;border-radius:6px;object-fit:cover;background:#eee;flex-shrink:0}
+.navi>span{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.navi small{font-weight:500}
+.navi.add{color:var(--accent);margin-top:6px;border:1px dashed var(--line)}
+.dot-warn{color:var(--warn)}
+.main{min-width:0}
+h1.pg{font-size:20px;margin:2px 0 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile b{display:block;font-size:22px}.tile span{font-size:13px;color:var(--sub)}
+.tile.warn{border-color:#f5d0a9;background:#fffaf2}
+.alert{border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px}.alert.bad{background:#fdecea;color:var(--bad);border:1px solid #f1c4bf}
+.tbl{overflow-x:auto}
+.clubs-t td{vertical-align:middle}.clubs-t tr:hover td{background:#f8fafc}
+.cl{display:flex;gap:10px;align-items:center}.cl img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:#eee}
+.club-head{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.club-head img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#eee}
+.club-head .ch-t{flex:1;min-width:0}.club-head h1.pg{margin:0 0 4px}.club-head a.sub{word-break:break-all}
+a.btn{display:inline-block;font-weight:600;padding:9px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;border-radius:8px 8px 0 0;padding:10px 16px;color:var(--sub);white-space:nowrap;margin-bottom:-2px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+.kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 20px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.kv>span{color:var(--sub);white-space:nowrap}.kv b{text-align:right;font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.quick button{text-align:left;padding:14px;display:flex;flex-direction:column;gap:4px}.quick button span{font-weight:500;font-size:13px;color:var(--sub)}
+.quick button:hover{border-color:var(--accent)}
+.danger-zone{border-color:#f1c4bf}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d2330;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.bad{background:var(--bad)}
+@media (max-width:860px){
+ .layout{grid-template-columns:1fr}
+ .side{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding:6px}
+ .side-h{display:none}.navi{width:auto;flex-shrink:0;white-space:nowrap}.navi small{display:none}
+ .tiles{grid-template-columns:repeat(2,1fr)}
+ .club-head{flex-wrap:wrap}.club-head .ch-b{width:100%}
+}
+@media (max-width:600px){header h1{font-size:15px}header .who span{display:none}header button{white-space:nowrap}main{padding:10px}.card{padding:12px}.clubs-t tr:first-child{display:none}.clubs-t tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+ .clubs-t td{border:0;padding:0}.clubs-t td:first-child{grid-column:1/-1}.clubs-t td:last-child{display:none}.clubs-t td:nth-child(4)::before{content:'고정 멤버 ';color:var(--sub);font-size:13px}.clubs-t td:nth-child(5)::before{content:'최근 결제 ';color:var(--sub);font-size:13px}
+ .h-long{display:none}}
+.klist{display:flex;flex-direction:column;gap:8px}.krow{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border:1px solid #e3e8ef;border-radius:10px}.kmain{min-width:0}
+/* AI 본부 (운영자 로그인 후 왼쪽 메뉴) */
+.navi.ai-n{gap:8px}.navi.ai-n .ai-ic{width:32px;height:32px;border-radius:6px;background:#0b1020;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.aib{--b-bg:#0b1020;--b-floor:#121a33;--b-tile:#17213f;--b-line:#26335c;--b-ink:#e8ecff;--b-sub:#8a96c2;--b-wine:#c2185b;--b-on:#3ddc84;--b-off:#5b6690;background:radial-gradient(120% 60% at 50% 0,#1a2550,var(--b-bg) 60%);color:var(--b-ink);border-radius:14px;padding:16px 16px 10px;margin-bottom:14px}
+.aib .doing{font-size:12px;color:var(--b-on);margin-top:4px;min-height:16px;overflow-wrap:anywhere}.aib .rpa{white-space:pre-wrap;margin:4px 0;background:#13204a;border-radius:8px;padding:6px 8px;color:#cfe3ff}
+.aib .rpday{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.aib .rpday b{font-size:16px;min-width:120px;text-align:center}.aib .rp .rpday input{flex:0 0 auto;width:170px}
+.aib .rppg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.aib .rppg button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.aib .rpl li.done{opacity:.6}.aib .rpdone{margin-left:6px;color:var(--good);border-color:var(--good)}
+.aib .rpdone.rpno{color:#f59e0b;border-color:#f59e0b}.aib .rpl li.done .rpno{opacity:1}.aib .rpcnt{margin-left:6px;font-size:12px;font-weight:700;color:#f59e0b;white-space:nowrap}
+.aib .rph{margin:6px 0;padding:6px 8px;border-left:3px solid #f59e0b;border-radius:6px;background:rgba(245,158,11,.08)}.aib .rph .rpa{background:transparent;padding:2px 0;margin:2px 0}
+.aib .rpre{margin-top:6px;display:flex;flex-direction:column;gap:6px}.aib .rpre textarea{width:100%;box-sizing:border-box}
+.aib .rpl{list-style:none;padding:0;margin:8px 0 0}.aib .rpl li{border-top:1px solid #e5e7eb;padding:10px 0}.aib .rpt{white-space:pre-wrap;margin:4px 0;color:var(--b-ink)}.aib .rp input{flex:1;min-width:0}
+.aib *{min-width:0}.aib .b-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.aib h1{margin:0;font-size:22px;color:var(--b-ink)}.aib h1 b{color:var(--b-wine)}.aib .b-sub{color:var(--b-sub);font-size:13px}
+.aib .meters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.aib .m{background:#0e1630;border:1px solid var(--b-line);border-radius:10px;padding:8px 14px;min-width:96px}
+.aib .m span{display:block;font-size:12px;color:var(--b-sub)}.aib .m b{font-size:24px}.aib .m.on b{color:var(--b-on)}.aib .m.w b{color:#ffcf5a}
+.aib .floors{display:grid;gap:14px} /* 부서 상자 넓은 화면 2열, 폰은 1열 */
+@media (min-width:700px){.aib .floors{grid-template-columns:1fr 1fr}}
+.aib .floor{background:var(--b-floor);border:1px solid var(--b-line);border-radius:14px;padding:12px;background-image:linear-gradient(var(--b-tile) 1px,transparent 1px),linear-gradient(90deg,var(--b-tile) 1px,transparent 1px);background-size:24px 24px}
+.aib .fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.aib .fh h2{margin:0;font-size:16px}.aib .fh .tag{font-size:12px;color:var(--b-sub)}
+.aib .desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.aib .desk{padding:8px!important}.aib .desk .nm{margin-top:6px}.aib .desk .nm b{font-size:14px}.aib .desk .mdl{font-size:11px}
+.aib .desk{background:#0e1630e6;border:1px solid var(--b-line);border-radius:12px;padding:10px;cursor:pointer;transition:transform .15s;text-align:left;color:inherit;font-weight:400;width:100%;display:block}
+.aib .desk:hover,.aib .desk:focus-visible,.aib .desk.sel{transform:translateY(-2px);outline:2px solid var(--b-wine);outline-offset:2px}
+.aib .desk svg{width:auto;max-width:100%;height:46px;display:block;margin:0 auto;image-rendering:pixelated;background:#0a1128;border-radius:8px} /* 직원 그림 작게 */
+.aib .nm{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.aib .nm b{font-size:16px}
+.aib .st{font-size:12px;padding:2px 8px;border-radius:99px;background:#1b2447;color:var(--b-off)}.aib .st.on{color:#0b1020;background:var(--b-on)}
+.aib .mdl{font-size:12px;color:var(--b-sub);margin-top:2px}
+.aib .info{background:#101936;border:1px solid var(--b-wine);border-radius:12px;padding:12px 14px;margin-top:14px}.aib .info h3{margin:0 0 4px;font-size:16px}.aib .info p{margin:6px 0}
+.aib .lg{margin-top:14px;background:#0e1630;border:1px solid var(--b-line);border-radius:14px;padding:12px 14px}
+.aib .lg h2{margin:0 0 8px;font-size:16px}.aib .lg li{margin:4px 0;color:#cdd5ff}.aib .lg ul{margin:0;padding-left:18px}
+.aib .how{color:var(--b-sub);font-size:13px;margin:12px 2px 4px}.aib code{background:#1b2447;color:var(--b-ink);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+@keyframes aibtap{50%{transform:translateY(1px)}}@keyframes aibglow{50%{opacity:.55}}
+.aib .busy .hands{animation:aibtap .35s steps(2) infinite}.aib .busy .scr{animation:aibglow 1.2s steps(3) infinite}
+@media (prefers-reduced-motion:reduce){.aib .busy .hands,.aib .busy .scr{animation:none}}
+/* 화이트 테마 (운영자 사이트 전용 · 모임 앱 색과 무관): 흰 바탕, 검정 글씨, 파란 포인트 */
+:root{--bg:#f5f6f8;--card:#fff;--card2:#fff;--line:#e4e7ec;--text:#111418;--sub:#6b7280;--accent:#0050a0;--accent2:#0a63c2;--ink:#fff;--good:#12805c;--warn:#b45309;--bad:#c62828;color-scheme:light}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.1px}
+a{color:var(--accent)}
+header{background:#fff;color:var(--text);border-top:3px solid var(--accent);border-bottom:1px solid var(--line);box-shadow:none}
+header h1{font-weight:800;letter-spacing:-.3px;color:var(--text)}
+header .who{opacity:1;color:var(--sub)}
+.card,.side,.tile,.club-head{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card,.side,.tile,.club-head{border-radius:12px}
+.card h2{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.sub{font-size:14px}label{font-size:14px}
+button{background:#fff;border-color:#d0d5dd;color:var(--text);transition:background .15s,border-color .15s}
+button:hover{border-color:#98a2b3;background:#f9fafb}
+button.primary,a.btn{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+button.primary:hover{background:#003f80;border-color:#003f80}
+button.danger{color:var(--bad);border-color:#f3c3c3;background:#fff}
+button.danger:hover{background:#fef3f2}
+input,select,textarea{background:#fff;border-color:#d0d5dd;color:var(--text)}
+input::placeholder,textarea::placeholder{color:#98a2b3}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,80,160,.12)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+option{background:#fff;color:var(--text)}
+.club{background:#fff;border-color:var(--line)}
+.club img,.navi img,.cl img,.club-head img{background:#f2f4f7}
+.pill.ok{background:#ecfdf3;color:var(--good)}.pill.warn{background:#fffaeb;color:var(--warn)}.pill.bad{background:#fef3f2;color:var(--bad)}.pill.none{background:#f2f4f7;color:var(--sub)}
+.plan{background:#fff;border-color:var(--line);color:var(--text)}
+.plan.on{border-color:var(--accent);background:#f3f8fd;box-shadow:none}
+.ptag{background:#f2f4f7;color:var(--sub)}
+.ptag.free{background:#ecfdf3;color:var(--good)}.ptag.standard{background:#eaf2fb;color:var(--accent)}.ptag.pro{background:#f4f0fb;color:#5b2c91}
+.ptag.extra{background:#fffaeb;color:var(--warn)}
+.logo-prev{background:#fafafa;border-color:var(--line)}
+pre{background:#f9fafb;border-color:var(--line);color:#344054}
+.navi{color:var(--text)}.navi:hover{background:#f5f6f8}
+.navi.on{background:#eef4fb;color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.navi.add{color:var(--accent);border-color:#d0d5dd;background:none}
+.navi.ai-n .ai-ic{background:#111418;border:0}
+.tile b{color:var(--text);font-weight:800}
+.tile.warn{border-color:#fedf89;background:#fffcf5}
+.alert.bad{background:#fef3f2;color:var(--bad);border-color:#fecdca}
+.clubs-t tr:hover td{background:#f9fafb}
+th{color:var(--sub);font-weight:600;font-size:13px}
+.tabs{border-bottom-color:var(--line)}
+.tabs button{background:none;border-color:transparent;color:var(--sub)}
+.tabs button:hover{color:var(--text);background:none}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:none;font-weight:800}
+.quick button{background:#fff}.quick button:hover{border-color:var(--accent);background:#f8fbfe}
+.danger-zone{border-color:#fecdca}
+.krow{border-color:var(--line);background:#fff}
+#toast{background:#111418;color:#fff;border:0;box-shadow:0 10px 30px rgba(16,24,40,.18)}#toast.bad{background:var(--bad)}
+/* AI 본부도 밝게 */
+.aib{--b-bg:#fff;--b-floor:#f9fafb;--b-tile:#eef0f3;--b-line:#e4e7ec;--b-ink:#111418;--b-sub:#6b7280;--b-wine:#0050a0;--b-on:#12805c;--b-off:#98a2b3;background:#fff;color:var(--b-ink);border:1px solid var(--line)}
+.aib .rpl li{border-top-color:var(--b-line)}
+.aib .m,.aib .lg{background:#fff}.aib .m.w b{color:var(--warn)}
+.aib .floor{background-image:none}.aib .desk{background:#fff}.aib .desk svg{background:#eef4fb}
+.aib .info{background:#f3f8fd}.aib .lg li{color:#344054}
+.aib .st{background:#f2f4f7}.aib .st.on{color:#fff}
+.aib .rpa{background:#f3f8fd;color:#1d2939}.aib code{background:#f2f4f7}
+.aib .rppg button.on{color:#fff}
+.aib button{background:#fff;color:var(--text)}.aib button.primary{background:var(--accent);color:#fff}
+/* 기능 켜고 끄기: 한 줄씩 카드 + 스위치 */
+.fgroup{margin-top:22px;padding-top:18px}
+.fgroup h3{font-size:16px;font-weight:800;margin-bottom:4px}.fgroup h3 .ptag{font-size:12px;padding:3px 9px}
+.fgroup>.sub{font-size:14px}
+.feats{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}
+.feats label.ft{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;margin:0;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.feats label.ft:hover{border-color:#b9c3d0}
+.feats label.ft:has(input:checked){border-color:#b3cbe6;background:#f5f9fd}
+.feats label.ft.out{opacity:1;background:#f9fafb;cursor:not-allowed}.feats label.ft.out .ft-t b{color:#98a2b3}
+.ft-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ft-t b{font-size:15px;font-weight:700;color:var(--text);line-height:1.35}
+.ft-t b em{font-style:normal;font-size:11px;font-weight:700;color:var(--warn);background:#fffaeb;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:2px}
+.ft-t small{font-size:13px;font-weight:500;color:var(--sub);line-height:1.45}
+.ft-t small.ft-lock{color:#98a2b3;font-size:12px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:46px;height:28px;margin:0;padding:0;border:0;border-radius:99px;background:#d0d5dd;position:relative;cursor:pointer;transition:background .2s}
+input[type=checkbox]::before{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.25);transition:transform .2s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::before{transform:translateX(18px)}
+input[type=checkbox]:disabled{background:#eaecf0;cursor:not-allowed}
+input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.plans{gap:12px;margin:12px 0 6px}
+.plan{padding:16px;border-width:1.5px;transition:border-color .15s}.plan:hover{border-color:#b9c3d0}
+.plan b{font-size:17px;font-weight:800}.plan .price{font-size:15px;margin:4px 0 10px}.plan ul{font-size:13.5px;line-height:1.7}
+.memline{font-size:15px;margin:12px 0 4px}
+@media (max-width:600px){.plans{grid-template-columns:1fr 1fr;gap:8px}.plan{padding:12px}.plan b{font-size:15px}.plan .price{font-size:13.5px}.plan ul{padding-left:14px;font-size:12.5px}.feats{grid-template-columns:1fr;gap:8px}.feats label.ft{padding:12px 14px}}
+@media (max-width:860px){.side{box-shadow:none}.navi.on{box-shadow:inset 0 -3px 0 var(--accent)}}
+.mainlogin{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--accent)!important;box-shadow:none!important;background:#f3f8fd!important}
+.mainlogin .ml-ic{font-size:26px;line-height:1}.mainlogin .ml-t{flex:1;min-width:200px}.mainlogin .ml-t b{font-size:16px;color:var(--accent)}
+.mainlogin .ml-u{display:block;margin-top:3px;font-size:14px;color:var(--text);word-break:break-all;text-decoration:underline;text-underline-offset:3px}
+.mainlogin .ml-b{display:flex;gap:8px;flex-wrap:wrap}.mainlogin .ml-b>*{min-height:42px;display:inline-flex;align-items:center}
+.navi.ml-n{color:var(--accent);text-decoration:none}
+@media (max-width:600px){.mainlogin .ml-b{width:100%}.mainlogin .ml-b>*{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<header><h1 style="cursor:pointer" onclick="go(null)"><span class="h-long">배드민턴 모임 </span>운영자 관리</h1><div class="who" id="who"></div></header>
+<main id="app"><div class="card"><p class="sub">불러오는 중…</p></div></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* 운영자 전용 화면. 서버 보안 규칙이 운영자 구글 계정만 clubs/ 를 쓰게 막아요.
+   이 페이지가 공개돼 있어도 다른 사람은 로그인해도 아무것도 바꿀 수 없어요. */
+const DB_URL='https://ad-badminton-cfc3b-default-rtdb.asia-southeast1.firebasedatabase.app';
+firebase.initializeApp({
+  apiKey:'AIzaSyAR4u4Uj0Ex8XTXOKSdgmCW58fgP0d2E2A',
+  authDomain:'ad-badminton-cfc3b.firebaseapp.com',
+  databaseURL:DB_URL,
+  projectId:'ad-badminton-cfc3b',
+  appId:'1:301474883933:web:34e5883718da8854bbe0b4'
+});
+const auth=firebase.auth(),db=firebase.database();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APP_BASE=location.href.split('?')[0].replace(/[^/]*$/,'');
+
+// 앱(index.html)에 들어 있는 기본 모임. 서버에 설정을 저장하면 그 값이 우선이에요.
+const BUILTIN={
+  addiction:{name:'ADDICTION',fullName:'ADDICTION CREW',sub:'BADMINTON CREW',logo:'icon-192.png',themeColor:'#79133a',bg:'#6e1233',tone:'warm',adminId:'ADDICTION',salt:'ad-crew',plan:'test'},
+  wave:{name:'TEAM WAVE',fullName:'TEAM WAVE',sub:'BADMINTON CLUB',logo:'icon-wave-192.png',themeColor:'#0b5394',bg:'#0b5394',tone:'cool',adminId:'TEAMWAVE',salt:'team-wave',plan:'test'},
+  yonex:{name:'YONEX',fullName:'YONEX',sub:'BADMINTON CLUB',logo:'icon-yonex-192.png',themeColor:'#0b50a1',bg:'#0b50a1',tone:'cool',adminId:'YONEX',salt:'yonex'}
+};
+const saltOf=code=>BUILTIN[code]?BUILTIN[code].salt:'club-'+code;
+// 앱과 같은 방식의 비밀번호 해시 (index.html의 pinHash와 똑같아야 해요)
+function pinHash(pin,salt){let h=2166136261;const t=salt+':'+pin;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'.'+t.length;}
+
+// 기능 켜고 끄기 목록 (ready:false 는 앱에 아직 연결 전)
+const FEATURES=[
+  ['checkin','도착 체크 (빨간불/초록불)',true],
+  ['paid','회비 입금 확인',true],
+  ['freePlay','자율 게임 모드',true],
+  ['posts','공지사항 게시판',true],
+  ['roles','역할 배지 (회장·총무 등)',true],
+  ['fines','벌금·순위 벌칙',true],
+  ['swap','자리 바꾸기 요청',true],
+  ['memberLogin','회원 로그인 (이름+번호)',true],
+  ['arriveApprove','도착은 관리자 확인 후 인정 + 도착 시각·지각 표시',true],
+  ['teamMode','팀전 모드 (A팀/B팀 등록, A팀 2명 vs B팀 2명 · 팀 점수)',true],
+  ['flowPlay','단체전 3대3~6대6 (예전 코트 순환 자리 · 대기 코트는 자율 게임에)',true],
+  ['attendTools','참석자 명단: 게임 수 표시 + 급수·성별 정렬 버튼',true],
+  ['raffle','경품 추첨 (오늘 참석자 중 무작위, 중복 당첨 없음)',true],
+  ['home','홈 게시판 (밴드처럼 글·사진·투표·댓글, 회원 모두 보기)',true],
+  ['femaleAdj','여성 급수 한 단계 낮게 계산 (여자 A = 남자 B)',true],
+  ['deuce','자율 게임 듀스 (24:24부터 2점 차, 최대 30점 · 켜면 자율 게임에 자동 적용)',true],
+  ['mvp','이달의 MVP (이번 달 최다 승·출전·승률 순위)',true],
+  ['push','휴대폰 알림 (공지사항·안내·새 투표·내 경기 차례, 지각 기능 모임은 시작 1시간 전)',true]
+];
+// 카카오 로그인은 옵션이 아니라 모든 요금제의 기본 기능. 테스트 모임(ADDICTION·WAVE·테스트 요금제)만 꺼짐
+const KAKAO_OFF=['addiction','wave'];
+// 요금제: 단계마다 켜지는 기능 (앱 index.html의 PLAN_FEATS·PLAN_LIMIT와 똑같아야 해요)
+const PLAN_FEATS={free:['femaleAdj','memberLogin','swap','attendTools'],standard:['femaleAdj','checkin','paid','freePlay','deuce','posts','roles','swap','memberLogin','attendTools','mvp']};
+PLAN_FEATS.pro=[...PLAN_FEATS.standard,'fines','arriveApprove','teamMode','flowPlay','raffle','home','push'];
+PLAN_FEATS.test=PLAN_FEATS.pro;
+const PLAN_LIMIT={free:{courts:2,attend:16,members:20},standard:{courts:6,attend:40,members:30},pro:{courts:Infinity,attend:Infinity,members:Infinity},test:{courts:Infinity,attend:Infinity,members:Infinity}};
+// 월 요금 (인원과 상관없이 한 가격): [몇 명까지, 금액]. 결제 서버 functions/plans.js 와 같아야 해요
+const PLAN_PRICE={free:[[30,0]],standard:[[Infinity,14900]],pro:[[Infinity,29900]],test:[[Infinity,0]]};
+const GRACE_DAYS=7; // 기간이 끝나도 7일은 그대로, 그 뒤 앱에서 무료 요금제로 내려가요 (앱 index.html과 같아야 해요)
+const won=v=>v.toLocaleString('ko-KR')+'원';
+const priceFor=(p,n)=>{const t=PLAN_PRICE[p];for(const [max,v] of t)if(n<=max)return v;return t[t.length-1][1];};
+const priceLines=p=>p==='test'?['결제 없음']:PLAN_PRICE[p].map(([max,v],i,a)=>p==='free'?'0원':a.length===1?`월 ${won(v)}`:`${i?`${a[i-1][0]+1}명 이상`:`${max}명까지`} 월 ${won(v)}`);
+// 모임 고정 멤버 수 (앱이 서버 rooms/<방>/roster 에 올린 명단에서 셈)
+const roomOf=code=>({addiction:'addiction-crew',wave:'team-wave',yonex:'yonex'})[code]||('club-'+code);
+const MEMN={};
+async function loadMemberCount(code){try{const v=(await db.ref('rooms/'+roomOf(code)+'/roster/list').get()).val();
+  MEMN[code]=v&&typeof v==='object'?Object.values(v).filter(x=>x&&x.fixed).length:0;}catch(e){MEMN[code]=null;}
+  if(CUR===code&&$('planCard')){$('planCard').innerHTML=planCardHtml(code);amtHint();}
+  if(CUR===code&&$('sum_mn'))$('sum_mn').textContent=MEMN[code]==null?'불러오지 못했어요':MEMN[code]+'명';
+  const td=$('mn_'+code);if(td){const L=PLAN_LIMIT[planOf(code).p];td.innerHTML=MEMN[code]==null?'-':`${MEMN[code]}명${isFinite(L.members)?` / ${L.members}`:''}${isFinite(L.members)&&MEMN[code]>L.members?' <span class="pill bad">한도 넘음</span>':''}`;}}
+// 연장 기간에 맞는 받을 금액 안내 (12개월은 2개월 할인 = 10개월 값)
+function amtHint(){const h=$('b_hint'),m=$('b_mon');if(!h||!m||!CUR)return;const n=MEMN[CUR],p=planOf(CUR).p;
+  if(n==null){h.textContent='';return;}const mon=+m.value,v=priceFor(p,n)*(mon===12?10:mon);
+  h.textContent=p==='free'?'무료 요금제라 받을 금액이 없어요.':`${PLAN_NAME[p]} ${mon}개월 ${won(v)}${mon===12?' (2개월 할인)':''}`;}
+const PLANS=[['free','무료'],['standard','스탠다드'],['pro','프로'],['test','테스트(무료 개방)']];
+const PLAN_NAME={free:'무료',standard:'스탠다드',pro:'프로',test:'테스트(무료 개방)'};
+const featTier=k=>PLAN_FEATS.free.includes(k)?'free':PLAN_FEATS.standard.includes(k)?'standard':'pro';
+const limTxt=v=>isFinite(v)?v:'제한 없음';
+// 새로 생긴 기능은 처음엔 꺼진 상태 (적어 둔 모임만 처음부터 켜짐)
+const FEAT_DEFAULT_OFF={arriveApprove:['wave'],teamMode:[],flowPlay:[],attendTools:[],raffle:['wave'],home:['wave'],deuce:['addiction'],mvp:[],push:[]};
+// 이 모임에서 기능이 지금 켜져 있는지 (서버 값 → 없으면 기본값)
+function featOn(code,k){if(k==='kakao')return !KAKAO_OFF.includes(code)&&planOf(code).p!=='test';const c=CLUBS[code]||{},s=c.settings||{},feats=s.features||{};
+  return feats[k]!==undefined?!!feats[k]:k==='femaleAdj'?s.femaleOffset!==0:FEAT_DEFAULT_OFF[k]?FEAT_DEFAULT_OFF[k].includes(code):(BUILTIN[code]||!c.settings?true:false);}
+// 이 모임의 요금제. 아직 안 골랐으면 켜진 기능으로 판단 (앱과 같은 규칙: 프로 기능이 하나라도 켜져 있으면 프로)
+function planOf(code){const s=(CLUBS[code]||{}).settings;
+  if(s&&PLAN_LIMIT[s.plan])return {p:s.plan,auto:false};
+  if(BUILTIN[code]&&BUILTIN[code].plan)return {p:BUILTIN[code].plan,auto:false};
+  if(!s)return {p:'pro',auto:true};
+  const on=FEATURES.map(f=>f[0]).filter(k=>featOn(code,k));
+  return {p:on.some(k=>featTier(k)==='pro')?'pro':on.some(k=>featTier(k)==='standard')?'standard':'free',auto:true};}
+const WARM={'--card':'#fbf7ef','--line':'#e2d6c3','--text':'#26131b','--sub':'#7b6a6f','--cream':'#f3eadb','--soft':'#f3ede2'};
+const COOL={'--card':'#f8fbfe','--line':'#d4e3f1','--text':'#0f2236','--sub':'#5d7388','--cream':'#e7f1fa','--soft':'#eef5fb'};
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+function themeFrom(bg,tone){return{'--bg':bg,'--bg-deep':shade(bg,-.22),'--navy':bg,'--navy2':shade(bg,.22),...(tone==='cool'?COOL:WARM)};}
+
+let USER=null,CLUBS={},CUR=null,CAN_WRITE=null,PAYINFO={};
+// 카드 결제 설정 (모든 모임 앱의 결제 화면에 쓰여요): clubs/_pay/settings {tossClientKey}
+function payInfoCardHtml(){const P=PAYINFO||{};return `<div class="card" style="margin-top:12px"><h2>카드 결제 설정</h2><p class="sub">모임 관리자가 앱의 설정 → 요금제·결제에서 카드로 결제하면 요금제와 이용 기간이 자동으로 바뀌어요.</p>
+  <label>토스페이먼츠 클라이언트 키 (test_ck_ 또는 live_ck_로 시작)</label><input id="p_tck" value="${esc(P.tossClientKey||'')}" placeholder="비우면 앱에 카드 결제 버튼이 '준비 중'으로 보여요">
+  <p class="sub" style="margin:4px 0 0">비밀 키(test_sk_/live_sk_)는 여기에 넣지 마세요. 비밀 키는 서버 비밀값으로만 넣어요. 지금 키: ${P.tossClientKey?(/^test_/.test(P.tossClientKey)?'<b>테스트</b> (실제 돈 안 빠짐)':/^live_/.test(P.tossClientKey)?'<b style="color:var(--bad)">실결제</b>':'형식 확인 필요'):'없음'}</p>
+  <div class="row" style="margin-top:10px"><button class="primary" onclick="savePayInfo()">키 저장</button></div><div class="msg" id="payInfoMsg"></div></div>`;}
+async function savePayInfo(){const m=$('payInfoMsg');const v={tossClientKey:$('p_tck').value.trim(),updatedAt:Date.now()};
+  if(v.tossClientKey&&!/^(test|live)_(g?ck)_[A-Za-z0-9_]+$/.test(v.tossClientKey)){m.className='msg err';m.textContent='클라이언트 키는 test_ck_ 또는 live_ck_로 시작해요. 비밀 키(_sk_)는 넣으면 안 돼요.';return;}
+  Object.keys(v).forEach(k=>{if(v[k]==='')delete v[k];});
+  try{await db.ref('clubs/_pay/settings').set(v);PAYINFO=v;m.className='msg ok';m.textContent='저장했어요. 모임 앱의 카드 결제에 바로 쓰여요.';toast('카드 결제 키를 저장했어요');}catch(e){m.className='msg err';m.textContent=explain(e);}}
+const fmtDate=ms=>{if(!ms)return '없음';const d=new Date(ms);return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;};
+const dayStr=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function statusPill(s,code){
+  if(s&&s.status==='paused')return '<span class="pill bad">멈춤</span>';
+  if(code&&planOf(code).p==='test')return '<span class="pill ok">테스트 · 무료 개방</span>';
+  if(!s)return '<span class="pill none">앱 기본값 사용 중</span>';
+  if(!s.expiresAt)return '<span class="pill ok">기간 제한 없음</span>';
+  const d=Math.ceil((s.expiresAt-Date.now())/864e5);
+  if(d<0)return -d<=GRACE_DAYS?`<span class="pill warn">기간 끝남 · 유예 ${GRACE_DAYS+d}일 남음</span>`:'<span class="pill bad">기간 끝남 · 무료로 쓰는 중</span>';
+  if(d<=7)return `<span class="pill warn">${d}일 남음</span>`;
+  return `<span class="pill ok">${fmtDate(s.expiresAt)}까지</span>`;
+}
+
+// 로그인: 팝업 먼저 (안드로이드 Chrome·설치 앱 포함). 리디렉트 방식은 Chrome·Safari가 다른 주소(firebaseapp.com)의
+// 저장소를 막아서 로그인 결과를 못 받고 로그인 화면이 반복될 수 있어요 → 팝업이 막혔을 때만 리디렉트로, 실패하면 안내
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const RDKEY='op-redirect-at';let AUTH_READY=false;
+auth.onAuthStateChanged(u=>{USER=u;AUTH_READY=true;renderWho();if(u){try{sessionStorage.removeItem(RDKEY);}catch(e){}return loadClubs();}renderLogin();});
+auth.getRedirectResult().then(r=>{let t=0;try{t=+sessionStorage.getItem(RDKEY)||0;sessionStorage.removeItem(RDKEY);}catch(e){}
+  if(!(r&&r.user)&&t&&Date.now()-t<10*60000&&!auth.currentUser){LOGIN_NOTE='redirect';if(AUTH_READY&&!USER)renderLogin();}}).catch(e=>showTopError(e));
+let LOGIN_NOTE='',SIGNING=false;
+function signIn(){if(SIGNING)return;SIGNING=true;const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  const m=$('topErr');if(m){m.className='msg';m.textContent='구글 로그인 창을 여는 중…';}
+  auth.signInWithPopup(p).then(()=>{SIGNING=false;}).catch(e=>{SIGNING=false;const c=(e&&e.code)||'';
+    if(/popup-blocked|operation-not-supported-in-this-environment/.test(c)){try{sessionStorage.setItem(RDKEY,String(Date.now()));}catch(x){}auth.signInWithRedirect(p);return;}
+    if(/popup-closed-by-user|cancelled-popup-request/.test(c)){if(m){m.className='msg';m.textContent='로그인 창이 닫혔어요. 다시 눌러 주세요.';}return;}
+    showTopError(e);});}
+function renderWho(){$('who').innerHTML=USER?`<span>${esc(USER.email||'')}</span><button class="small" onclick="auth.signOut()">로그아웃</button>`:'';}
+function showTopError(e){const m=$('topErr');if(m)m.textContent=explain(e);}
+function explain(e){const c=(e&&e.code)||'',m=(e&&e.message)||String(e);
+  if(/operation-not-allowed/.test(c))return 'Firebase에서 구글 로그인이 아직 꺼져 있어요. 안내 순서대로 켜 주세요.';
+  if(/unauthorized-domain/.test(c))return '이 주소가 Firebase 로그인 허용 목록에 없어요. Authentication → 설정 → 승인된 도메인에 이 주소를 추가해 주세요.';
+  if(/permission|PERMISSION_DENIED/i.test(c+m))return '권한이 없어요. 아래 "처음 한 번 설정"을 확인해 주세요.';
+  return m;}
+function renderLogin(){
+  $('app').innerHTML=`<div class="card"><h2>운영자 로그인</h2><p class="sub">운영자 구글 계정으로 로그인하세요. 다른 계정은 로그인해도 아무것도 바꿀 수 없어요.</p><button class="primary" onclick="signIn()">구글 계정으로 로그인</button>${LOGIN_NOTE==='redirect'?'<div class="msg err">로그인 결과를 받지 못했어요. 브라우저가 팝업을 막은 것 같아요. 주소창 오른쪽의 팝업 차단 표시를 눌러 이 사이트 팝업을 허용한 뒤 다시 눌러 주세요.</div>':''}<div class="msg err" id="topErr"></div></div>`;
+}
+
+async function loadClubs(){
+  $('app').innerHTML='<div class="card"><p class="sub">모임 목록을 불러오는 중…</p></div>';
+  try{
+    const snap=await db.ref('clubs').get();CAN_WRITE=true;
+    const v=snap.val()||{};CLUBS={};
+    Object.keys(BUILTIN).forEach(k=>CLUBS[k]={settings:null});
+    PAYINFO=(v._pay&&v._pay.settings)||{};
+    Object.keys(v).filter(k=>k[0]!=='_').forEach(k=>CLUBS[k]={settings:(v[k]&&v[k].settings)||null,billing:(v[k]&&v[k].billing)||null,orders:(v[k]&&v[k].orders)||null});
+    migratePw().catch(e=>console.warn('migratePw',e));
+    route();
+  }catch(e){CAN_WRITE=false;renderSetup(e);}
+}
+function rulesText(uid){return JSON.stringify({rules:{
+  rooms:{'$room':{'.read':true,'.write':true}},
+  clubs:{'.read':`auth != null && auth.uid === '${uid}'`,'$code':{'.write':`auth != null && auth.uid === '${uid}'`,settings:{'.read':true}}}
+}},null,2);}
+function renderSetup(e){
+  $('app').innerHTML=`<div class="card"><h2>처음 한 번 설정</h2>
+  <p class="sub">${esc(explain(e))}</p>
+  <p class="sub">이 계정을 운영자로 등록하려면 Firebase 콘솔에서 아래처럼 해 주세요.</p>
+  <ol class="sub">
+   <li><a href="https://console.firebase.google.com/project/ad-badminton-cfc3b/database/ad-badminton-cfc3b-default-rtdb/rules" target="_blank" rel="noopener">Realtime Database → 규칙</a>을 열어요.</li>
+   <li>지금 있는 내용을 모두 지우고 아래 내용을 붙여 넣은 뒤 <b>게시</b>를 눌러요.</li>
+   <li>이 페이지를 새로고침해요.</li>
+  </ol>
+  <p class="sub">운영자 계정 번호(UID): <code>${esc(USER.uid)}</code></p>
+  <pre id="rules">${esc(rulesText(USER.uid))}</pre>
+  <button onclick="navigator.clipboard.writeText($('rules').textContent).then(()=>this.textContent='복사했어요')">규칙 복사</button>
+  <p class="sub">이 규칙은 모임 코트 현황·공지(rooms)는 지금처럼 열어 두고, 모임 설정(clubs)은 운영자 계정만 바꿀 수 있게 해요.</p></div>`;
+}
+// ===== 화면 구성 =====
+// 왼쪽: 모임 목록(항상 보임) / 오른쪽: '전체 현황' 또는 모임 하나의 탭 화면
+// 주소 뒤 #c=코드&t=탭 으로 지금 보는 화면을 기억해요 (새로고침·뒤로가기 그대로)
+let TAB='sum',VIEW=null; // VIEW='ai' 이면 오른쪽에 AI 본부 화면
+const TABS=[['sum','요약'],['plan','요금제 · 기능'],['bill','기간 · 결제'],['admin','팀·관리자 비밀번호'],['login','로그인 현황'],['info','이름 · 로고']];
+const clubName=k=>{const s=CLUBS[k]&&CLUBS[k].settings,b=BUILTIN[k]||{};return (s&&s.name)||b.name||k.toUpperCase();};
+const clubLogo=k=>{const s=CLUBS[k]&&CLUBS[k].settings,b=BUILTIN[k]||{};return (s&&s.logo)||b.logo||'icon-192.png';};
+const START_URL=APP_BASE+'start.html'; // 메인 팀 로그인 화면 (모든 모임 공통 입구)
+const clubLink=k=>APP_BASE+k; // 모임마다 따로 설치되는 주소 (/wave 등)
+const clubKeys=()=>Object.keys(CLUBS).sort((a,b)=>(BUILTIN[b]?1:0)-(BUILTIN[a]?1:0)||a.localeCompare(b));
+const lastPay=k=>{const b=CLUBS[k].billing;if(!b)return null;return Object.values(b).sort((x,y)=>y.at-x.at)[0]||null;};
+const needCheck=k=>{const o=CLUBS[k].orders||{};return Object.values(o).filter(x=>x&&(x.status==='confirming'&&Date.now()-(x.confirmAt||0)>120000||x.status==='mismatch')).length;};
+const daysLeft=k=>{const s=CLUBS[k].settings;return s&&s.expiresAt?Math.ceil((s.expiresAt-Date.now())/864e5):null;};
+function toast(t,bad){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);}
+  el.textContent=t;el.className='show'+(bad?' bad':'');clearTimeout(el._t);el._t=setTimeout(()=>el.className='',2600);}
+function go(code,tab){const h=code?'#c='+encodeURIComponent(code)+(tab&&tab!=='sum'?'&t='+tab:''):'#';if(location.hash!==h)location.hash=h;else route();}
+function route(){if(!USER||!CAN_WRITE)return;const q=new URLSearchParams(location.hash.slice(1)),c=q.get('c');
+  if(location.hash==='#ai'){renderAI();}else if(c&&CLUBS[c]){TAB=TABS.some(x=>x[0]===q.get('t'))?q.get('t'):'sum';openClub(c);}else{CUR=null;renderList();}window.scrollTo(0,0);}
+window.addEventListener('hashchange',route);
+function backToList(){go(null);}
+function shell(mainHtml){
+  const ks=clubKeys();
+  $('app').innerHTML=`<div class="layout"><aside class="side">
+    <button class="navi${CUR||VIEW==='ai'?'':' on'}" onclick="go(null)">전체 현황</button>
+    <button class="navi ai-n${VIEW==='ai'?' on':''}" onclick="goAI()"><span class="ai-ic">🏸</span><span><b>AI 본부</b><small>AI 직원 현황판</small></span></button>
+    <a class="navi ml-n" href="${esc(START_URL)}" target="_blank" rel="noopener">🔑 메인 로그인 화면</a>
+    <div class="side-h">모임 ${ks.length}개</div>
+    ${ks.map(k=>{const p=planOf(k).p,n=needCheck(k),d=daysLeft(k),s=CLUBS[k].settings;
+      const warn=n||(s&&s.status==='paused')||(p!=='test'&&p!=='free'&&d!=null&&d<=7);
+      return `<button class="navi club-n${CUR===k?' on':''}" onclick="go('${k}')"><img src="${esc(clubLogo(k))}" alt=""><span><b>${esc(clubName(k))}</b><small><span class="ptag ${p}">${p==='test'?'테스트':PLAN_NAME[p]}</span>${warn?' <span class="dot-warn">●</span>':''}</small></span></button>`;}).join('')}
+    <button class="navi add" onclick="newClub()">+ 새 모임 만들기</button>
+  </aside><section class="main">${mainHtml}</section></div>`;
+}
+function renderList(){
+  CUR=null;VIEW=null;const ks=clubKeys();ks.forEach(k=>{if(!(k in MEMN))loadMemberCount(k);});
+  const paid=ks.filter(k=>['standard','pro'].includes(planOf(k).p));
+  const now=new Date(),mStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const monthSum=ks.reduce((t,k)=>t+Object.values(CLUBS[k].billing||{}).filter(r=>r.at>=mStart).reduce((a,r)=>a+(+r.amount||0),0),0);
+  const soon=ks.filter(k=>{const p=planOf(k).p,d=daysLeft(k);return p!=='test'&&p!=='free'&&d!=null&&d<=7;});
+  const chk=ks.reduce((t,k)=>t+needCheck(k),0);
+  const tile=(n,l,cls,on)=>`<div class="tile ${cls||''}"${on?` onclick="${on}" style="cursor:pointer"`:''}><b>${n}</b><span>${l}</span></div>`;
+  shell(`<h1 class="pg">전체 현황</h1>
+   ${mainLoginCardHtml()}
+   ${chk?`<div class="alert bad"><b>확인 필요한 카드 결제 ${chk}건</b> · 해당 모임의 '기간 · 결제' 탭에서 확인해 주세요.</div>`:''}
+   <div class="tiles">${tile(ks.length,'전체 모임')}${tile(paid.length,'유료 모임 (스탠다드·프로)')}${tile(won(monthSum),'이번 달 결제 합계')}${tile(soon.length,'7일 안에 기간 끝남',soon.length?'warn':'')}</div>
+   <div class="card"><h2>모임 한눈에 보기</h2><div class="tbl"><table class="clubs-t"><tr><th>모임</th><th>요금제</th><th>이용 기간</th><th>고정 멤버</th><th>최근 결제</th><th></th></tr>
+   ${ks.map(k=>{const p=planOf(k),s=CLUBS[k].settings,lp=lastPay(k),L=PLAN_LIMIT[p.p];
+     return `<tr onclick="go('${k}')" style="cursor:pointer"><td><div class="cl"><img src="${esc(clubLogo(k))}" alt=""><div><b>${esc(clubName(k))}</b><div class="sub">/${esc(k)}</div></div></div></td>
+      <td><span class="ptag ${p.p}">${PLAN_NAME[p.p]}</span>${p.auto?' <span class="sub">(자동 판단)</span>':''}</td>
+      <td>${statusPill(s,k)}${needCheck(k)?' <span class="pill bad">결제 확인 필요</span>':''}${s&&s.teamPwVer?'':' <span class="pill warn">팀 비번 없음</span>'}</td>
+      <td id="mn_${k}">${MEMN[k]==null?'…':MEMN[k]+'명'+(isFinite(L.members)?` / ${L.members}`:'')}</td>
+      <td>${lp?`${fmtDate(lp.at)} · ${won(+lp.amount||0)}${lp.auto?' <span class="ptag standard">카드</span>':''}`:'<span class="sub">없음</span>'}</td>
+      <td><button class="small" onclick="event.stopPropagation();go('${k}')">관리 →</button></td></tr>`;}).join('')}</table></div></div>
+   ${payInfoCardHtml()}
+   <div class="card"><h2>요금제 기준</h2><div class="tbl"><table><tr><th>요금제</th><th>월 요금</th><th>코트</th><th>오늘 참석자</th><th>고정 멤버</th></tr>
+   ${['free','standard','pro'].map(k=>`<tr><td><span class="ptag ${k}">${PLAN_NAME[k]}</span></td><td>${priceLines(k)[0]}</td><td>${limTxt(PLAN_LIMIT[k].courts)}</td><td>${limTxt(PLAN_LIMIT[k].attend)}</td><td>${limTxt(PLAN_LIMIT[k].members)}</td></tr>`).join('')}</table></div>
+   <p class="sub">12개월 결제는 10개월 값이에요. 기간이 끝나면 ${GRACE_DAYS}일 유예 뒤 무료로 내려가요. 테스트 모임은 결제·한도·기간이 없어요.</p></div>
+   ${STANDALONE?'':`<div class="card"><h2>휴대폰 앱으로 설치</h2><p class="sub">아이폰: Safari로 이 주소를 연 뒤 공유 버튼 → '홈 화면에 추가'. 안드로이드: Chrome 메뉴(⋮) → '홈 화면에 추가' 또는 '앱 설치'. 홈 화면에 '민턴 운영자' 아이콘이 생기고, 모임 앱과는 따로 열려요.</p></div>`}`);
+}
+// 앱 주소(/코드)와 겹치면 안 되는 단어 (파일·화면 이름)
+const RESERVED_CODES=['start','admin','index','sw','manifest','icon','icons','api','app','apps','www','login','logout','team','teams','club','clubs','help','pay','push','pushapi','functions','static','assets','test','new'];
+async function codeTaken(code){if(CLUBS[code]&&!CLUBS[code].isNew)return true;try{const r=await db.ref('clubs/'+code+'/settings').get();return r.exists();}catch(e){return false;}}
+async function newClub(){
+  const code=(prompt('새 모임 팀 아이디 (영어 소문자·숫자·-만, 예: smash)\n회원이 팀 로그인할 때 쓰는 아이디예요. 모임 이름은 다른 모임과 같아도 되지만, 팀 아이디는 겹칠 수 없어요.')||'').trim().toLowerCase();
+  if(!code)return;
+  if(!/^[a-z0-9][a-z0-9-]{1,23}$/.test(code))return alert('영어 소문자, 숫자, -로 2~24자로 정해 주세요.');
+  if(RESERVED_CODES.includes(code)||/^icon-/.test(code)||/^manifest-/.test(code))return alert(`'${code}'는 앱 주소로 쓰는 단어라 팀 아이디로 쓸 수 없어요. 다른 아이디로 정해 주세요.`);
+  if(CLUBS[code]||await codeTaken(code))return alert('이미 있는 팀 아이디예요. 다른 아이디로 정해 주세요.');
+  CLUBS[code]={settings:null,isNew:true};go(code,'info');
+}
+function setTab(t){TAB=t;history.replaceState(null,'','#c='+encodeURIComponent(CUR)+(t!=='sum'?'&t='+t:''));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(el=>el.classList.toggle('hidden',el.dataset.t!==t));window.scrollTo(0,0);}
+function copyStart(){navigator.clipboard.writeText(START_URL).then(()=>toast('메인 로그인 주소를 복사했어요'),()=>toast('복사하지 못했어요',true));}
+function mainLoginCardHtml(){return `<div class="card mainlogin"><div class="ml-ic">🔑</div><div class="ml-t"><b>메인 로그인 화면 (팀 로그인)</b><a class="ml-u" href="${esc(START_URL)}" target="_blank" rel="noopener">${esc(START_URL)}</a><div class="sub">회원이 팀 아이디로 자기 모임에 들어가는 첫 화면이에요.</div></div><div class="ml-b"><a class="btn" href="${esc(START_URL)}" target="_blank" rel="noopener">열기</a><button onclick="copyStart()">주소 복사</button></div></div>`;}
+// 운영자 바로 열기: 서버에서 2분짜리 한 번용 입장권을 받아 모임 앱을 관리자 모드로 열어요 (아이디·비밀번호 없이)
+// 입장권은 구글로 로그인한 운영자만 받을 수 있어요
+const SEC_API='https://asia-southeast1-ad-badminton-cfc3b.cloudfunctions.net/secapi';
+async function openAsAdmin(code){
+  const w=window.open('about:blank','_blank'); // 팝업 막힘 방지: 누르는 순간 창부터 열어요
+  try{
+    if(!auth.currentUser)throw new Error('운영자 로그인이 필요해요.');
+    const t=await auth.currentUser.getIdToken();
+    const r=await fetch(SEC_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({a:'otk',club:code})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok||!j.t)throw new Error(j.message||'서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.');
+    const u=clubLink(code)+'#own='+j.t;
+    if(w){try{w.opener=null;}catch(e){}w.location.href=u;}else location.href=u;
+  }catch(e){try{w&&w.close();}catch(x){}toast(e.message||'관리자로 열지 못했어요',true);}
+}
+function copyLink(){navigator.clipboard.writeText(clubLink(CUR)).then(()=>toast('앱 주소를 복사했어요'),()=>toast('복사하지 못했어요',true));}
+async function togglePause(){const s=CLUBS[CUR].settings||{};const on=s.status==='paused';
+  if(!confirm(on?'멈춤을 풀고 앱을 다시 열까요?':'이 모임 앱을 멈출까요? (회원·관리자 모두 앱을 못 써요)'))return;
+  $('f_st').value=on?'active':'paused';try{const v=collect(true);await db.ref('clubs/'+CUR+'/settings').set(v);CLUBS[CUR].settings=v;toast(on?'다시 열었어요':'멈췄어요');openClub(CUR);}catch(e){toast(explain(e),true);}}
+function openClub(code){
+  CUR=code;VIEW=null;const c=CLUBS[code],b=BUILTIN[code]||{},s=c.settings||{};
+  const link=clubLink(code),p=planOf(code),L=PLAN_LIMIT[p.p],lp=lastPay(code),d=daysLeft(code),nc=needCheck(code);
+  const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  const pane=(t,h)=>`<div class="pane${TAB===t?'':' hidden'}" data-t="${t}">${h}</div>`;
+  shell(`<div class="club-head"><img src="${esc(clubLogo(code))}" alt=""><div class="ch-t"><h1 class="pg">${esc(clubName(code))} <span class="ptag ${p.p}">${PLAN_NAME[p.p]}</span></h1>
+     <div class="row">${statusPill(c.settings,code)}<a href="${esc(link)}" target="_blank" rel="noopener" class="sub">${esc(link)}</a></div></div>
+     <div class="row ch-b"><button class="primary" onclick="openAsAdmin('${esc(code)}')">관리자로 열기</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">앱 열기</a><button onclick="copyLink()">주소 복사</button></div></div>
+   ${nc?`<div class="alert bad"><b>확인 필요한 카드 결제 ${nc}건</b> · '기간 · 결제' 탭에서 확인해 주세요. <button class="small" onclick="setTab('bill')">보기</button></div>`:''}
+   <div class="tabs">${TABS.map(([t,l])=>`<button data-t="${t}" class="${TAB===t?'on':''}" onclick="setTab('${t}')">${l}</button>`).join('')}</div>
+   ${pane('sum',`<div class="card"><h2>요약</h2><div class="kvs">
+      ${kv('요금제',`${PLAN_NAME[p.p]}${p.auto?' (자동 판단)':''} · ${priceLines(p.p)[0]}`)}
+      ${kv('이용 기간',p.p==='test'?'제한 없음 (테스트 모임)':s.expiresAt?`${fmtDate(s.expiresAt)}까지${d!=null?(d>=0?` · ${d}일 남음`:` · ${-d}일 지남`):''}`:'제한 없음')}
+      ${kv('상태',s.status==='paused'?'<span style="color:var(--bad)">멈춤 (앱 잠금)</span>':'사용 중')}
+      ${kv('고정 멤버',`<span id="sum_mn">${MEMN[code]==null?'확인 중…':MEMN[code]+'명'}</span>${isFinite(L.members)?` / 한도 ${L.members}명`:''}`)}
+      ${kv('한도',`코트 ${limTxt(L.courts)} · 오늘 참석자 ${limTxt(L.attend)}`)}
+      ${kv('최근 결제',lp?`${fmtDate(lp.at)} · ${won(+lp.amount||0)} · ${lp.months}개월${lp.auto?' (카드 자동)':''}`:'없음')}
+      ${kv('팀 로그인',`팀 아이디 <b>${esc(code)}</b> · ${s.teamPwVer?'팀 비밀번호 있음':'<span style="color:var(--bad)">팀 비밀번호 없음 (아이디만 알면 들어와요)</span>'}`)}
+      ${kv('관리자 아이디',esc(s.adminId||b.adminId||code.toUpperCase())+(s.adminEnabled===false?' <span style="color:var(--bad)">(로그인 막힘)</span>':''))}
+      ${kv('켜진 기능',FEATURES.filter(([k])=>featOn(code,k)&&(PLAN_FEATS[p.p]||[]).includes(k)).length+'개 / '+(PLAN_FEATS[p.p]||[]).length+'개')}
+     </div></div>
+     <div class="card"><h2>자주 쓰는 작업</h2><div class="quick">
+      <button onclick="setTab('plan')"><b>요금제 바꾸기</b><span>무료·스탠다드·프로·테스트, 기능 켜고 끄기</span></button>
+      <button onclick="setTab('bill')"><b>기간 연장 · 결제 기록</b><span>만료일, 수동 연장, 카드 결제 내역</span></button>
+      <button onclick="setTab('admin')"><b>팀 비밀번호 · 관리자 비밀번호</b><span>회원 팀 로그인, 관리자 아이디·비밀번호</span></button>
+      <button onclick="togglePause()"><b>${s.status==='paused'?'멈춤 풀기':'앱 멈추기'}</b><span>${s.status==='paused'?'앱을 다시 열어요':'급할 때 앱을 잠가요'}</span></button>
+     </div></div>`)}
+   ${pane('plan',`<div class="card" id="planCard">${planCardHtml(code)}</div>`)}
+   ${pane('bill',`<div class="card"><h2>이용 기간</h2>
+     <div class="grid">
+      <div><label>상태</label><select id="f_st"><option value="active"${s.status!=='paused'?' selected':''}>사용 중</option><option value="paused"${s.status==='paused'?' selected':''}>멈춤 (앱 잠금)</option></select></div>
+      <div><label>만료일 (비우면 제한 없음)</label><input type="date" id="f_exp" value="${s.expiresAt?dayStr(s.expiresAt):''}"></div>
+      <div><label>문의처 (만료 화면에 표시, 선택)</label><input id="f_contact" value="${esc(s.contact||'')}" placeholder="예: 카카오톡 오픈채팅 주소"></div>
+     </div>
+     <p class="sub" style="margin-top:8px">바꾸면 바로 저장돼요. 만료일이 지나도 ${GRACE_DAYS}일 동안은 그대로 쓰고, 그 뒤에는 앱이 무료 요금제(코트 2면·참석자 16명·고정 멤버 20명)로 내려가요. 기록은 그대로예요. 앱을 아예 잠그려면 상태를 '멈춤'으로 바꿔요. 테스트 모임은 기간과 상관없이 열려 있어요.</p></div>
+    <div class="card"><h2>기간 수동 조정</h2>
+     <p class="sub">카드 결제는 자동으로 연장돼요. 여기는 확인 필요한 결제를 직접 반영하거나, 기간을 서비스로 늘려 줄 때만 써요.</p>
+     <div class="grid">
+      <div><label>받은 금액 (원, 없으면 0)</label><input id="b_amt" type="number" placeholder="예: 14900"><div class="sub" id="b_hint"></div></div>
+      <div><label>연장 기간</label><select id="b_mon" onchange="amtHint()"><option value="1">1개월</option><option value="3">3개월</option><option value="6">6개월</option><option value="12">12개월</option></select></div>
+      <div><label>메모 (사유 등)</label><input id="b_memo"></div>
+     </div>
+     <div class="row" style="margin-top:10px"><button class="primary" onclick="extend()">기록하고 연장</button></div></div>
+    <div class="card"><h2>결제 기록</h2><div id="bill"></div></div>`)}
+   ${pane('admin',`<div class="card"><h2>팀 비밀번호 (회원 팀 로그인)</h2>
+     <p class="sub">회원은 앱 첫 화면(팀 로그인)에서 팀 아이디 <b>${esc(code)}</b>와 이 팀 비밀번호를 넣고 들어와요. 한 번 들어온 기기는 기억해요. 비밀번호를 바꾸면 이 모임의 모든 기기가 한 번 다시 입력해요.</p>
+     <div class="kvs">${kv('지금 상태',s.teamPwVer?`팀 비밀번호 있음 · ${fmtDate(s.teamPwVer)}에 정함`:'<span style="color:var(--bad)">아직 없음: 팀 아이디만 알면 누구나 들어와요</span>')}</div>
+     <div class="grid" style="margin-top:8px"><div><label>${s.teamPwVer?'새 팀 비밀번호 (바꿀 때만)':'팀 비밀번호 정하기'} (4자 이상)</label><input id="f_tpw" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="회원에게 알려 줄 비밀번호"></div></div>
+     <div class="row" style="margin-top:10px"><button class="primary" onclick="saveTeamPw()">팀 비밀번호 저장</button>${s.teamPwVer?'<button class="small" onclick="clearTeamPw()">팀 비밀번호 없애기</button>':''}</div>
+     <p class="sub" style="margin-top:8px">비밀번호는 서버에 암호화(해시)해서 운영자만 볼 수 있는 곳에 저장해요. 여기서도 다시 볼 수 없으니, 잊으면 새로 정해 주세요.</p><div class="msg" id="tpwMsg"></div></div>
+    <div class="card"><h2>모임 관리자 계정</h2>
+     <p class="sub">모임 관리자는 앱의 "관리자로 로그인"에서 이 아이디와 비밀번호로 들어가요. 비밀번호를 여기서 정하면 그 모임은 이 비밀번호만 쓸 수 있어요.</p>
+     <div class="grid">
+      <div><label>관리자 아이디 (바꾸면 바로 저장)</label><input id="f_aid" value="${esc(s.adminId||b.adminId||code.toUpperCase())}"></div>
+      <div><label>새 비밀번호 (바꿀 때만 입력, 4자리 이상)</label><input id="f_apw" type="password" autocomplete="new-password" placeholder="${(s.adminPwHash||s.adminPwSet)?'운영자가 정한 비밀번호 사용 중':'지금은 앱 기본값(1234 또는 기기에서 바꾼 것)'}"></div>
+     </div>
+     <div class="row" style="margin-top:10px"><button class="primary" onclick="save()">비밀번호 저장</button></div>
+     <div class="row" style="margin-top:14px"><label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)"><input type="checkbox" id="f_aen"${s.adminEnabled===false?'':' checked'}> 관리자 로그인 허용 (끄면 권한 회수)</label></div>
+     <div class="row" style="margin-top:10px"><button class="small" onclick="kickAll()">모든 기기의 관리자 로그인 풀기</button>${(s.adminPwHash||s.adminPwSet)?'<button class="small" onclick="clearPw()">운영자 비밀번호 해제 (앱 기본으로)</button>':''}</div></div>
+    <div class="card" id="lockCard">${lockCardHtml(code)}</div>`)}
+   ${pane('login',`<div id="kakaoPane">${kakaoPaneHtml(code)}</div>`)}
+   ${pane('info',`<div class="card"><h2>이름 · 로고</h2>
+     <div class="grid">
+      <div><label>모임 코드</label><input value="${esc(code)}" disabled></div>
+      <div><label>모임 이름 (짧게, 화면 위)</label><input id="f_name" value="${esc(s.name||b.name||code.toUpperCase())}"></div>
+      <div><label>전체 이름 (로그인 화면)</label><input id="f_full" value="${esc(s.fullName||b.fullName||'')}"></div>
+      <div><label>작은 글씨 (이름 아래)</label><input id="f_sub" value="${esc(s.subOff?'':(s.sub||b.sub||'BADMINTON CLUB'))}"></div>
+     </div>
+     <label>로고 (정사각형 추천, 자동으로 줄여서 저장)</label>
+     <div class="row"><img class="logo-prev" id="f_logo_prev" src="${esc(s.logo||b.logo||'icon-192.png')}" alt=""><input type="file" accept="image/*" id="f_logo" onchange="pickLogo(this)" style="max-width:260px"></div>
+     <label>미리보기</label><div class="preview" id="pv"><img id="pv_img" alt=""><div><b id="pv_name"></b><div style="font-size:12px;opacity:.8" id="pv_sub"></div></div></div>
+     <p class="sub" style="margin-top:8px">고치면 바로 저장돼요. 모임 앱에는 1분 안에(또는 다시 열 때) 바뀌어요. 작은 글씨를 비우면 앱에서도 안 보여요. 색은 앱 코드에서 정해요.</p><div class="msg" id="infoMsg"></div></div>
+    ${c.isNew&&!c.settings?`<div class="card"><h2>새 모임 저장</h2><p class="sub">이름을 정한 뒤 저장하면 서버에 모임이 만들어지고 앱 주소가 열려요.</p><button class="primary" onclick="save()">모임 만들기</button></div>`:''}
+    ${BUILTIN[code]&&c.settings?`<div class="card danger-zone"><h2>되돌리기</h2><p class="sub">서버에 저장한 이 모임 설정을 지우고 앱 코드의 기본값으로 돌려요. 결제 기록은 남아요. 팀 비밀번호도 함께 없어져요.</p><button class="danger" onclick="resetClub()">서버 설정 지우기 (앱 기본값으로)</button></div>`:''}`)}
+   <div class="msg" id="saveMsg"></div>`);
+  prev();renderBill();amtHint();if(!(code in MEMN))loadMemberCount(code);
+  ['f_name','f_full','f_sub','f_aid','f_aen','f_st','f_exp','f_contact'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',autoSave);});
+  ['f_name','f_sub'].forEach(id=>$(id).addEventListener('input',prev));
+  // 글자 칸은 칸 밖을 누르지 않아도, 입력을 멈추면 1초 뒤 저장돼요
+  ['f_name','f_full','f_sub','f_aid','f_contact'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>autoSave(1000));});
+}
+// 요금제 + 기능 켜고 끄기 (기능을 요금제 단계별로 묶어서 보여 줘요)
+function planCardHtml(code){
+  const pl=planOf(code),cur=pl.p;
+  const fl=k=>FEATURES.find(f=>f[0]===k);
+  // 결제한 요금제 밖 기능은 앱에서 작동하지 않아요 → 스위치도 못 켜게 막아요. 요금제 안 기능은 끌 수 있어요
+  const box=(k)=>{const f=fl(k);if(!f)return '';const on=featOn(code,k),t=featTier(k),out=PLAN_FEATS[cur]&&!PLAN_FEATS[cur].includes(k);
+    const m=/^(.*?)\s*\((.*)\)\s*$/.exec(f[1])||/^(.*?)(?::| \+ )\s*(.*)$/.exec(f[1]),nm=m?m[1]:f[1],dt=m?m[2]:'';
+    return `<label class="ft${out?' out':''}"><span class="ft-t"><b>${esc(nm)}${f[2]?'':' <em>준비 중</em>'}</b>${dt?`<small>${esc(dt)}</small>`:''}${out?'<small class="ft-lock">요금제 밖이라 켤 수 없어요</small>':''}</span><input type="checkbox" id="ft_${k}" onchange="saveFeat('${k}',this)"${on&&!out?' checked':''}${out?' disabled':''}></label>`;};
+  const grp=(t,title,desc)=>{const ks=FEATURES.map(f=>f[0]).filter(k=>featTier(k)===t);
+    return `<div class="fgroup"><h3><span class="ptag ${t}">${PLAN_NAME[t]}</span> ${title}</h3><p class="sub" style="margin:0">${desc}</p><div class="feats">${ks.map(box).join('')}</div></div>`;};
+  return `<h2>요금제 · 기능</h2>
+   <p class="sub">요금제를 누르면 그 단계의 기능이 한 번에 켜지고, 위 단계 기능은 꺼져요. 그다음 아래에서 요금제에 든 기능을 하나씩 끌 수 있어요. 요금제 밖 기능은 결제한 요금제가 아니라서 켤 수 없어요 (앱에서도 작동하지 않아요).${pl.auto?` <b>이 모임은 아직 요금제를 고르지 않아서, 켜진 기능을 보고 '${PLAN_NAME[cur]}'로 판단하고 있어요.</b>`:''}</p>
+   <div class="memline">${MEMN[code]==null?(code in MEMN?'고정 멤버 수를 불러오지 못했어요.':'고정 멤버 수 확인 중…'):`이 모임 고정 멤버 <b>${MEMN[code]}명</b> · 지금 요금제(${PLAN_NAME[cur]}) 금액 <b>월 ${won(priceFor(cur,MEMN[code]))}</b>${isFinite(PLAN_LIMIT[cur].members)&&MEMN[code]>PLAN_LIMIT[cur].members?` · <span style="color:var(--bad)">${PLAN_NAME[cur]} 고정 멤버 한도(${PLAN_LIMIT[cur].members}명)를 넘었어요</span>`:''}`}<span class="sub"> (모임 관리자 기기가 서버에 올린 명단 기준)</span></div>
+   <div class="plans">${PLANS.map(([k,n])=>{const L=PLAN_LIMIT[k],mn=MEMN[code];return `<button type="button" class="plan${k===cur?' on':''}" onclick="setPlan('${k}')"><b>${n}</b>${k===cur?' <span class="ptag '+k+'">'+(pl.auto?'지금 (자동 판단)':'지금 요금제')+'</span>':''}<div class="price">${priceLines(k).join('<br>')}</div><ul><li>코트 ${limTxt(L.courts)}${isFinite(L.courts)?'면':''}</li><li>오늘 참석자 ${limTxt(L.attend)}${isFinite(L.attend)?'명':''}</li><li>고정 멤버 ${limTxt(L.members)}${isFinite(L.members)?'명':''}</li></ul></button>`;}).join('')}</div>
+   ${grp('free','모든 요금제 (기본)','자동 추첨·점수·순위·게스트·백업과 회원 로그인·자리 바꾸기·참석자 도구가 기본으로 들어 있어요. 무료도 회원이 휴대폰으로 봐요.')}
+   ${grp('standard','스탠다드부터','정기 모임 운영 기능 (도착 체크·입금 확인·공지·자율 게임 등)')}
+   ${grp('pro','프로 전용','이벤트·대규모 운영·홈 게시판')}
+   <div class="msg" id="featMsg"></div>`;
+}
+async function setPlan(p){
+  const c=CLUBS[CUR],m=$('featMsg'),old=planOf(CUR);
+  // 테스트(무료 개방)는 지금 켜 둔 기능을 그대로 두고 결제·한도·기간만 없애요
+  const f={};FEATURES.forEach(([k])=>{f[k]=k==='femaleAdj'||p==='test'?featOn(CUR,k):PLAN_FEATS[p].includes(k);});
+  const off=FEATURES.filter(([k])=>featOn(CUR,k)&&!f[k]).map(x=>x[1].replace(/\s*\(.*$/,''));
+  if(!confirm(`요금제를 '${PLAN_NAME[p]}'(으)로 바꿀까요?\n\n${p==='test'?'결제 없이 지금 켜 둔 기능을 그대로 쓰고, 기간 만료로 잠기거나 내려가지 않아요. 한':PLAN_NAME[p]+' 기능이 모두 켜지고 한'}도(코트 ${limTxt(PLAN_LIMIT[p].courts)}, 참석자 ${limTxt(PLAN_LIMIT[p].attend)}, 고정 멤버 ${limTxt(PLAN_LIMIT[p].members)})가 적용돼요.`+(off.length?`\n\n꺼지는 기능: ${off.join(', ')}`:'')))return;
+  if(m){m.className='msg';m.textContent='저장 중…';}
+  try{
+    if(!c.settings){const s=collect();s.features=f;s.plan=p;s.femaleOffset=f.femaleAdj?1:0;await db.ref('clubs/'+CUR+'/settings').set(s);c.settings=s;}
+    else{await db.ref('clubs/'+CUR+'/settings').update({plan:p,features:f,femaleOffset:f.femaleAdj?1:0,updatedAt:Date.now()});Object.assign(c.settings,{plan:p,features:f,femaleOffset:f.femaleAdj?1:0});}
+    $('planCard').innerHTML=planCardHtml(CUR);amtHint();
+    const m2=$('featMsg');if(m2){m2.className='msg ok';m2.textContent=`'${PLAN_NAME[p]}' 요금제로 바꿨어요. 모임 앱은 1분 안에(또는 다시 열 때) 바뀌어요.`;}toast(`${PLAN_NAME[p]} 요금제로 바꿨어요`);openClub(CUR);setTab('plan');
+  }catch(e){if(m){m.className='msg err';m.textContent=explain(e);}else alert(explain(e));}
+}
+// 기본 정보·관리자·이용 기간은 칸을 고치면 바로 저장해요 (비밀번호만 '저장' 버튼으로)
+let AUTO_T=null;
+function autoSave(ms){clearTimeout(AUTO_T);AUTO_T=setTimeout(async()=>{const m=$('infoMsg');if(m){m.className='msg';m.textContent='저장 중…';}
+  try{const s=collect(true);await db.ref('clubs/'+CUR+'/settings').set(s);CLUBS[CUR].settings=s;NEWLOGO=null;if(m){m.className='msg ok';m.textContent='저장했어요. 모임 앱에는 1분 안에(또는 다시 열 때) 바뀌어요.';}toast('저장했어요 · 앱에는 1분 안에 반영돼요');}
+  catch(e){if(m){m.className='msg err';m.textContent=explain(e);}toast(explain(e),true);}},typeof ms==='number'?ms:300);}
+let NEWLOGO=null;
+function pickLogo(inp){const f=inp.files&&inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);const sc=Math.min(N/img.width,N/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(N-w)/2,(N-h)/2,w,h);NEWLOGO=cv.toDataURL('image/png');$('f_logo_prev').src=NEWLOGO;prev();autoSave();URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);}
+function prev(){const bg=(BUILTIN[CUR]&&BUILTIN[CUR].bg)||'#0b5394';$('pv').style.background=bg;$('pv_img').src=$('f_logo_prev').src;$('pv_name').textContent=$('f_name').value;$('pv_sub').textContent=$('f_sub').value;}
+let PENDING_PW=null; // 새 관리자 비밀번호 해시: settings(공개)가 아니라 secret(운영자만)에 저장
+function collect(noPw){
+  const code=CUR,c=CLUBS[code],s={...(c.settings||{})};
+  s.name=$('f_name').value.trim()||code.toUpperCase();s.fullName=$('f_full').value.trim()||s.name;s.sub=$('f_sub').value.trim();
+  // 서버(Firebase)는 빈 글자를 저장하지 않아서, 비웠다는 표시(subOff)를 따로 남겨요
+  if(s.sub){delete s.subOff;}else{delete s.sub;s.subOff=true;}
+  // 색은 앱 코드에서 정해요 (운영자 사이트에서 바꾸지 않음): 예전에 저장된 색 값은 지워요
+  delete s.tone;delete s.themeColor;delete s.theme;
+  if(NEWLOGO)s.logo=NEWLOGO;
+  s.features={};FEATURES.forEach(([k])=>s.features[k]=$('ft_'+k).checked);
+  // 여성 급수 보정은 기능 스위치로, 벌금 면제 등수·금액은 모임 앱 안의 경기 설정에서 정해요
+  s.femaleOffset=s.features.femaleAdj?1:0;delete s.defaults;
+  s.adminId=$('f_aid').value.trim().toUpperCase()||code.toUpperCase();
+  const pw=noPw?'':$('f_apw').value.trim();if(pw){if(pw.length<4)throw new Error('비밀번호는 4자리 이상으로 정해 주세요.');PENDING_PW=pinHash(pw,saltOf(code));s.adminPwSet=true;delete s.adminPwHash;}
+  s.adminEnabled=$('f_aen').checked;
+  s.status=$('f_st').value;const d=$('f_exp').value;s.expiresAt=d?new Date(d+'T23:59:59').getTime():null;
+  s.contact=$('f_contact').value.trim();
+  s.updatedAt=Date.now();
+  if(BUILTIN[code]&&!c.settings&&!NEWLOGO)delete s.logo; // 기본 모임은 로고를 안 바꿨으면 앱 로고 그대로
+  Object.keys(s).forEach(k=>{if(s[k]===null||s[k]==='')delete s[k];});
+  return s;
+}
+async function save(){const m=$('saveMsg');m.className='msg';m.textContent='저장 중…';
+  try{if(CLUBS[CUR].isNew&&await codeTaken(CUR))throw new Error('그 사이에 같은 팀 아이디로 다른 모임이 만들어졌어요. 목록을 새로고침한 뒤 다른 아이디로 만들어 주세요.');
+    const s=collect();if(PENDING_PW){await db.ref('clubs/'+CUR+'/secret/adminPwHash').set(PENDING_PW);PENDING_PW=null;}await db.ref('clubs/'+CUR+'/settings').set(s);CLUBS[CUR].settings=s;NEWLOGO=null;$('f_apw').value='';m.className='msg ok';m.textContent='저장했어요. 모임 앱은 다음에 열 때 바뀐 설정으로 한 번 새로고침돼요.';toast('저장했어요');
+    if(CLUBS[CUR].isNew){delete CLUBS[CUR].isNew;openClub(CUR);}}
+  catch(e){m.className='msg err';m.textContent=explain(e);toast(explain(e),true);}}
+// 기능 체크는 누르는 즉시 서버에 저장해요 (아래 '저장'을 따로 안 눌러도 돼요)
+async function saveFeat(k,el){
+  const c=CLUBS[CUR],m=$('featMsg');if(m){m.className='msg';m.textContent='저장 중…';}
+  // 요금제를 아직 안 고른 모임은, 기능 하나를 바꿔도 한도가 바뀌지 않게 지금 판단된 요금제로 고정해요
+  const plan=planOf(CUR).p;
+  try{
+    if(!c.settings){const s=collect();s.plan=plan;await db.ref('clubs/'+CUR+'/settings').set(s);c.settings=s;}
+    else{const f={};FEATURES.forEach(([x])=>f[x]=$('ft_'+x).checked);const fo=f.femaleAdj?1:0;await db.ref('clubs/'+CUR+'/settings').update({features:f,femaleOffset:fo,plan,updatedAt:Date.now()});c.settings.features=f;c.settings.femaleOffset=fo;c.settings.plan=plan;}
+    $('planCard').innerHTML=planCardHtml(CUR);
+    const m2=$('featMsg');if(m2){m2.className='msg ok';m2.textContent=`'${(FEATURES.find(x=>x[0]===k)||[])[1]||k}' ${el.checked?'켰어요':'껐어요'}. 모임 앱은 1분 안에(또는 다시 열 때) 바뀌어요.`;}toast(`${el.checked?'켰어요':'껐어요'} · 앱에는 1분 안에 반영돼요`);
+  }catch(e){el.checked=!el.checked;if(m){m.className='msg err';m.textContent=explain(e);}else alert(explain(e));}
+}
+/* ---------- 서버 보안 잠금 ----------
+   잠그면 그 모임 방은 서버 출입증(회원·관리자 로그인)이 있는 기기만 읽고 쓸 수 있어요. 다른 모임 기기는 못 봐요.
+   잠글 때 회원 번호 해시·관리자 비밀번호를 그 모임 관리자만 보는 자리(sec/<방>)로 옮기고, 예전 공개 자리는 지워요. */
+const SEC_SUFFIX=['','-media','-stats','-billing','-game'];
+const LOCKS={};
+function lockCardHtml(code){
+  const room=roomOf(code),v=LOCKS[code];
+  if(v===undefined)setTimeout(()=>loadLock(code),0);
+  const st=v===undefined?'<p class="sub">잠금 상태를 확인하는 중…</p>':v?'<p class="msg ok">🔒 잠금 켜짐 · 이 모임 데이터는 로그인한 회원·관리자 기기만 볼 수 있어요.</p>':'<p class="msg err">🔓 잠금 꺼짐 · 주소만 알면 누구나 이 모임 데이터를 읽고 쓸 수 있어요.</p>';
+  return `<h2>서버 보안 잠금</h2>${st}
+  <p class="sub">잠그면 회원은 이름+번호로, 관리자는 아이디+비밀번호로 로그인한 기기만 이 모임 서버 데이터를 볼 수 있어요. 예전에 로그인해 둔 휴대폰은 한 번만 다시 로그인하면 돼요. (방 이름: ${esc(room)})</p>
+  ${v===undefined?'':`<div class="row" style="margin-top:10px">${v?`<button class="small" onclick="setLock(false)">잠금 풀기</button>`:`<button class="primary" onclick="setLock(true)">잠금 켜기</button>`}</div>`}<div class="msg" id="lockMsg"></div>`;
+}
+async function loadLock(code){
+  try{const v=(await db.ref('_sec/lock/'+roomOf(code)).get()).val();LOCKS[code]=v===true;}catch(e){LOCKS[code]=false;}
+  const el=$('lockCard');if(el&&CUR===code)el.innerHTML=lockCardHtml(code);
+}
+async function setLock(on){
+  const code=CUR,room=roomOf(code),m=$('lockMsg');
+  const up={};
+  try{
+    if(on){
+      if(!confirm(`${code.toUpperCase()} 모임의 서버 보안 잠금을 켤까요?\n\n· 회원은 이름+번호로 한 번 다시 로그인해야 해요.\n· 관리자도 아이디+비밀번호로 한 번 다시 로그인해야 해요.\n· 새 버전 앱(v152 이상)만 들어올 수 있어요.`))return;
+      m.className='msg';m.textContent='회원 명단·비밀번호를 옮기는 중…';
+      const get=p=>db.ref(p).get().then(x=>x.val());
+      const [sm,lm,lv,sp,cp]=await Promise.all([get('sec/'+room+'/members'),get('rooms/'+room+'/members'),get('rooms/'+room+'/live/members'),get('sec/'+room+'/pin'),get('rooms/'+room+'/config/pin')]);
+      if(!sm){const src=lm||(Array.isArray(lv)&&lv.length?lv:null);
+        if(src)up['sec/'+room+'/members']=src;
+        else if(!confirm('서버에 회원 명단(번호 등록된 회원)이 아직 없어요. 잠그면 관리자가 새 버전 앱에서 한 번 로그인해 명단을 올리기 전까지 회원 로그인이 안 돼요. 그래도 잠글까요?'))return;}
+      if(!sp&&cp)up['sec/'+room+'/pin']=cp;
+      up['rooms/'+room+'/members']=null;up['rooms/'+room+'/live/members']=null;up['rooms/'+room+'/config/pin']=null;
+      SEC_SUFFIX.forEach(sf=>up['_sec/lock/'+room+sf]=true);
+    }else{
+      if(!confirm(`${code.toUpperCase()} 모임의 서버 보안 잠금을 풀까요? 풀면 주소만 알면 누구나 데이터를 볼 수 있어요.`))return;
+      SEC_SUFFIX.forEach(sf=>up['_sec/lock/'+room+sf]=null);
+    }
+    await db.ref().update(up);LOCKS[code]=on;
+    $('lockCard').innerHTML=lockCardHtml(code);toast(on?'잠갔어요':'잠금을 풀었어요');
+  }catch(e){if(m){m.className='msg err';m.textContent=explain(e);}else alert(explain(e));}
+}
+// 예전에 공개 settings에 저장된 관리자 비밀번호 해시를 운영자만 읽는 secret으로 옮겨요
+async function migratePw(){
+  for(const code of Object.keys(CLUBS)){const s=CLUBS[code].settings;if(!s||!s.adminPwHash)continue;
+    await db.ref('clubs/'+code+'/secret/adminPwHash').set(s.adminPwHash);
+    await db.ref('clubs/'+code+'/settings').update({adminPwHash:null,adminPwSet:true});
+    delete s.adminPwHash;s.adminPwSet=true;}
+}
+/* ---------- 로그인 현황 (카카오) ----------
+   이 모임에서 카카오로 로그인한 사람들. 운영자가 여기서 '운영진으로 지정'하면, 그 사람은 다음 카카오 로그인부터 관리자 화면으로 들어와요.
+   _kakaoClub/<코드>/<카카오번호> = {nick, n(연결된 회원 이름), at(마지막 로그인), r:'a'(운영진), adm(관리자 비밀번호로 로그인한 적)} */
+const KLOG={};
+function kakaoPaneHtml(code){
+  const L=KLOG[code];if(L===undefined){setTimeout(()=>loadKakao(code),0);return '<div class="card"><h2>로그인 현황</h2><p class="sub">불러오는 중…</p></div>';}
+  const on=featOn(code,'kakao');
+  const rows=Object.entries(L||{}).map(([k,x])=>({k,...(x||{})})).sort((a,b)=>(b.r==='a')-(a.r==='a')||(b.at||0)-(a.at||0));
+  const ago=t=>{if(!t)return '-';const m=Math.floor((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';};
+  return `<div class="card"><h2>로그인 현황 (카카오)</h2>
+  ${on?'':'<p class="msg err">이 모임은 테스트 모임이라 카카오 로그인을 쓰지 않아요.</p>'}
+  <p class="sub">이 모임에서 카카오로 로그인한 사람들이에요. 운영진은 위에, 그다음은 최근에 로그인한 순서예요. '운영진으로 지정'을 누르면 그 사람은 다음 카카오 로그인부터 관리자 화면으로 들어와요. 회원 이름은 그 사람이 이름+번호로 한 번 로그인하면 붙어요.</p>
+  ${rows.length?`<div class="klist">${rows.map(x=>`<div class="krow"><div class="kmain"><b>${esc(x.nick||'(이름 없음)')}</b>${x.r==='a'?' <span class="pill ok">운영진</span>':''}${x.adm&&x.r!=='a'?' <span class="pill warn">관리자 비번 로그인함</span>':''}
+    <div class="sub" style="margin:2px 0 0">${x.n?'회원: '+esc(x.n):'회원 연결 전'} · 마지막 로그인 ${ago(x.at)}</div></div>
+    ${x.r==='a'?`<button class="small" onclick="setKakaoAdmin('${esc(x.k)}',false)">운영진 해제</button>`:`<button class="small primary" onclick="setKakaoAdmin('${esc(x.k)}',true)">운영진으로 지정</button>`}</div>`).join('')}</div>`
+  :'<p class="sub">아직 카카오로 로그인한 사람이 없어요. 회원이 앱 로그인 화면에서 "카카오로 로그인"을 누르면 여기에 나와요.</p>'}
+  <div class="row" style="margin-top:10px"><button class="small" onclick="delete KLOG[CUR];$('kakaoPane').innerHTML=kakaoPaneHtml(CUR)">새로고침</button></div></div>`;
+}
+async function loadKakao(code){
+  try{KLOG[code]=(await db.ref('_kakaoClub/'+code).get()).val()||{};}catch(e){KLOG[code]={};toast(explain(e),true);}
+  const el=$('kakaoPane');if(el&&CUR===code)el.innerHTML=kakaoPaneHtml(code);
+}
+async function setKakaoAdmin(kid,on){
+  const code=CUR,x=(KLOG[code]||{})[kid]||{};
+  if(!confirm(on?`${x.nick||'이 사람'}을(를) ${code.toUpperCase()} 운영진으로 지정할까요?\n다음 카카오 로그인부터 관리자 화면으로 들어와요.`:`${x.nick||'이 사람'}의 운영진 지정을 해제할까요?\n관리자 권한이 바로 풀려요.`))return;
+  const v=on?'a':null;
+  try{await db.ref().update({['_kakao/'+kid+'/clubs/'+code+'/r']:v,['_kakaoClub/'+code+'/'+kid+'/r']:v});
+    x.r=v||undefined;if(!v)delete x.r;$('kakaoPane').innerHTML=kakaoPaneHtml(code);toast(on?'운영진으로 지정했어요':'운영진 지정을 해제했어요');}
+  catch(e){alert(explain(e));}
+}
+async function kickAll(){if(!confirm('이 모임의 모든 기기에서 관리자 로그인을 풀까요? (다시 로그인하면 돼요)'))return;
+  const s=CLUBS[CUR].settings;if(!s){alert('먼저 저장을 한 번 눌러 서버 설정을 만들어 주세요.');return;}
+  try{const r=(s.adminRev||0)+1;await db.ref('clubs/'+CUR+'/settings/adminRev').set(r);s.adminRev=r;alert('풀었어요.');}catch(e){alert(explain(e));}}
+// 팀 비밀번호: PBKDF2-SHA256(무작위 소금, 12만 번)으로 바꿔서 clubs/<코드>/secret/teamPw 에 저장 (운영자만 읽기).
+// 비교는 서버 함수(functions/team.js)가 해요. 공개 설정에는 정한 시각(teamPwVer)만 둬서, 바뀌면 앱이 다시 팀 로그인을 하게 해요.
+const TEAM_ITER=120000;
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function teamPwRec(pw){const salt=crypto.getRandomValues(new Uint8Array(16));
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:TEAM_ITER,hash:'SHA-256'},key,256);
+  return {hash:b64(bits),salt:b64(salt),iter:TEAM_ITER};}
+async function saveTeamPw(){const m=$('tpwMsg'),pw=$('f_tpw').value.trim(),c=CLUBS[CUR];
+  if(pw.length<4){m.className='msg err';m.textContent='팀 비밀번호는 4자 이상으로 정해 주세요.';return;}
+  if(c.isNew&&!c.settings){m.className='msg err';m.textContent="먼저 '이름 · 로고' 탭에서 '모임 만들기'를 눌러 모임을 저장해 주세요.";return;}
+  if(c.settings&&c.settings.teamPwVer&&!confirm('팀 비밀번호를 바꿀까요? 이 모임의 모든 기기가 새 비밀번호를 한 번 다시 입력해야 해요.'))return;
+  m.className='msg';m.textContent='저장 중…';
+  try{const ver=Date.now(),rec={...(await teamPwRec(pw)),ver,at:ver},up={'secret/teamPw':rec};
+    let ns;if(!c.settings){ns=collect(true);ns.teamPwVer=ver;up.settings=ns;}else{up['settings/teamPwVer']=ver;up['settings/updatedAt']=ver;}
+    await db.ref('clubs/'+CUR).update(up);
+    if(ns)c.settings=ns;else{c.settings.teamPwVer=ver;c.settings.updatedAt=ver;}
+    toast('팀 비밀번호를 저장했어요');openClub(CUR);setTab('admin');
+    const m2=$('tpwMsg');if(m2){m2.className='msg ok';m2.textContent=`저장했어요. 회원에게 팀 아이디 '${CUR}'와 새 비밀번호를 알려 주세요. 앱은 1분 안에(또는 다시 열 때) 팀 로그인 화면으로 바뀌어요.`;}}
+  catch(e){m.className='msg err';m.textContent=explain(e);toast(explain(e),true);}}
+async function clearTeamPw(){if(!confirm('팀 비밀번호를 없앨까요? 그러면 팀 아이디만 알면 누구나 이 모임에 들어올 수 있어요.'))return;
+  try{await db.ref('clubs/'+CUR).update({'secret/teamPw':null,'settings/teamPwVer':null});delete CLUBS[CUR].settings.teamPwVer;toast('팀 비밀번호를 없앴어요');openClub(CUR);setTab('admin');}
+  catch(e){alert(explain(e));}}
+async function clearPw(){if(!confirm('운영자가 정한 비밀번호를 해제하고 앱 기본 방식으로 돌릴까요?'))return;
+  try{await db.ref('clubs/'+CUR+'/secret/adminPwHash').remove();await db.ref('clubs/'+CUR+'/settings').update({adminPwHash:null,adminPwSet:null,updatedAt:Date.now()});delete CLUBS[CUR].settings.adminPwHash;delete CLUBS[CUR].settings.adminPwSet;openClub(CUR);}catch(e){alert(explain(e));}}
+async function resetClub(){if(!confirm('서버에 저장한 이 모임 설정을 지우고 앱 기본값으로 돌릴까요? (결제 기록은 남고, 팀 비밀번호는 없어져요)'))return;
+  try{await db.ref('clubs/'+CUR).update({settings:null,'secret/teamPw':null});CLUBS[CUR].settings=null;openClub(CUR);}catch(e){alert(explain(e));}}
+async function extend(){
+  const amt=+$('b_amt').value||0,mon=+$('b_mon').value,memo=$('b_memo').value.trim();
+  if(!amt&&!confirm('금액 없이 연장할까요?'))return;
+  let s;try{s=collect();}catch(e){return alert(e.message);}
+  // 1월 31일 + 1개월 = 2월 말일 (결제 서버 extendUntil과 같은 방식)
+  const base=new Date(Math.max(Date.now(),s.expiresAt||0)),y=base.getFullYear(),mm=base.getMonth()+mon,last=new Date(y,mm+1,0).getDate(),d=new Date(y,mm,Math.min(base.getDate(),last),23,59,59,0);
+  s.expiresAt=d.getTime();s.status='active';s.updatedAt=Date.now();
+  try{await db.ref('clubs/'+CUR+'/billing').push({at:Date.now(),amount:amt,months:mon,memo,until:s.expiresAt});
+    await db.ref('clubs/'+CUR+'/settings').set(s);CLUBS[CUR].settings=s;
+    const b=await db.ref('clubs/'+CUR+'/billing').get();CLUBS[CUR].billing=b.val();openClub(CUR);
+    $('saveMsg').className='msg ok';$('saveMsg').textContent=`${fmtDate(s.expiresAt)}까지 연장했어요.`;toast(`${fmtDate(s.expiresAt)}까지 연장했어요`);}
+  catch(e){alert(explain(e));}
+}
+function ordersWarn(code){const o=CLUBS[code].orders||{};const L=Object.entries(o).filter(([id,x])=>x&&(x.status==='confirming'&&Date.now()-(x.confirmAt||0)>120000||x.status==='mismatch'));
+  return L.length?`<div class="msg err" style="margin-bottom:8px"><b>확인 필요한 카드 결제 ${L.length}건</b>: 토스에서 승인됐지만 자동 반영이 안 됐을 수 있어요. 토스페이먼츠 상점관리자에서 결제를 확인한 뒤, 아래 '기간 수동 조정'으로 직접 반영해 주세요.<br>${L.map(([id,x])=>`${esc(id)} · ${esc(PLAN_NAME[x.plan]||x.plan)} ${x.months}개월 · ${won(x.amount||0)} · ${x.status==='mismatch'?'금액 불일치(취소 실패)':'반영 안 됨'}`).join('<br>')}</div>`:'';}
+function renderBill(){const b=CLUBS[CUR].billing;const w=ordersWarn(CUR);if(!b){$('bill').innerHTML=w+'<p class="sub">결제 기록이 아직 없어요.</p>';return;}
+  const rows=Object.values(b).sort((x,y)=>y.at-x.at);
+  $('bill').innerHTML=w+`<table><tr><th>날짜</th><th>금액</th><th>연장</th><th>새 만료일</th><th>메모</th></tr>${rows.map(r=>`<tr><td>${fmtDate(r.at)}</td><td>${(r.amount||0).toLocaleString()}원</td><td>${r.months}개월</td><td>${fmtDate(r.until)}</td><td>${r.auto?'<span class="ptag standard">카드 자동</span> ':''}${esc(r.memo||'')}</td></tr>`).join('')}</table>`;}
+// 설치(홈 화면 추가)와 오프라인 열기를 위해 모임 앱과 같은 서비스워커를 써요 (항상 서버 최신 파일 먼저)
+/* ---------- AI 본부 (민턴 AI 직원 현황판) ----------
+   운영자 로그인 뒤에만 왼쪽 메뉴에 보여요. 직원 정보(AI_BOARD)는 현황판을 새로 만들면 여기 내용만 바꿔 주면 돼요. */
+const AI_BOARD={"cards":[{"id":"team-lead","ko":"팀장","dept":"본부","shirt":"#f5c542","hair":"#3b2a1a","prop":"crown","kind":"스킬","model":"세션","desc":"AI 직원 팀장. 일을 받아 오류 접수·수정·점검·공지 직원에게 나눠 맡기고 결과를 정리해 보고한다. \"팀한테 시켜\", \"/team\" 요청에 사용.","last":"2026-12-06 · 팀장 · 직원 구성 변경","count":2,"busy":true},{"id":"bug-triage","ko":"오류 접수","dept":"개발부","shirt":"#35c48a","hair":"#2a1a10","prop":"clip","kind":"에이전트","model":"haiku","desc":"카카오톡 상담 내용을 읽고 어떤 오류가 생겼는지 정리한다 (어느 화면, 무슨 일, 다시 생기게 하는 방법).","last":"","count":0,"busy":false},{"id":"developer","ko":"수정","dept":"개발부","shirt":"#4f8cff","hair":"#1e1e2a","prop":"code","kind":"에이전트","model":"sonnet","desc":"오류 접수 직원이 정리한 오류를 프로그램 코드에서 찾아 고친다.","last":"","count":0,"busy":false},{"id":"ipad-qa-reviewer","ko":"점검","dept":"개발부","shirt":"#ff6b6b","hair":"#5a3a22","prop":"glass","kind":"에이전트","model":"sonnet","desc":"고친 뒤 아이패드·휴대폰에서 화면이 깨지지 않는지, 모임 기록이 안전한지 확인한다. 배포 전에 꼭 거친다.","last":"","count":0,"busy":false},{"id":"update-notice","ko":"공지","dept":"공지부","shirt":"#ff9f43","hair":"#6b3b1b","prop":"mega","kind":"스킬","model":"세션","desc":"프로그램을 고친 뒤 회원에게 보낼 업데이트 안내문(카톡 단톡방용)을 쓴다. \"공지 써 줘\", \"업데이트 안내\" 요청에 사용.","last":"","count":0,"busy":false},{"id":"insta-marketer","ko":"인스타","dept":"홍보부","shirt":"#e1306c","hair":"#2a1a10","prop":"cam","kind":"에이전트","model":"sonnet","desc":"인스타그램 담당. 계정·프로필 꾸미기, 게시물·릴스 기획, 캡션·해시태그(5개까지), 올리는 일정을 만든다. 직접 올리지는 않고 글과 계획만 준비한다. \"인스타 직원한테 시켜\" 요청에 사용.","last":"2026-12-06 · 홍보부 · 인스타 직원 채용 (준비 단계)","count":0,"busy":false}],"recent":["2026-12-06 · 홍보부 · 인스타 직원 추가 (준비 단계)","2026-12-06 · 팀장 · 직원 구성 변경 (오류 접수·수정·점검 추가, 운영·기록 분석 직원 빠짐)","2026-12-06 · 팀장 · AI 직원 팀 구성"],"updated":"2026. 12. 6. 오후 6:14"};
+function goAI(){if(location.hash!=='#ai')location.hash='#ai';else route();}
+function renderAI(){
+  if(!USER||!CAN_WRITE)return;CUR=null;VIEW='ai';
+  const D=AI_BOARD,e=esc;
+  const cost=m=>m==='haiku'?'가벼움':m==='sonnet'?'보통':m==='opus'?'무거움':'세션 모델';
+  const PROP={
+   crown:'<rect x="27" y="6" width="10" height="3" fill="#ffd700"/><rect x="27" y="4" width="2" height="2" fill="#ffd700"/><rect x="31" y="3" width="2" height="3" fill="#ffd700"/><rect x="35" y="4" width="2" height="2" fill="#ffd700"/>',
+   code:'<rect x="52" y="22" width="2" height="2" fill="#7fd1ff"/><rect x="55" y="25" width="5" height="1" fill="#7fd1ff"/><rect x="55" y="28" width="7" height="1" fill="#7fd1ff"/>',
+   glass:'<rect x="44" y="40" width="6" height="6" fill="none" stroke="#cfe3ff" stroke-width="1.5"/><rect x="49" y="45" width="3" height="2" fill="#cfe3ff"/>',
+   chart:'<rect x="53" y="28" width="2" height="4" fill="#3ddc84"/><rect x="56" y="25" width="2" height="7" fill="#3ddc84"/><rect x="59" y="22" width="2" height="10" fill="#3ddc84"/>',
+   clip:'<rect x="6" y="38" width="8" height="10" fill="#d9c7a3"/><rect x="8" y="37" width="4" height="2" fill="#777"/><rect x="7" y="41" width="6" height="1" fill="#888"/><rect x="7" y="44" width="5" height="1" fill="#888"/>',
+   cam:'<rect x="4" y="36" width="12" height="9" fill="#e1306c"/><rect x="8" y="34" width="4" height="2" fill="#e1306c"/><rect x="8" y="38" width="4" height="4" fill="#fff"/><rect x="14" y="37" width="1" height="1" fill="#fff"/>',
+   mega:'<rect x="5" y="36" width="4" height="4" fill="#ff9f43"/><polygon points="9,35 15,32 15,44 9,41" fill="#ffc078"/>'};
+  const sprite=c=>`<svg viewBox="0 0 72 54" role="img" aria-label="${e(c.ko)} 직원"><rect x="0" y="48" width="72" height="6" fill="#1b2650"/>
+<rect x="44" y="18" width="22" height="16" fill="#2b3766"/><rect class="scr" x="46" y="20" width="18" height="12" fill="${c.busy?'#1e6fff':'#1a2140'}"/>
+<rect x="53" y="34" width="4" height="4" fill="#2b3766"/><rect x="36" y="38" width="36" height="4" fill="#8a5a3c"/><rect x="38" y="42" width="3" height="6" fill="#6b4430"/><rect x="67" y="42" width="3" height="6" fill="#6b4430"/>
+<rect x="18" y="42" width="16" height="3" fill="#3a3f5c"/><rect x="24" y="45" width="3" height="3" fill="#3a3f5c"/>
+<rect x="22" y="10" width="20" height="4" fill="${e(c.hair)}"/><rect x="22" y="12" width="20" height="14" fill="#f2c9a0"/><rect x="22" y="12" width="20" height="4" fill="${e(c.hair)}"/>
+<rect x="34" y="18" width="2" height="2" fill="#222"/><rect x="38" y="18" width="2" height="2" fill="#222"/>
+<rect x="20" y="26" width="22" height="16" fill="${e(c.shirt)}"/><g class="hands"><rect x="40" y="32" width="8" height="4" fill="${e(c.shirt)}"/><rect x="46" y="32" width="4" height="4" fill="#f2c9a0"/></g>
+${PROP[c.prop]||''}</svg>`;
+  const busy=D.cards.filter(c=>c.busy).length,light=D.cards.filter(c=>c.model==='haiku').length;
+  const depts=[...new Set(D.cards.map(c=>c.dept))];
+  shell(`<div class="aib"><div class="b-h"><div><h1>🏸 <b>민턴</b> AI 본부</h1><div class="b-sub">업데이트 ${e(D.updated)}</div></div><div class="b-sub">직원을 누르면 하는 일이 보여요</div></div>
+   <div class="meters">${[['직원',D.cards.length,''],['오늘 근무',busy,'on'],['대기',D.cards.length-busy,''],['가벼운 모델',light,'w'],['업무 기록',D.recent.length,'']].map(([k,v,c])=>`<div class="m ${c}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+   <div class="floors">${depts.map(d=>{const L=D.cards.filter(c=>c.dept===d);return `<div class="floor"><div class="fh"><h2>${e(d)}</h2><span class="tag">${L.length}명 · 근무 ${L.filter(c=>c.busy).length}</span></div><div class="desks">${L.map(c=>`<button class="desk ${c.busy?'busy':''}" data-id="${e(c.id)}" onclick="aiInfo(this.dataset.id)">${sprite(c)}<div class="nm"><b>${e(c.ko)}</b><span class="st ${c.busy?'on':''}">${c.busy?'근무 중':'대기'}</span></div><div class="mdl">${e(c.kind)} · ${e(c.model)} · 사용량 ${cost(c.model)}</div></button>`).join('')}</div></div>`;}).join('')}</div>
+   <div class="info hidden" id="aiInfo"></div>
+   <section class="lg rp"><h2>🚨 오류 실시간 접수 현황 <span class="b-sub" id="aiLive">연결 중…</span></h2><div id="aiReports" class="b-sub">불러오는 중…</div></section>
+   <section class="lg rp"><h2>AI 개발부 연결 열쇠 (GitHub)</h2><div id="aiGh" class="b-sub">확인 중…</div></section>
+   <section class="lg"><h2>최근 업무 기록</h2><ul>${D.recent.map(l=>'<li>'+e(l)+'</li>').join('')||'<li>아직 없음</li>'}</ul></section>
+   <p class="how">일 시키기: 모임 앱 맨 아래 <b>오류 신고</b> → AI 개발부가 자동으로 확인·수정안 작성 → 사장님 확인 후 배포</p></div>`);
+  loadReports();
+}
+/* 오류 신고 현황 : _reports(가린 글)·_reportsPriv(원문·연락처)는 운영자 계정만 읽어요. 상태는 서버가 10분마다 GitHub에서 맞춰요. */
+const RP_ST={new:['접수됨 · AI 연결 전','#888'],queued:['AI 대기','#6b7280'],triage:['오류 접수 직원 확인 중','#fbbf24'],fixing:['수정 직원 작업 중','#1e6fff'],checking:['점검 직원 확인 중','#a78bfa'],working:['AI 확인 중','#1e6fff'],answered:['오류 아님 · 안내 필요','#f5b544'],needinfo:['추가 정보 필요','#f5b544'],review:['수정안 확인 대기','#c2410c'],unverified:['검증 부족 · 원인·재현 시험 미확인 (합치지 마세요)','#b91c1c'],merged:['수정 완료 · 배포 대기','#15803d'],failed:['AI 작업 실패','#b91c1c'],closed:['닫힘','#888'],done:['✅ 확인 완료','#4fd18b']};
+/* 실시간 : _reports 는 바뀌는 즉시(.on) 다시 그려요. GitHub 라벨(AI-접수중·AI-수정중·AI-점검중)은
+   AI 본부를 보고 있는 동안 15초마다 읽어서, 지금 일하는 직원 책상에 "근무 중 · #번호 제목"을 띄워요. 화면을 떠나면 멈춰요. */
+let RP_REF=null,RP_DATA={},GH_TIMER=null,GH_LIVE=[],GH_AT=0,GH_ERR='';
+/* 날짜별 보기: 고른 날 접수된 신고만 불러와요. 한 페이지 10건씩. */
+let RP_DAY=new Date(new Date().toDateString()).getTime(),RP_PAGE=1;const RP_PER=10;
+const STAFF_LABEL={'bug-triage':'AI-접수중','developer':'AI-수정중','ipad-qa-reviewer':'AI-점검중'};
+const STAFF_DO={'bug-triage':'신고 읽고 분류하는 중','developer':'코드 고치는 중','ipad-qa-reviewer':'고친 곳 점검하는 중','team-lead':'직원들에게 일 나눠 주는 중','update-notice':'관리자에게 답장 보내는 중','insta-marketer':'인스타 글 준비하는 중'};
+function aiStop(){if(RP_REF){RP_REF.off();RP_REF=null;}if(GH_TIMER){clearInterval(GH_TIMER);GH_TIMER=null;}}
+function loadReports(){aiStop();
+  RP_REF=db.ref('_reports').orderByChild('at').startAt(RP_DAY).endAt(RP_DAY+864e5-1);
+  RP_REF.on('value',snap=>{if(VIEW!=='ai'||!$('aiReports')){aiStop();return;}RP_DATA=snap.val()||{};drawReports();drawStaff();},e=>{const b=$('aiReports');if(b)b.textContent='불러오지 못했어요: '+(e.message||e);});
+  ghPoll();GH_TIMER=setInterval(()=>{if(VIEW!=='ai'||!$('aiReports')){aiStop();return;}if(!document.hidden)ghPoll();},15000);
+  loadGh();}
+async function ghPoll(){try{const g=(await db.ref('_cfg/github').get()).val()||{};if(!g.token){GH_ERR='GitHub 열쇠가 없어요';drawStaff();return;}
+    const r=await fetch('https://api.github.com/repos/'+(g.repo||'wnsgh7073jhnh-alt/ad-badminton-hosting')+'/issues?labels='+encodeURIComponent('문의')+'&state=open&per_page=30',{headers:{Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json'}});
+    if(!r.ok)throw new Error('GitHub '+r.status);
+    GH_LIVE=(await r.json()).map(x=>({n:x.number,t:x.title,l:(x.labels||[]).map(y=>y.name)}));GH_AT=Date.now();GH_ERR='';
+  }catch(e){GH_ERR=String(e.message||e);}drawStaff();}
+function staffNow(){const now={},recent=Date.now()-5*60e3;
+  GH_LIVE.forEach(x=>Object.entries(STAFF_LABEL).forEach(([id,lb])=>{if(x.l.includes(lb))(now[id]=now[id]||[]).push(x);}));
+  const any=Object.values(now).flat();if(any.length)now['team-lead']=any;
+  const rep=Object.values(RP_DATA).filter(r=>r.reply&&(r.replyAt||0)>recent);if(rep.length)now['update-notice']=rep.map(r=>({n:r.issue||'',t:r.clubName+' · '+r.area}));
+  return now;}
+function drawStaff(){const now=staffNow();let busy=0;
+  document.querySelectorAll('.aib .desk').forEach(b=>{const id=b.dataset.id,w=now[id];if(w)busy++;
+    b.classList.toggle('busy',!!w);const st=b.querySelector('.st');if(st){st.classList.toggle('on',!!w);st.textContent=w?'근무 중':'대기';}
+    let d=b.querySelector('.doing');if(!d){d=document.createElement('div');d.className='doing';b.appendChild(d);}
+    d.textContent=w?STAFF_DO[id]+' · '+w.slice(0,2).map(x=>(x.n?'#'+x.n+' ':'')+String(x.t||'').replace(/^\[문의\]\s*/,'').slice(0,28)).join(', '):'';});
+  const m=document.querySelector('.aib .meters .m.on b');if(m)m.textContent=busy;
+  const lv=$('aiLive');if(lv)lv.innerHTML=GH_ERR?`<span style="color:#f87171">● 실시간 연결 안 됨 (${esc(GH_ERR)})</span>`:GH_AT?`<span style="color:var(--b-on)">● 실시간</span> · ${new Date(GH_AT).toLocaleTimeString('ko-KR')} 확인 · 15초마다`:'연결 중…';}
+function rpDayGo(n){RP_DAY=n==null?new Date(new Date().toDateString()).getTime():n;RP_PAGE=1;RP_DATA={};drawReports();
+  if(RP_REF)RP_REF.off();RP_REF=db.ref('_reports').orderByChild('at').startAt(RP_DAY).endAt(RP_DAY+864e5-1);
+  RP_REF.on('value',snap=>{if(VIEW!=='ai'||!$('aiReports')){aiStop();return;}RP_DATA=snap.val()||{};drawReports();drawStaff();});}
+function rpDayStep(k){const d=new Date(RP_DAY);d.setDate(d.getDate()+k);rpDayGo(d.getTime());}
+function rpDayPick(v){if(!v)return;const [y,m,d]=v.split('-').map(Number);rpDayGo(new Date(y,m-1,d).getTime());}
+function rpPage(n){RP_PAGE=n;drawReports();const b=$('aiReports');if(b)b.scrollIntoView({behavior:'smooth',block:'start'});}
+async function rpDone(b,on){const id=b.dataset.id;
+  if(on&&!confirm('이 신고를 확인 완료로 처리할까요?\n완료하면 AI가 더 이상 이 신고를 따라가지 않아요. (모임 앱에는 "처리가 끝났어요"로 보여요)'))return;
+  try{await db.ref('_reports/'+id).update(on?{done:true,doneAt:Date.now(),open:false,status:'closed'}:{done:null,doneAt:null,open:true,status:'queued'});toast(on?'완료 처리했어요.':'완료를 취소했어요. 몇 분 안에 상태가 다시 맞춰져요.');}catch(e){toast('못 바꿨어요: '+(e.message||e));}}
+function drawReports(){const box=$('aiReports');if(!box)return;
+  const L=Object.entries(RP_DATA).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  const cnt=k=>L.filter(([,r])=>!r.done&&k.includes(r.status)).length,dd=new Date(RP_DAY),isToday=dd.toDateString()===new Date().toDateString();
+  const ymd=`${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}`;
+  const pages=Math.max(1,Math.ceil(L.length/RP_PER));if(RP_PAGE>pages)RP_PAGE=pages;
+  const P=L.slice((RP_PAGE-1)*RP_PER,RP_PAGE*RP_PER);
+  const bar=`<div class="rpday"><button class="small" onclick="rpDayStep(-1)" aria-label="전날">◀</button><b>${dd.getMonth()+1}월 ${dd.getDate()}일 (${'일월화수목금토'[dd.getDay()]})${isToday?' · 오늘':''}</b><button class="small" onclick="rpDayStep(1)" aria-label="다음날"${isToday?' disabled':''}>▶</button><input type="date" value="${ymd}" onchange="rpDayPick(this.value)" aria-label="날짜 고르기">${isToday?'':'<button class="small" onclick="rpDayGo()">오늘로</button>'}</div>`;
+  const pager=pages>1?`<div class="rppg">${Array.from({length:pages},(_,i)=>`<button class="small${i+1===RP_PAGE?' on':''}" onclick="rpPage(${i+1})">${i+1}페이지</button>`).join('')}</div>`:'';
+  box.innerHTML=bar+(!L.length?'<p>이날 들어온 신고가 없어요.</p>':`<div class="meters">${[['이날 접수',L.length],['AI 처리 중',cnt(['new','queued','triage','fixing','checking','working'])],['수정안 확인 대기',cnt(['review'])],['검증 부족',cnt(['unverified'])],['배포 대기',cnt(['merged'])],['확인 완료',L.filter(([,r])=>r.done).length]].map(([k,n])=>`<div class="m"><span>${k}</span><b>${n}</b></div>`).join('')}</div><ul class="rpl">${P.map(([id,r])=>{const st=r.done?RP_ST.done:(RP_ST[r.status]||[r.status||'?','#888']);const d=new Date(r.at||0);
+    return `<li class="${r.done?'done':''}"><div><b style="color:${st[1]}">● ${esc(st[0])}</b> · ${esc(r.clubName||r.club)} · ${esc(r.area||'')} · <span class="b-sub">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span>${r.done?`<button class="small rpdone" data-id="${esc(id)}" onclick="rpDone(this,false)">완료 취소</button>`:`<button class="small rpdone" data-id="${esc(id)}" onclick="rpDone(this,true)">✅ 확인 완료</button>`}<button class="small rpdone rpno" data-id="${esc(id)}" onclick="rpReopen(this)">↩ 해결 안 됨</button>${r.reopenCount?`<span class="rpcnt">🔁 재접수 ${r.reopenCount}회</span>`:''}</div>
+    <div class="rpt">${esc(String(r.text||'').slice(0,200))}</div>
+    ${(()=>{const T=Object.values(r.thread||{});if(r.reply&&!T.some(x=>x.who!=='admin'&&x.at===r.replyAt))T.push({who:r.replyBy||'ai',text:r.reply,at:r.replyAt||0});return T.sort((a,b)=>(a.at||0)-(b.at||0));})().map(t=>`<div class="rpa">${t.who==='admin'?'🙋 관리자 대답':t.who==='op'?'📬 운영자 답장':'📬 AI 답장'}: ${esc(t.text)}</div>`).join('')}
+    <div class="b-sub">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">AI 작업 기록 #${esc(r.issue)}</a>`:''}${r.prUrl?` · <a href="${esc(r.prUrl)}" target="_blank" rel="noopener"><b>수정안 #${esc(r.pr)} 보기</b></a>`:''}${r.fwdErr?` · <span style="color:var(--bad)">AI 연결 실패: ${esc(r.fwdErr)}</span>`:''} · <a href="#" data-id="${esc(id)}" onclick="rpPriv(this);return false">원문</a> · <a href="#" data-id="${esc(id)}" onclick="rpReply(this);return false">${r.reply?'답장 고치기':'답장 쓰기'}</a></div>${rpHist(r)}<div class="rpp" id="rpp_${esc(id)}"></div></li>`;}).join('')}</ul>${pager}`);}
+/* '해결 안 됨' 재접수 : 누르면 메모와 함께 다시 접수 → 서버(reportReopen)가 GitHub 이슈에 메모를 남기고
+   '문의' 라벨을 다시 붙여 AI 개발부(오류 접수 → 수정 → 점검)가 새 수정안을 만들어요. 결과(성공·실패)는 아래 이력에 그대로 보여요. */
+function rpHist(r){const H=Object.values(r.reopens||{}).sort((a,b)=>(a.at||0)-(b.at||0));if(!H.length)return'';
+  const f=t=>{const d=new Date(t||0);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+  return `<div class="rph"><b>🔁 재접수 이력 ${H.length}회</b>${H.map((h,i)=>{const res=h.err?`<span style="color:var(--bad)">❌ ${esc(h.err)}</span>`:h.ok?'<span style="color:var(--good)">✓ AI 개발부에 다시 보냄</span>':(Date.now()-(h.at||0)>120e3?'<span style="color:var(--bad)">⚠ 2분이 지나도 서버 응답이 없어요. 다시 눌러 주세요.</span>':'<span class="b-sub">AI 개발부에 보내는 중…</span>');
+    return `<div class="rpa">${i+1}회 · ${f(h.at)} · 그전 상태: ${esc((RP_ST[h.prevStatus]||[h.prevStatus||'?'])[0])}${(h.prevPrs||[]).length?` · 안 된 수정안 ${(h.prevPrs||[]).map(n=>'#'+esc(n)).join(', ')}`:''} · ${res}<br>📝 ${h.note?esc(h.note):'<span class="b-sub">(메모 없음)</span>'}</div>`;}).join('')}</div>`;}
+function rpReopen(b){const id=b.dataset.id,box=$('rpp_'+id);if(!box)return;
+  if(box.dataset.k==='re'&&box.innerHTML){box.innerHTML='';box.dataset.k='';return;}box.dataset.k='re';
+  box.innerHTML=`<div class="rpre"><b>↩ 해결 안 됨으로 다시 접수</b><textarea id="rpn_${esc(id)}" rows="3" maxlength="1000" placeholder="왜 안 됐는지 적어 주세요 (예: 수정 후에도 같은 화면에서 또 멈춰요). AI 직원이 이 메모를 보고 다시 고쳐요."></textarea><div><button class="small" data-id="${esc(id)}" onclick="rpReopenGo(this)">다시 접수하기</button> <button class="small" onclick="this.closest('.rpp').innerHTML=''">취소</button></div></div>`;
+  const t=$('rpn_'+id);if(t)t.focus();}
+async function rpReopenGo(b){const id=b.dataset.id,r=RP_DATA[id];if(!r){toast('신고를 찾지 못했어요. 새로고침 해 주세요.');return;}
+  const note=($('rpn_'+id).value||'').trim().slice(0,1000);
+  if(!note&&!confirm('메모 없이 다시 접수할까요?\n왜 안 됐는지 적어 주면 AI가 훨씬 잘 고쳐요.'))return;
+  const at=Date.now(),n=(r.reopenCount||0)+1;
+  const prevPrs=[...new Set([r.pr,...Object.values(r.reopens||{}).flatMap(h=>h.prevPrs||[])].filter(x=>Number.isInteger(x)))];
+  b.disabled=true;b.textContent='보내는 중…';
+  try{await db.ref('_reports/'+id).update({status:r.issue?'queued':'new',open:true,done:null,doneAt:null,pr:null,prUrl:null,reopenCount:n,reopenAt:at,reopenErr:null,
+      ['reopens/r'+at]:{at,n,note,prevStatus:r.done?'done':(r.status||''),prevPrs},reopenReq:{at,n,note,prevPrs}});
+    toast(n+'번째 재접수했어요. AI 개발부에 보내는 결과가 이력에 바로 보여요.');setTimeout(drawReports,125e3);}
+  catch(e){b.disabled=false;b.textContent='다시 접수하기';toast('재접수 못 했어요: '+(e.message||e));}}
+function rpReply(a){const id=a.dataset.id,box=$('rpp_'+id),r=RP_DATA[id]||{};if(!box)return;
+  box.innerHTML=`<textarea id="rpr_${esc(id)}" rows="3" style="width:100%;box-sizing:border-box;margin-top:6px">${esc(r.reply||'')}</textarea><button class="small" data-id="${esc(id)}" onclick="rpReplySave(this)">답장 보내기</button> <span class="b-sub">신고한 모임 관리자 앱의 📬 답장에 보여요</span>`;}
+async function rpReplySave(b){const id=b.dataset.id,t=($('rpr_'+id).value||'').trim();if(!t){toast('답장을 적어 주세요.');return;}
+  try{const at=Date.now();await db.ref('_reports/'+id).update({reply:t.slice(0,1500),replyAt:at,replyBy:'op',['thread/o'+at]:{who:'op',text:t.slice(0,1500),at}});toast('답장을 보냈어요.');}catch(e){toast('못 보냈어요: '+(e.message||e));}}
+async function rpPriv(a){const id=a.dataset.id,box=$('rpp_'+id);if(!box)return;if(box.innerHTML){box.innerHTML='';return;}
+  try{const p=(await db.ref('_reportsPriv/'+id).get()).val()||{};box.innerHTML=`<div class="rpt">${esc(p.text||'')}</div><div class="b-sub">연락처: ${esc(p.contact||'없음')}</div>`;}catch(e){box.textContent='못 읽었어요';}}
+async function loadGh(){const box=$('aiGh');if(!box)return;
+  let g={};try{g=(await db.ref('_cfg/github').get()).val()||{};}catch(e){}
+  box.innerHTML=`${g.token?`<b style="color:var(--good)">● 연결됨</b> (${esc(g.repo||'wnsgh7073jhnh-alt/ad-badminton-hosting')}, ${new Date(g.at||0).toLocaleString('ko-KR')} 저장)`:'<b style="color:var(--bad)">● 아직 연결 안 됨</b> → 신고는 저장되지만 AI 개발부에 전달되지 않아요.'}
+   <div style="display:flex;gap:8px;margin-top:8px"><input id="aiGhTok" type="password" autocomplete="off" placeholder="${g.token?'바꿀 때만 새 열쇠 붙여 넣기':'GitHub 열쇠(github_pat_…) 붙여 넣기'}"><button class="small" onclick="saveGh()">저장</button></div>
+   <div class="b-sub">열쇠는 서버 비공개 자리에만 저장돼요. 이 화면에도 다시 보이지 않아요.</div>`;}
+async function saveGh(){const t=($('aiGhTok').value||'').trim();
+  if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)){toast('GitHub 열쇠 모양이 아니에요. github_pat_로 시작하는 글자를 통째로 붙여 넣어 주세요.');return;}
+  try{await db.ref('_cfg/github').set({token:t,repo:'wnsgh7073jhnh-alt/ad-badminton-hosting',at:Date.now()});toast('저장했어요. 이제 새 신고가 AI 개발부로 바로 가요.');loadGh();}catch(e){toast('저장 못 했어요: '+(e.message||e));}}
+function aiInfo(id){const c=AI_BOARD.cards.find(x=>x.id===id),box=$('aiInfo');if(!c||!box)return;
+  document.querySelectorAll('.aib .desk').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
+  const cost=c.model==='haiku'?'가벼움':c.model==='sonnet'?'보통':c.model==='opus'?'무거움':'세션 모델';
+  box.innerHTML=`<h3>${esc(c.ko)} 직원 <span class="b-sub">(${esc(c.id)})</span></h3><div class="mdl">${esc(c.kind)} · ${esc(c.model)} · 사용량 ${cost}</div><p>${esc(c.desc)}</p><div class="b-sub">완료한 일 ${c.count}건${c.last?' · 최근: '+esc(c.last):''}</div>`;
+  box.classList.remove('hidden');box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+</script>
+</body>
+</html>
