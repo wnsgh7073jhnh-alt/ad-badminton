@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 링크 미리보기(카카오톡·문자 등): 미리보기 로봇은 스크립트를 안 읽어서 여기 고정으로 적어요 -->
+<meta name="description" content="우리 모임 맞춤 배드민턴 대진표·점수판 앱. 자동 대진, 실시간 점수 공유.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="민턴 앱">
+<meta property="og:title" content="민턴 앱 · 우리 모임 맞춤 배드민턴 대진표·점수판">
+<meta property="og:description" content="자동 대진, 실시간 점수 공유. 모임 색과 이름으로 꾸며 드려요.">
+<meta property="og:image" content="https://ad-badminton-cfc3b.web.app/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<title>민턴 GAME</title>
+<meta name="theme-color" content="#eef1f4">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-app-192.png">
+<!-- 홈 화면 추가 아이콘. 없으면 아이폰이 /apple-touch-icon.png(ADDICTION 로고)를 대신 써요 -->
+<link rel="apple-touch-icon" href="apple-touch-icon-app.png">
+<meta name="apple-mobile-web-app-title" content="민턴 GAME">
+<!-- 아이폰에서 이 화면을 홈 화면에 추가하면: 범위를 사이트 전체('/')로 해서, 팀(/yonex 등)에 들어가도 위에 주소 줄이 안 생겨요 (v195).
+     안드로이드에는 안 넣어요 (범위가 겹치면 모임 앱을 같이 설치할 수 없어서) -->
+<link rel="manifest" href="/manifest-start.json"><!-- v201: 갤럭시·아이폰 모두 이 화면에서 '민턴 GAME' 앱으로 설치 (범위 사이트 전체) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#eef1f4;color:#0f2236;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(48px,env(safe-area-inset-top)) 18px 32px;background:#eef1f4;letter-spacing:-.2px}
+.mark{width:84px;height:84px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;border:1px solid #e5e8eb}
+.mark svg{width:56px;height:56px}
+h1{color:#191f28;font-size:24px;font-weight:800;margin:18px 0 4px;letter-spacing:.5px;text-align:center}
+.lead{color:#6b7684;font-size:14px;margin:0 0 22px;text-align:center}
+.card{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:22px 20px}
+label{display:block;font-size:13px;font-weight:800;color:#6b7684;margin:0 0 6px}
+input{width:100%;font:inherit;font-size:18px;font-weight:700;padding:13px 14px;border:1px solid #d1d6db;border-radius:10px;background:#fff;color:#191f28;outline:none}
+#code{text-transform:lowercase}
+.pwrow{position:relative}.pwrow input{padding-right:64px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#4b5f77;font-size:13px;font-weight:800;padding:8px}
+input:focus{border-color:#1d3577;box-shadow:0 0 0 3px rgba(29,53,119,.15)}
+button{font:inherit;cursor:pointer}
+.go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:#1d3577;color:#fff;font-size:16px;font-weight:700}
+.go:disabled{opacity:.5}
+.msg{min-height:20px;margin:10px 0 0;font-size:13px;font-weight:700}
+.msg.err{color:#c0392b}.msg.ok{color:#1d7a3a}
+.hint{font-size:12px;color:#6a7d93;margin:12px 0 0;line-height:1.6}
+h2{font-size:14px;font-weight:700;color:#6b7684;margin:22px 0 8px}
+.teams{display:flex;flex-direction:column;gap:8px}
+.team{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:14px;background:#fff;text-align:left}
+.team img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:#e8eef6;flex:none}
+.team b{display:block;font-size:16px;color:#0f2236}.team small{font-size:12px;color:#6a7d93}
+.team .arr{margin-left:auto;color:#1d3577;font-weight:800}
+.team .x{margin-left:6px;border:0;background:none;color:#9aa9ba;font-size:18px;padding:4px 6px}
+.kk[hidden]{display:none}.kk{width:100%;max-width:400px;margin:0 0 14px;padding:14px;border:0;border-radius:12px;background:#FEE500;color:#191600;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;}
+.kkbox{width:100%;max-width:400px;margin:0 0 14px}.kkbox .card{margin-bottom:0}
+.tlink[hidden]{display:none}.tlink{display:block;margin:14px auto 0;border:0;background:none;color:#1d3577;font-size:14px;font-weight:800;text-decoration:underline;padding:6px}
+.nok{color:#6b7684;font-weight:600;font-size:13px}.kkme{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#0f2236}
+.foot{margin-top:22px;color:#8b95a1;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<noscript><div style="position:fixed;left:16px;right:16px;top:90px;z-index:9999;background:#fff;color:#111;border-radius:16px;padding:20px;font:16px/1.6 -apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)"><b style="font-size:18px">이 휴대폰 브라우저에서 JavaScript가 꺼져 있어요</b><br>그래서 화면이 다 나오지 않아요. 켜고 다시 열어 주세요.<br><br><b>아이폰</b>: 설정 → 앱 → Safari → 고급 → JavaScript 켜기<br><span style="font-size:13px;color:#666">(옛 iOS는 설정 → Safari → 고급)</span><br><b>갤럭시</b>: 삼성 인터넷/크롬 설정 → 사이트 설정 → JavaScript 허용</div></noscript>
+<script>
+/* v217: 화면 칸이 안 나오고 멈추면 빈 화면 대신 이유와 버튼 (옛 문법만 써서 다른 코드가 죽어도 동작) */
+(function(){var E=null;window.addEventListener('error',function(e){if(!E)E=String(e&&e.message||'')+(e&&e.lineno?' (줄 '+e.lineno+')':'');});
+var t0=Date.now(),iv=setInterval(function(){var ok=function(id){var x=document.getElementById(id);return x&&!x.hidden;};
+ if(ok('main')||ok('kk')||ok('noKakao')||ok('kkbox')){clearInterval(iv);var o=document.getElementById('bootFail');if(o)o.parentNode.removeChild(o);return;}
+ if(Date.now()-t0<(E?1500:8000)||!document.body)return;var o=document.getElementById('bootFail');if(!o){o=document.createElement('div');o.id='bootFail';document.body.appendChild(o);}
+ o.setAttribute('style','position:fixed;left:16px;right:16px;top:90px;z-index:9999;background:#fff;color:#111;border-radius:16px;padding:20px;font:15px/1.5 -apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)');
+ o.innerHTML='<b style="font-size:17px">화면을 불러오지 못했어요</b><div style="margin:8px 0;color:#444">'+(document.readyState==='loading'?'파일을 아직 다 받지 못했어요. 인터넷이 느리거나 끊겼을 수 있어요.':'화면을 여는 중 오류가 났어요.')+'</div>'+(E?'<div style="font-size:12px;color:#b00;word-break:break-all">오류: '+E.replace(/[<>&]/g,'')+'</div>':'')+'<div style="font-size:11px;color:#888;word-break:break-all;margin-top:6px">'+String(navigator.userAgent).replace(/[<>&]/g,'').slice(0,160)+'</div><button onclick="location.replace(\'/start.html?_v=\'+Date.now())" style="width:100%;padding:13px;margin-top:10px;border:0;border-radius:12px;background:#0b5394;color:#fff;font-size:16px;font-weight:700">다시 불러오기</button><div style="font-size:12px;color:#777;margin-top:10px">계속 나오면 이 화면을 캡처해서 보내 주세요.</div>';
+},500);})();
+</script>
+<div class="mark"><svg viewBox="0 0 64 64" fill="none" stroke="#1d3577" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="46" r="8" fill="#1d3577" stroke="none"/><path d="M26 40L14 12M38 40L50 12M32 38V8M29 39L22 10M35 39L42 10"/><path d="M15 16Q32 22 49 16M18 26Q32 31 46 26"/></svg></div>
+<h1>배드민턴 클럽</h1>
+<p class="lead" id="lead">팀 아이디와 팀 비밀번호로 우리 모임에 들어가요</p>
+<!-- 이 화면엔 설치 정보가 없어서, 여기서 '홈 화면에 추가'하면 갤럭시 크롬은 맨 위에 주소 줄이 붙은 앱이 돼요. 팀에 들어간 뒤 설치하게 안내 -->
+<p class="lead" id="instTip" hidden style="margin-top:-12px;font-size:13px;color:#b7791f">앱 설치는 팀에 들어간 뒤, 팀 화면에서 해 주세요</p>
+<!-- v201: 이제 이 화면에서도 앱으로 설치돼서 '팀 화면에서 설치' 안내는 안 보여요 -->
+<button class="kk" id="kk" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#191600" d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-1.1 4c-.1.3.3.6.6.4l4.7-3.1c.3 0 .6.1.9.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z"/></svg>카카오로 시작하기</button>
+<div class="kkbox" id="kkbox" hidden></div>
+<button type="button" id="noKakao" class="tlink nok" hidden>카카오 없이 팀 아이디로 들어가기</button>
+<div class="card" id="main" hidden>
+  <form id="kf" hidden>
+    <label for="kid" id="kidL">이름 <span style="font-weight:600;color:#8a9bb0">(운영진은 관리자 아이디)</span></label>
+    <input id="kid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="예) 김철수" enterkeyhint="next">
+    <label for="kpw" id="kpwL" style="margin-top:12px">휴대폰 번호</label>
+    <input id="kpw" type="tel" inputmode="tel" autocomplete="off" maxlength="64" placeholder="010-1234-5678" enterkeyhint="go">
+    <button class="go" id="kgo" type="submit">들어가기</button>
+    <p class="msg" id="kmsg"></p>
+    <button type="button" class="tlink" id="toTeam" style="margin-top:4px">팀 아이디로 들어가기</button>
+  </form>
+  <form id="f">
+    <label for="code">팀 아이디</label>
+    <input id="code" name="username" autocomplete="username" inputmode="latin" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" placeholder="예: myteam" enterkeyhint="next">
+    <label for="pw" style="margin-top:12px">팀 비밀번호</label>
+    <div class="pwrow"><input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="운영진에게 받은 비밀번호" enterkeyhint="go">
+    <button class="eye" id="eye" type="button" aria-label="비밀번호 보기">보기</button></div>
+    <button class="go" id="go" type="submit">들어가기</button>
+    <p class="msg" id="msg"></p>
+  </form>
+  <div id="recent"></div>
+  <p class="hint" id="thint">팀 아이디와 팀 비밀번호는 모임 운영진에게 물어보세요. 한 번 들어간 팀은 이 기기가 기억해서 다음부터 바로 열려요. 운영진이 팀 비밀번호를 바꾸면 한 번 다시 입력해요.</p>
+</div>
+<p class="foot">팀마다 명단·기록·설정이 따로 저장돼요</p>
+<script>
+const FB_DB='https://ad-badminton-cfc3b-default-rtdb.asia-southeast1.firebasedatabase.app';
+const BUILTIN={addiction:{n:'ADDICTION',l:'icon-192.png'},wave:{n:'TEAM WAVE',l:'icon-wave-192.png'},yonex:{n:'YONEX',l:'icon-yonex-192.png'}};
+const LASTKEY='bm-last-club',LISTKEY='bm-clubs',FAILKEY='bm-team-fail',PASSKEY='bm-team-pass:';
+const TEAM_API='https://asia-southeast1-ad-badminton-cfc3b.cloudfunctions.net/team';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+const getList=()=>{try{const a=JSON.parse(localStorage.getItem(LISTKEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.c):[];}catch(e){return [];}};
+function infoOf(c){const b=BUILTIN[c]||{};let s=null;try{s=JSON.parse(localStorage.getItem('club-settings-v1:'+c)||'null');}catch(e){}
+  const logo=s&&s.logo&&/^(data:image\/|https:\/\/|[a-z0-9-]+\.png$)/.test(s.logo)?s.logo:(b.l||'icon-192.png');
+  return {n:(s&&(s.fullName||s.name))||b.n||c.toUpperCase(),l:logo};}
+function cachedSet(c){try{return JSON.parse(localStorage.getItem('club-settings-v1:'+c)||'null');}catch(e){return null;}}
+// 팀 비밀번호가 있는 팀인데 이 기기가 아직 (또는 비밀번호가 바뀐 뒤) 통과하지 않았으면 비밀번호부터 물어요
+function needPw(c){const s=cachedSet(c);return !!(s&&s.teamPwVer&&localStorage.getItem(PASSKEY+c)!==String(s.teamPwVer));}
+function pick(c){if(needPw(c)){$('code').value=c;$('pw').value='';$('pw').focus();$('msg').className='msg';$('msg').textContent='팀 비밀번호를 입력해 주세요.';return;}go(c);}
+function go(c){try{localStorage.setItem(LASTKEY,c);const L=getList().filter(x=>x.c!==c);L.unshift({c,at:Date.now()});localStorage.setItem(LISTKEY,JSON.stringify(L.slice(0,8)));}catch(e){}
+  location.href='/'+c+'?c='+c;}
+function drop(c,quiet){try{localStorage.setItem(LISTKEY,JSON.stringify(getList().filter(x=>x.c!==c)));if(localStorage.getItem(LASTKEY)===c)localStorage.removeItem(LASTKEY);}catch(e){}if(!quiet)showRecent();}
+function showRecent(){const L=getList();
+  $('recent').innerHTML=L.length?`<h2>이 기기에서 쓴 팀</h2><div class="teams">${L.map(x=>{const i=infoOf(x.c);return `<div class="team" role="button" tabindex="0" onclick="pick('${x.c}')"><img src="${esc(i.l)}" alt=""><span><b>${esc(i.n)}</b><small>${esc(x.c)}</small></span><span class="arr">›</span><button class="x" type="button" title="목록에서 빼기" onclick="event.stopPropagation();drop('${x.c}')">✕</button></div>`;}).join('')}</div>`:'';}
+// 잘못된 팀 아이디를 여러 번 넣으면 잠시 기다리게 해요 (5번부터 30초, 그다음 1분, 2분 …)
+function failState(){try{return JSON.parse(localStorage.getItem(FAILKEY)||'{"n":0,"until":0}');}catch(e){return {n:0,until:0};}}
+function lockLeft(){return Math.max(0,Math.ceil((failState().until-Date.now())/1000));}
+function addFail(){const f=failState();f.n++;if(f.n>=5)f.until=Date.now()+Math.min(600,30*Math.pow(2,f.n-5))*1000;try{localStorage.setItem(FAILKEY,JSON.stringify(f));}catch(e){}}
+function tick(){const s=lockLeft();if(s>0){$('go').disabled=true;$('msg').className='msg err';$('msg').textContent=`잘못 입력한 횟수가 많아요. ${s}초 뒤에 다시 해 주세요.`;setTimeout(tick,1000);}else if($('go').disabled&&!busy){$('go').disabled=false;$('msg').textContent='';}}
+let busy=false;
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(busy||lockLeft())return tick();
+  const c=norm($('code').value),m=$('msg');
+  if(!c||c.length<2){m.className='msg err';m.textContent='팀 아이디를 입력해 주세요.';return;}
+  const pw=$('pw').value;
+  busy=true;$('go').disabled=true;m.className='msg';m.textContent='확인하는 중…';
+  let r=null;
+  try{const hd={'Content-Type':'application/json'};if(kakaoMe()){try{hd.Authorization='Bearer '+await anonToken();}catch(x){}}const res=await fetch(TEAM_API,{method:'POST',headers:hd,body:JSON.stringify({action:'login',club:c,pw}),cache:'no-store'});
+    r=await res.json().catch(()=>null);if(!r)throw new Error('bad');}
+  catch(err){busy=false;$('go').disabled=false;m.className='msg err';m.textContent='인터넷 연결을 확인해 주세요.';return;}
+  busy=false;
+  if(r.ok){try{localStorage.removeItem(FAILKEY);if(r.settings&&typeof r.settings==='object')localStorage.setItem('club-settings-v1:'+c,JSON.stringify(r.settings));
+      if(r.ver)localStorage.setItem(PASSKEY+c,String(r.ver));else localStorage.removeItem(PASSKEY+c);}catch(e){}
+    m.className='msg ok';m.textContent='들어가는 중…';go(c);return;}
+  $('go').disabled=false;m.className='msg err';
+  if(r.code==='NO_CLUB'){addFail();m.textContent='없는 팀 아이디예요. 다시 확인해 주세요.';tick();return;}
+  if(r.code==='LOCKED'&&r.wait){srvLock(r.wait);return;}
+  m.textContent=r.message||'팀 비밀번호가 맞지 않아요.';$('pw').select();
+});
+// 서버가 '잠시 기다리기'를 알려 주면 그 시간만큼 버튼을 잠가요
+function srvLock(sec){try{const f=failState();f.until=Date.now()+sec*1000;localStorage.setItem(FAILKEY,JSON.stringify(f));}catch(e){}tick();}
+$('eye').addEventListener('click',()=>{const p=$('pw'),show=p.type==='password';p.type=show?'text':'password';$('eye').textContent=show?'숨기기':'보기';});
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('pw').value){e.preventDefault();$('pw').focus();}});
+// 앱이 '팀 비밀번호를 다시 넣어 주세요'로 보냈을 때 (start.html?c=팀아이디)
+const preC=norm(new URLSearchParams(location.search).get('c'));
+if(preC){$('code').value=preC;const s0=cachedSet(preC);if(s0&&s0.teamPwVer){$('msg').className='msg';$('msg').textContent=(s0.fullName||s0.name||preC.toUpperCase())+' 팀 비밀번호를 입력해 주세요.';}}
+tick();
+/* ---------- 카카오로 시작하기 ----------
+   카카오 로그인 → 서버(kakao 함수)가 확인 → 이 카카오 계정에 연결된 모임 목록. 고르면 그 모임으로 바로 들어가요.
+   처음엔 연결된 모임이 없어요: 팀 아이디·비밀번호로 들어가서 이름+번호로 한 번 로그인하면 연결돼요. (카카오 로그인을 켠 모임만) */
+const FB_KEY='AIzaSyAR4u4Uj0Ex8XTXOKSdgmCW58fgP0d2E2A',AUTHKEY='bm-auth-v1';
+const KAKAO_API='https://asia-southeast1-ad-badminton-cfc3b.cloudfunctions.net/kakao';
+const KP={addiction:'badminton-',wave:'wave-badminton-',yonex:'yonex-badminton-'};const kpOf=c=>KP[c]||('club-'+c+'-');
+async function anonToken(){
+  let a=null;try{a=JSON.parse(localStorage.getItem(AUTHKEY)||'null');}catch(e){}
+  if(a&&a.t&&a.e>Date.now()+120000)return a.t;
+  const save=x=>{try{localStorage.setItem(AUTHKEY,JSON.stringify(x));}catch(e){}return x.t;};
+  if(a&&a.r){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.r)});
+    if(r.ok){const j=await r.json();return save({t:j.id_token,r:j.refresh_token,e:Date.now()+(+j.expires_in||3600)*1000,u:j.user_id});}
+    if(!(r.status>=400&&r.status<500))throw new Error('net');}
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+  if(!r.ok)throw new Error('auth');const j=await r.json();return save({t:j.idToken,r:j.refreshToken,e:Date.now()+(+j.expiresIn||3600)*1000,u:j.localId});
+}
+function kakaoStart(club){
+  const b=new Uint8Array(18);crypto.getRandomValues(b);const st=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+  try{sessionStorage.setItem('bm-kakao-state',st);if(club)sessionStorage.setItem('bm-kakao-club',club);else sessionStorage.removeItem('bm-kakao-club');}catch(e){}
+  location.href=KAKAO_API+'?a=start&s='+st;
+}
+$('kk').addEventListener('click',()=>kakaoStart(''));
+const kOn=c=>{if(c==='wave')return true;const st=cachedSet(c);return c!=='addiction'&&!(st&&st.plan==='test');}; // 카카오 = 기본 기능 (ADDICTION·테스트 요금제만 꺼짐). v218: WAVE는 테스트 요금제여도 YONEX처럼 켜짐
+/* ---------- 첫 화면 순서 ----------
+   1) 카카오 로그인 버튼만 2) 카카오 로그인 뒤 팀 아이디·팀 비밀번호 창 3) 그 팀으로 입장
+   4) 카카오 계정마다 들어갔던 팀을 서버에 기억 → 다음 카카오 로그인 때 '내 팀' 목록 (기기가 아니라 카카오 계정 기준)
+   앱이 팀 비밀번호를 다시 물으러 보낸 주소(?c=팀)는 예전 화면 그대로 (카카오 없이도 들어갈 수 있게) */
+const OLD_CLUBS=['addiction']; // v218: WAVE도 YONEX처럼 카카오 첫 화면
+const kakaoMe=()=>{try{return JSON.parse(localStorage.getItem('bm-kakao')||'null');}catch(e){return null;}};
+function kkShow(html){const b=$('kkbox');b.hidden=false;b.innerHTML=`<div class="card">${html}</div>`;}
+function modeKakaoFirst(){$('kk').hidden=false;$('main').hidden=true;$('kkbox').hidden=true;$('noKakao').hidden=false;$('lead').textContent='카카오로 로그인하고 우리 모임에 들어가요';}
+function modeOld(){$('kk').hidden=true;$('main').hidden=false;$('noKakao').hidden=true;$('lead').textContent='팀 아이디와 팀 비밀번호로 우리 모임에 들어가요';showRecent();}
+$('noKakao').onclick=()=>{modeOld();$('code').focus();};
+function modeTeam(j){const k=kakaoMe()||{};$('kk').hidden=true;$('noKakao').hidden=true;$('main').hidden=false;$('thint').hidden=true;$('kf').hidden=!!preC;$('f').hidden=!preC;
+  $('lead').textContent='회원은 이름과 휴대폰 번호, 운영진은 관리자 아이디로 들어가요';
+  kkShow(`<div class="kkme"><span><b>${esc(k.nick||'카카오')}</b> 님, 카카오 로그인이 됐어요.</span><button type="button" class="tlink" style="margin:0" onclick="kakaoOut()">로그아웃</button></div>`);
+  if(j)showMine(j);else{$('recent').innerHTML='<h2>내 팀</h2><p class="hint" style="margin:0">불러오는 중…</p>';loadMine();}}
+// 카카오 계정의 '내 팀' 목록
+let MINE={clubs:[],teams:[]};
+function showMine(j){MINE={clubs:j.clubs||[],teams:j.teams||[]};const seen={},rows=[];
+  MINE.clubs.forEach((x,i)=>{seen[x.c]=1;rows.push({c:x.c,name:x.name,sub:x.r==='a'?'운영진':(x.n||'회원'),on:`kkEnter(${i})`});});
+  MINE.teams.forEach((t,i)=>{if(seen[t.c])return;seen[t.c]=1;rows.push({c:t.c,name:t.name,sub:t.ok?t.c:'팀 비밀번호가 바뀌었어요',on:`mineGo(${i})`});});
+  $('recent').innerHTML=`<h2>내 팀</h2>`+(rows.length?`<div class="teams">${rows.map(r=>{const inf=infoOf(r.c);return `<div class="team" role="button" tabindex="0" onclick="${r.on}"><img src="${esc(inf.l)}" alt=""><span><b>${esc(r.name||inf.n)}</b><small>${esc(r.sub)}</small></span><span class="arr">›</span><button class="x" type="button" aria-label="목록에서 지우기" onclick="event.stopPropagation();forget('${esc(r.c)}')">×</button></div>`;}).join('')}</div>`:'<p class="hint" style="margin:0">아직 없어요. 위에서 팀 아이디로 한 번 들어가면 이 카카오 계정에 기억돼서 다음부터 여기서 바로 들어가요.</p>');}
+async function kcall(body){const t=await anonToken();const r=await fetch(KAKAO_API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok||!j||!j.ok){const e=new Error((j&&j.message)||'오류');e.code=j&&j.code;throw e;}return j;}
+async function loadMine(){try{const j=await kcall({a:'me'});if(j.nick){try{localStorage.setItem('bm-kakao',JSON.stringify({nick:j.nick,at:Date.now()}));}catch(e){}}showMine(j);}
+  catch(e){if(e.code==='NO_KAKAO'){try{localStorage.removeItem('bm-kakao');}catch(x){}$('recent').innerHTML='';$('kkbox').hidden=true;modeKakaoFirst();return;}
+    $('recent').innerHTML='<h2>내 팀</h2><p class="hint" style="margin:0">목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>';}}
+async function forget(c){if(!confirm('내 팀 목록에서 지울까요?'))return;try{showMine(await kcall({a:'forget',club:c}));}catch(e){alert(e.message);}drop(c,1);}
+function mineGo(i){const t=MINE.teams[i];if(!t)return;
+  try{if(t.settings)localStorage.setItem('club-settings-v1:'+t.c,JSON.stringify(t.settings));}catch(e){}
+  if(!t.ok){$('kf').hidden=true;$('f').hidden=false;$('code').value=t.c;$('pw').value='';$('pw').focus();$('msg').className='msg';$('msg').textContent='팀 비밀번호가 바뀌었어요. 다시 입력해 주세요.';return;}
+  try{if(t.ver)localStorage.setItem(PASSKEY+t.c,String(t.ver));}catch(e){}go(t.c);}
+async function kakaoOut(){if(!confirm('카카오 로그아웃할까요?'))return;try{await kcall({a:'logout'});}catch(e){}try{localStorage.removeItem('bm-kakao');}catch(e){}location.replace('/start.html');}
+// 카카오 뒤 한 칸 로그인: 관리자 아이디면 비밀번호, 아니면 휴대폰 번호
+const ADMIN_IDS=new Set();
+function kfField(){const v=$('kid').value.trim().toUpperCase(),a=v&&ADMIN_IDS.has(v),p=$('kpw'),t=a?'password':'tel';if(p.type!==t){p.type=t;p.value='';}
+  p.inputMode=a?'text':'tel';p.placeholder=a?'관리자 비밀번호':'010-1234-5678';$('kpwL').textContent=a?'비밀번호':'휴대폰 번호';}
+$('kid').addEventListener('input',kfField);
+$('kid').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('kpw').value){e.preventDefault();$('kpw').focus();}});
+$('toTeam').onclick=()=>{$('kf').hidden=true;$('f').hidden=false;$('code').focus();};
+// 관리자 아이디 목록(공개 설정)으로 칸 모양만 바꿔요. 확인은 서버가 해요
+(async()=>{try{const r=await fetch(FB_DB+'/clubs.json?shallow=true');const k=r.ok?Object.keys(await r.json()||{}):[];
+  for(const c of k.concat(Object.keys(BUILTIN))){try{const s=await fetch(FB_DB+'/clubs/'+c+'/settings/adminId.json').then(r=>r.ok?r.json():null);if(s)ADMIN_IDS.add(String(s).toUpperCase());}catch(e){}}}catch(e){}
+  ['YONEX','ADDICTION','TEAMWAVE'].forEach(x=>ADMIN_IDS.add(x));kfField();})();
+let kbusy=false;
+$('kf').addEventListener('submit',async e=>{e.preventDefault();if(kbusy)return;const m=$('kmsg'),id=$('kid').value.trim(),pw=$('kpw').value.trim();
+  if(!id||!pw){m.className='msg err';m.textContent='두 칸을 모두 넣어 주세요.';return;}
+  kbusy=true;$('kgo').disabled=true;m.className='msg';m.textContent='찾는 중…';
+  try{const j=await kcall({a:'find',id,pw});const L=j.clubs||[];MINE.clubs=L.concat(MINE.clubs.filter(x=>!L.some(y=>y.c===x.c)));
+    if(L.length===1&&L[0].r==='a'){m.className='msg ok';m.textContent='운영진으로 들어가는 중…';kkEnter(0);return;}
+    m.className='msg ok';m.textContent=L[0]&&L[0].r==='a'?'들어갈 모임을 골라 주세요.':(L[0].n||id)+' 님이 가입된 모임이에요. 골라 주세요.';
+    $('recent').innerHTML=`<h2>가입된 모임</h2><div class="teams">${L.map((x,i)=>{const inf=infoOf(x.c);return `<div class="team" role="button" tabindex="0" onclick="kkEnter(${i})"><img src="${esc(inf.l)}" alt=""><span><b>${esc(x.name||inf.n)}</b><small>${x.r==='a'?'운영진':esc(x.n||'회원')}</small></span><span class="arr">›</span></div>`;}).join('')}</div>`;}
+  catch(err){if(err.code==='NO_KAKAO'){try{localStorage.removeItem('bm-kakao');}catch(x){}location.replace('/start.html');return;}m.className='msg err';m.textContent=err.message||'인터넷 연결을 확인해 주세요.';}
+  finally{kbusy=false;$('kgo').disabled=false;}});
+// 고른 모임으로 들어가기: 그 모임 기기 저장값(회원 이름·관리자 로그인·팀 비밀번호 통과)을 맞춰 두고 이동
+function kkEnter(i){const x=(MINE.clubs||[])[i];if(!x)return;const c=x.c,kp=kpOf(c);
+  try{if(x.settings)localStorage.setItem('club-settings-v1:'+c,JSON.stringify(x.settings));
+    if(x.teamPwVer)localStorage.setItem(PASSKEY+c,String(x.teamPwVer));
+    if(x.n)localStorage.setItem(kp+'me-v1',JSON.stringify({n:x.n,at:Date.now()}));
+    if(x.r==='a')localStorage.setItem(kp+'adminsess-v1',Date.now()+'|'+(x.adminRev||0));}catch(e){}
+  go(c);}
+async function kakaoBack(q){
+  const code=q.get('code'),st=q.get('state');let want='',ok=false;
+  try{ok=!!st&&sessionStorage.getItem('bm-kakao-state')===st;want=sessionStorage.getItem('bm-kakao-club')||'';sessionStorage.removeItem('bm-kakao-state');}catch(e){}
+  history.replaceState(null,'','/start.html');
+  $('kk').hidden=true;$('noKakao').hidden=true;$('main').hidden=true;
+  if(!ok){kkShow('<p class="msg err">카카오 로그인을 다시 해 주세요. (확인 값이 맞지 않아요)</p><button class="go" type="button" onclick="kakaoStart(\'\')">카카오로 다시 시도</button>');return;}
+  kkShow('<p class="msg">카카오 계정을 확인하는 중…</p>');
+  let j=null;
+  try{j=await kcall({a:'login',code,club:want,clubs:getList().map(x=>x.c)});}
+  catch(e){kkShow(`<p class="msg err">${esc(e.message||'인터넷 연결을 확인해 주세요.')}</p><button class="go" type="button" onclick="kakaoStart('${esc(want)}')">카카오로 다시 시도</button>`);return;}
+  try{localStorage.setItem('bm-kakao',JSON.stringify({nick:j.nick||'',at:Date.now()}));}catch(e){}
+  try{for(const [c,v] of Object.entries(j.pass||{})){if(v&&v.settings)localStorage.setItem('club-settings-v1:'+c,JSON.stringify(v.settings));if(v&&v.ver)localStorage.setItem(PASSKEY+c,String(v.ver));}}catch(e){}
+  MINE={clubs:j.clubs||[],teams:j.teams||[]};
+  // 앱의 '카카오로 로그인'에서 온 경우(그 모임이 정해져 있음): 연결돼 있으면 바로, 아니면 그 모임에서 이름+번호/관리자 아이디로 한 번 확인
+  if(want){const w=MINE.clubs.findIndex(x=>x.c===want);if(w>=0){kkEnter(w);return;}kkShow(`<p class="msg ok">카카오 로그인이 됐어요. 들어가는 중…</p>`);go(want);return;}
+  modeTeam(j);
+}
+{const q=new URLSearchParams(location.search);
+  if(q.get('code'))kakaoBack(q);
+  else if(q.get('error')){history.replaceState(null,'','/start.html');if(kakaoMe())modeTeam();else{modeKakaoFirst();kkShow('<p class="msg err">카카오 로그인을 취소했어요.</p>');}}
+  else if(q.get('kakao')==='1')kakaoStart(norm(q.get('c')));
+  else if(kakaoMe())modeTeam();
+  else if(preC)modeOld();
+  // ADDICTION을 쓴 기기는 예전 첫 화면 그대로 (v218부터 WAVE는 YONEX와 같음). YONEX도 쓴 기기면 위에 카카오 버튼만 더해요
+  else if(getList().some(x=>OLD_CLUBS.includes(x.c))){modeOld();if(getList().some(x=>kOn(x.c)))$('kk').hidden=false;}
+  else{modeKakaoFirst();quietKakao();}}
+// 이 기기 표시(bm-kakao)는 없어도 서버에 카카오 연결이 남아 있으면 카카오를 다시 묻지 않고 바로 '내 팀'으로 ('카카오 인증 한 번만')
+async function quietKakao(){let a=null;try{a=JSON.parse(localStorage.getItem(AUTHKEY)||'null');}catch(e){}if(!a||!a.r)return;
+  try{const j=await kcall({a:'me'});if(!$('kk').hidden&&$('kkbox').hidden){try{localStorage.setItem('bm-kakao',JSON.stringify({nick:j.nick||'',at:Date.now()}));}catch(e){}modeTeam(j);}}catch(e){}}
+setTimeout(()=>{if(preC)$('pw').focus();else if(!getList().length)$('code').focus();},300);
+</script>
+<script>/* v201: 이 화면에서 바로 앱 설치하는 기기도 오프라인·업데이트가 모임 화면과 똑같게 */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(function(){});});</script>
+</body>
+</html>
