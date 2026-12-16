@@ -1231,7 +1231,7 @@ function courtSelect(id,val){
   return `<select class="wide" id="${id}">${o}</select>`;
 }
 function modeSelect(id,val){
-  return `<select class="wide" id="${id}"><option value="level"${val==='level'?' selected':''}>실력별 코트 (비슷한 급수끼리)</option><option value="mix"${val==='mix'?' selected':''}>골고루 섞기 (팀 실력 합만 맞춤)</option></select>`;
+  return `<select class="wide" id="${id}"><option value="level"${val==='level'?' selected':''}>실력별 코트 (비슷한 급수끼리)</option><option value="mix"${val==='mix'?' selected':''}>무작위 (팀 실력 합만 맞춤)</option></select>`;
 }
 function offsetSelect(id,val){
   return `<select class="wide" id="${id}">${[0,1,2].map(v=>`<option value="${v}"${Number(val)===v?' selected':''}>${v?`여성 ${v}단계 낮게`:'남녀 동일'}</option>`).join('')}</select>`;
@@ -2090,7 +2090,7 @@ function renderSetup(){
   </div>
   <div${S.play==='free'?' hidden':''}>
   <label>팀 배정 방식</label>${modeSelect('mode',S.mode).replace('<select','<select onchange="setupSettingsChanged()"')}
-  <div class="input-hint">실력별 코트: 비슷한 급수끼리 같은 코트에서 치고, 두 팀 실력 합도 맞춰요. 골고루 섞기: 고수와 초심이 한 팀이 되도록 섞되 두 팀 실력 합은 맞춰요. 두 방식 모두 같은 파트너가 반복되지 않게 돌려요.</div>
+  <div class="input-hint">실력별 코트: 비슷한 급수끼리 같은 코트에서 치고, 두 팀 실력 합도 맞춰요. 무작위: 고수와 초심이 한 팀이 되도록 섞되 두 팀 실력 합은 맞춰요. 두 방식 모두 같은 파트너가 반복되지 않게 돌려요.</div>
   <label>벌금 면제 등수 (쉼표로 구분, 범위는 2-4처럼 입력 · 비우면 면제 없음)</label>
   <input id="exempt" type="text" inputmode="text" placeholder="예) 1, 3 또는 1-2, 5" value="${esc(S.exempt.join(', '))}" onchange="const v=parseRanks(this.value);if(v){S.exempt=v;save();}">
   <div class="row">
