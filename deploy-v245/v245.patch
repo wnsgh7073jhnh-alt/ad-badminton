@@ -1,0 +1,196 @@
+--- a/admin.html
++++ b/admin.html
+@@ -304,7 +304,7 @@
+   ['freePlay','자율 게임 모드',true],
+   ['posts','공지사항 게시판 (관리자 공지를 회원 모두가 봐요)',true],
+   ['roles','역할 배지 (회장·총무 등)',true],
+-  ['fines','벌금·순위 벌칙',true],
++  ['fines','순위벌칙 (순위에 따라 벌금을 자동 계산)',true],
+   ['swap','자리 바꾸기 요청',true],
+   ['memberLogin','회원 로그인 (이름+번호)',true],
+   ['arriveApprove','도착은 관리자 확인 후 인정 + 도착 시각·지각 표시',true],
+@@ -324,15 +324,19 @@
+ // 요금제: 단계마다 켜지는 기능 (앱 index.html의 PLAN_FEATS·PLAN_LIMIT와 똑같아야 해요)
+ // v244 (2026-12-19 준호님): 공지사항 게시판·점수판·휴대폰 알림(무료·스탠다드는 공지사항 새 글만)을 무료로
+ const PLAN_FEATS={free:['femaleAdj','memberLogin','swap','attendTools','posts','scoreboard','push']};
+-PLAN_FEATS.standard=[...PLAN_FEATS.free,'checkin','paid','dayPaid','freePlay','deuce','roles','mvp'];
+-PLAN_FEATS.pro=[...PLAN_FEATS.standard,'fines','arriveApprove','teamMode','flowPlay','raffle','home'];
++PLAN_FEATS.standard=[...PLAN_FEATS.free,'checkin','arriveApprove','paid','dayPaid','freePlay','roles','mvp','fines']; // v245: 지각·순위벌칙도 스탠다드. 듀스는 준호님 지시로 요금제에서 뺌(코드는 남겨 둠)
++PLAN_FEATS.pro=[...PLAN_FEATS.standard,'teamMode','flowPlay','raffle','home'];
+ // v244: 스위치 없이 늘 켜진 기본 기능 (회원 로그인·자리 바꾸기·참석자 명단 도구·여성 급수 한 단계 보정). 화면에 스위치를 안 보여 줘요.
+ // 테스트 요금제(ADDICTION·WAVE)는 예전에 켜 둔 값을 그대로 둬요. 앱 index.html ALWAYS_ON · functions/plans.js ALWAYS_ON과 같아요
+ const ALWAYS_ON=['memberLogin','swap','attendTools','femaleAdj'];
+ const storedPlan=code=>{const s=(CLUBS[code]||{}).settings;return s&&s.plan||(BUILTIN[code]&&BUILTIN[code].plan)||'';};
+ // 저장할 때 이 기능 값: 기본 기능은 화면에 스위치가 없어서 지금 값(테스트 모임) 또는 켜짐
+-const ftVal=k=>ALWAYS_ON.includes(k)?featOn(CUR,k):$('ft_'+k).checked;
+-PLAN_FEATS.test=PLAN_FEATS.pro;
++// v245 (2026-12-19 준호님): 합친 옵션. '도착 + 지각 체크' 스위치가 arriveApprove도, '월 회비 + 참석비 입금' 스위치가 dayPaid도 같이 켜고 꺼요.
++// 테스트 모임(ADDICTION·WAVE)은 예전처럼 따로. 앱 index.html LINKED · functions/plans.js LINKED와 같아요
++const LINKED={arriveApprove:'checkin',dayPaid:'paid'};
++const merged=code=>storedPlan(code)!=='test';
++const ftVal=k=>LINKED[k]&&merged(CUR)?ftVal(LINKED[k]):ALWAYS_ON.includes(k)||!$('ft_'+k)?featOn(CUR,k):$('ft_'+k).checked; // v245: 스위치가 안 보이는 기능(듀스 등)은 지금 값 그대로
++PLAN_FEATS.test=[...PLAN_FEATS.pro,'deuce']; // v245: 듀스는 테스트 모임만
+ const PLAN_LIMIT={free:{courts:2,attend:16,members:20},standard:{courts:6,attend:40,members:30},pro:{courts:Infinity,attend:Infinity,members:Infinity},test:{courts:Infinity,attend:Infinity,members:Infinity}};
+ // 월 요금 (인원과 상관없이 한 가격): [몇 명까지, 금액]. 결제 서버 functions/plans.js 와 같아야 해요
+ // 부가세 포함 가격 (2026-12-16 준호님 결정). 앱 index.html · functions/plans.js 와 같아야 해요
+@@ -367,7 +371,7 @@
+   return PAY_SPLIT(code)?`월 회비 ${yn(on('paid'))} · 그날 참석비 ${yn(on('dayPaid'))}`:`입금 한 묶음 (예전 방식) ${yn(on('paid'))}`;}
+ const FEAT_DEFAULT_OFF={dayPaid:['yonex'],arriveApprove:['wave'],teamMode:[],flowPlay:[],attendTools:[],raffle:['wave'],home:['wave'],deuce:['addiction'],mvp:[],push:[]};
+ // 이 모임에서 기능이 지금 켜져 있는지 (서버 값 → 없으면 기본값)
+-function featOn(code,k){if(k==='kakao')return code==='wave'||!KAKAO_OFF.includes(code)&&planOf(code).p!=='test';if(ALWAYS_ON.includes(k)&&storedPlan(code)!=='test')return true;const c=CLUBS[code]||{},s=c.settings||{},feats=s.features||{};
++function featOn(code,k){if(k==='kakao')return code==='wave'||!KAKAO_OFF.includes(code)&&planOf(code).p!=='test';if(ALWAYS_ON.includes(k)&&storedPlan(code)!=='test')return true;if(LINKED[k]&&merged(code))return featOn(code,LINKED[k]);const c=CLUBS[code]||{},s=c.settings||{},feats=s.features||{};
+   return feats[k]!==undefined?!!feats[k]:FEAT_DEFAULT_ON[k]?!FEAT_DEFAULT_ON[k].includes(code):k==='femaleAdj'?s.femaleOffset!==0:FEAT_DEFAULT_OFF[k]?FEAT_DEFAULT_OFF[k].includes(code):(BUILTIN[code]||!c.settings?true:false);}
+ // 이 모임의 요금제. 아직 안 골랐으면 켜진 기능으로 판단 (앱과 같은 규칙: 프로 기능이 하나라도 켜져 있으면 프로)
+ function planOf(code){const s=(CLUBS[code]||{}).settings;
+@@ -631,19 +635,21 @@
+   const fl=k=>FEATURES.find(f=>f[0]===k);
+   // 결제한 요금제 밖 기능은 앱에서 작동하지 않아요 → 스위치도 못 켜게 막아요. 요금제 안 기능은 끌 수 있어요
+   const box=(k)=>{let f=fl(k);if(!f)return '';
++    if(merged(code)&&k==='checkin')f=['checkin','도착 + 지각 체크 (회원이 "도착했어요"를 누르면 관리자가 확인 · 모임 시작 시각보다 늦으면 지각 표시)',true]; // v245
++    if(merged(code)&&k==='paid')f=['paid','월 회비 + 참석비 입금 (달마다 내는 회비 + 운동 날 참석비, 회원이 표시하고 관리자가 확인)',true]; // v245
+     if(!PAY_SPLIT(code)&&k==='paid')f=['paid','회비 입금 확인 (이 모임은 예전 방식: 입금 한 묶음)',true];
+     if(!PAY_SPLIT(code)&&k==='dayPaid')f=['dayPaid','그날 참석비 입금 (이 모임은 아직 예전 방식이라 켜도 앱에 안 나와요)',true];const on=featOn(code,k),t=featTier(k),out=PLAN_FEATS[cur]&&!PLAN_FEATS[cur].includes(k);
+     const m=/^(.*?)\s*\((.*)\)\s*$/.exec(f[1])||/^(.*?)(?::| \+ )\s*(.*)$/.exec(f[1]),nm=m?m[1]:f[1],dt=m?m[2]:'';
+     return `<label class="ft${out?' out':''}"><span class="ft-t"><b>${esc(nm)}${f[2]?'':' <em>준비 중</em>'}</b>${dt?`<small>${esc(dt)}</small>`:''}${out?'<small class="ft-lock">요금제 밖이라 켤 수 없어요</small>':''}</span><input type="checkbox" id="ft_${k}" onchange="saveFeat('${k}',this)"${on&&!out?' checked':''}${out?' disabled':''}></label>`;};
+-  const grp=(t,title,desc)=>{const ks=FEATURES.map(f=>f[0]).filter(k=>featTier(k)===t&&!ALWAYS_ON.includes(k)); // v244: 기본 기능은 스위치 없음
++  const grp=(t,title,desc)=>{const ks=FEATURES.map(f=>f[0]).filter(k=>featTier(k)===t&&!ALWAYS_ON.includes(k)&&!(LINKED[k]&&merged(code))&&!(k==='deuce'&&merged(code))); // v245: 합친 옵션은 스위치 하나. v244: 기본 기능은 스위치 없음
+     return `<div class="fgroup"><h3><span class="ptag ${t}">${PLAN_NAME[t]}</span> ${title}</h3><p class="sub" style="margin:0">${desc}</p><div class="feats">${ks.map(box).join('')}</div></div>`;};
+   return `<h2>요금제 · 기능</h2>
+    <p class="sub">요금제를 누르면 그 단계의 기능이 한 번에 켜지고, 위 단계 기능은 꺼져요. 그다음 아래에서 요금제에 든 기능을 하나씩 끌 수 있어요. 요금제 밖 기능은 결제한 요금제가 아니라서 켤 수 없어요 (앱에서도 작동하지 않아요).${pl.auto?` <b>이 모임은 아직 요금제를 고르지 않아서, 켜진 기능을 보고 '${PLAN_NAME[cur]}'로 판단하고 있어요.</b>`:''}</p>
+    <div class="memline">${MEMN[code]==null?(code in MEMN?'고정 멤버 수를 불러오지 못했어요.':'고정 멤버 수 확인 중…'):`이 모임 고정 멤버 <b>${MEMN[code]}명</b> · 지금 요금제(${PLAN_NAME[cur]}) 금액 <b>월 ${won(priceFor(cur,MEMN[code]))}</b> (${VAT_TXT})${isFinite(PLAN_LIMIT[cur].members)&&MEMN[code]>PLAN_LIMIT[cur].members?` · <span style="color:var(--bad)">${PLAN_NAME[cur]} 고정 멤버 한도(${PLAN_LIMIT[cur].members}명)를 넘었어요</span>`:''}`}<span class="sub"> (모임 관리자 기기가 서버에 올린 명단 기준)</span></div>
+    <div class="plans">${PLANS.map(([k,n])=>{const L=PLAN_LIMIT[k],mn=MEMN[code];return `<button type="button" class="plan${k===cur?' on':''}" onclick="setPlan('${k}')"><b>${n}</b>${k===cur?' <span class="ptag '+k+'">'+(pl.auto?'지금 (자동 판단)':'지금 요금제')+'</span>':''}<div class="price">${priceLines(k).join('<br>')}</div><ul><li>코트 ${limTxt(L.courts)}${isFinite(L.courts)?'면':''}</li><li>오늘 참석자 ${limTxt(L.attend)}${isFinite(L.attend)?'명':''}</li><li>고정 멤버 ${limTxt(L.members)}${isFinite(L.members)?'명':''}</li></ul></button>`;}).join('')}</div>
+    ${grp('free','모든 요금제 (기본)',`자동 추첨·점수·순위·게스트·백업, 회원 로그인·자리 바꾸기·참석자 명단 도구·여성 급수 한 단계 낮게 계산은 스위치 없이 늘 켜져 있어요${storedPlan(code)==='test'?' (테스트 모임은 예전에 켜 둔 값 그대로)':''}. 아래 기능은 무료부터 켜고 끌 수 있어요.`)}
+-   ${grp('standard','스탠다드부터','정기 모임 운영 기능 (도착 체크·월 회비·그날 참석비 입금·자율 게임 등)')}
+-   ${grp('pro','프로 전용','이벤트·대규모 운영·홈 게시판·휴대폰 알림 전부(안내·투표·경기 차례)')}
++   ${grp('standard','스탠다드부터','정기 모임 운영 기능 (도착 + 지각 체크·월 회비 + 참석비 입금·자율 게임·순위벌칙 등)')}${merged(code)?'':`<p class="sub" style="margin:4px 0 0">자율 게임 듀스는 요금제에서 뺐고 테스트 모임만 예전 값 그대로 써요.</p>`}
++   ${grp('pro','프로 전용','이벤트·대규모 운영·홈 게시판·휴대폰 알림 전부(안내·투표·경기 차례·시작 1시간 전)')}
+    <div class="msg" id="featMsg"></div>`;
+ }
+ async function setPlan(p){
+--- a/functions/clubs.js
++++ b/functions/clubs.js
+@@ -15,7 +15,7 @@
+   return { room: 'club-' + code, salt: 'club-' + code, adminId: 'ADDICTION', defaultPw: '1234', features: ADD_FEATS };
+ }
+ const PLAN_LIMIT_KEYS = ['free', 'standard', 'pro', 'test'];
+-const FEATS_OF = { ...P.PLAN_FEATS, test: P.PLAN_FEATS.pro };
++const FEATS_OF = { ...P.PLAN_FEATS, test: [...P.PLAN_FEATS.pro, 'deuce'] }; // v245: 듀스는 테스트 모임만 (앱 PLAN_FEATS.test와 같아요)
+ const GRACE = 7 * 864e5;
+ 
+ // s = 서버 clubs/<코드>/settings (없으면 null)
+@@ -48,6 +48,7 @@
+ function featOn(code, s, k, now) {
+   if (k === 'kakao') return P.kakaoOn(code, clubPlan(code, s, now)); // 기본 기능 (v173)
+   const c = merged(code, s), p = clubPlan(code, s, now);
++  if (P.LINKED[k] && p !== 'test') return featOn(code, s, P.LINKED[k], now); // v245: 합친 옵션 (앱 feat()와 같아요)
+   if (P.ALWAYS_ON.includes(k) && p !== 'test') return true; // v244: 기본 기능은 스위치와 상관없이 늘 켜짐 (앱 feat()와 같아요)
+   return !!c.features[k] && (FEATS_OF[p] || []).includes(k);
+ }
+--- a/functions/plans.js
++++ b/functions/plans.js
+@@ -3,8 +3,10 @@
+ const FEATURES = ['checkin','paid','dayPaid','freePlay','posts','roles','fines','swap','memberLogin','arriveApprove','teamMode','flowPlay','attendTools','raffle','home','femaleAdj','deuce','mvp','push','kakao','scoreboard'];
+ // v244 (2026-12-19 준호님): 공지사항(posts)·점수판(scoreboard)·휴대폰 알림(push)을 무료로. 무료·스탠다드 알림은 공지사항 새 글만 (PUSH_FULL)
+ const PLAN_FEATS = { free: ['femaleAdj','memberLogin','swap','attendTools','posts','scoreboard','push'] };
+-PLAN_FEATS.standard = [...PLAN_FEATS.free, 'checkin','paid','dayPaid','freePlay','deuce','roles','mvp'];
+-PLAN_FEATS.pro = [...PLAN_FEATS.standard, 'fines','arriveApprove','teamMode','flowPlay','raffle','home'];
++PLAN_FEATS.standard = [...PLAN_FEATS.free, 'checkin','arriveApprove','paid','dayPaid','freePlay','roles','mvp','fines']; // v245: 지각(arriveApprove)·순위벌칙(fines)도 스탠다드. 듀스(deuce)는 요금제에서 뺌(테스트 모임만, 코드는 남김)
++PLAN_FEATS.pro = [...PLAN_FEATS.standard, 'teamMode','flowPlay','raffle','home'];
++// v245 (2026-12-19 준호님): 합친 옵션. 'checkin' 스위치가 '도착 + 지각 체크', 'paid' 스위치가 '월 회비 + 참석비 입금'. 테스트 요금제는 예전처럼 따로
++const LINKED = { arriveApprove: 'checkin', dayPaid: 'paid' };
+ // v244: 스위치 없이 늘 켜진 기본 기능 (운영자 사이트에서도 스위치 없앰). 테스트 요금제(ADDICTION·WAVE)는 예전에 켜 둔 값 그대로
+ const ALWAYS_ON = ['memberLogin','swap','attendTools','femaleAdj'];
+ // v244: 알림 전부(안내 띄우기·새 투표·내 경기 차례·시작 1시간 전)는 프로(와 테스트)만. 그 밖은 공지사항 새 글 알림만
+@@ -42,4 +44,4 @@
+   const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); // 1월 31일 + 1개월 = 2월 말일
+   return Date.UTC(y, m, Math.min(d, last), 23, 59, 59) - KST;
+ }
+-module.exports = { ALWAYS_ON, PUSH_FULL, KAKAO_OFF, kakaoOn, FEATURES, PLAN_FEATS, PLAN_PRICE, PLAN_NAME, MONTHS, priceFor, amountFor, roomOf, BUILTIN_TEST, extendUntil };
++module.exports = { LINKED, ALWAYS_ON, PUSH_FULL, KAKAO_OFF, kakaoOn, FEATURES, PLAN_FEATS, PLAN_PRICE, PLAN_NAME, MONTHS, priceFor, amountFor, roomOf, BUILTIN_TEST, extendUntil };
+--- a/index.html
++++ b/index.html
+@@ -1149,7 +1149,10 @@
+ const TEST_UI=()=>basePlan()==='test'&&!YFULL();
+ // v244: 기본 기능(회원 로그인·자리 바꾸기·참석자 명단 도구·여성 급수 보정)은 스위치 없이 늘 켜짐. 테스트 요금제(ADDICTION·WAVE)는 예전 값 그대로. functions/plans.js ALWAYS_ON과 같아요
+ const ALWAYS_ON=['memberLogin','swap','attendTools','femaleAdj'];
+-const feat=name=>name==='kakao'?!KAKAO_OFF.includes(CLUB_CODE)&&(clubPlan()!=='test'||YFULL()):ALWAYS_ON.includes(name)&&basePlan()!=='test'?true:!!(CLUB.features&&CLUB.features[name])&&(PLAN_FEATS[clubPlan()]||[]).includes(name);
++// v245 (2026-12-19 준호님): 합친 옵션. '도착 + 지각 체크'(checkin이 arriveApprove도), '월 회비 + 참석비 입금'(paid가 dayPaid도). 테스트 요금제(ADDICTION·WAVE)는 예전처럼 따로. functions/plans.js LINKED와 같아요
++const LINKED={arriveApprove:'checkin',dayPaid:'paid'};
++const MERGED=()=>basePlan()!=='test';
++const feat=name=>LINKED[name]&&MERGED()?feat(LINKED[name]):name==='kakao'?!KAKAO_OFF.includes(CLUB_CODE)&&(clubPlan()!=='test'||YFULL()):ALWAYS_ON.includes(name)&&basePlan()!=='test'?true:!!(CLUB.features&&CLUB.features[name])&&(PLAN_FEATS[clubPlan()]||[]).includes(name);
+ // v244: 알림 전부(안내·새 투표·내 경기 차례·시작 1시간 전)는 프로만. 무료·스탠다드는 공지사항 새 글 알림만 (functions/plans.js PUSH_FULL과 같아요)
+ const pushFull=()=>['pro','test'].includes(clubPlan());
+ const pushWhat=()=>pushFull()?`공지사항·안내·${feat('home')?'새 투표·':''}내 경기 차례${feat('arriveApprove')?'·모임 시작 1시간 전':''}`:'공지사항 새 글';
+@@ -1159,9 +1162,9 @@
+ // 요금제를 아직 안 골랐으면 켜진 기능으로 판단해요: 프로 기능이 하나라도 켜져 있으면 프로 (기존 모임은 켜진 기능·인원이 줄지 않게).
+ // v244 (2026-12-19 준호님): 공지사항·점수판·휴대폰 알림(공지사항 새 글만)을 무료로
+ const PLAN_FEATS={free:['femaleAdj','memberLogin','swap','attendTools','posts','scoreboard','push']};
+-PLAN_FEATS.standard=[...PLAN_FEATS.free,'checkin','paid','dayPaid','freePlay','deuce','roles','mvp'];
+-PLAN_FEATS.pro=[...PLAN_FEATS.standard,'fines','arriveApprove','teamMode','flowPlay','raffle','home'];
+-PLAN_FEATS.test=PLAN_FEATS.pro;
++PLAN_FEATS.standard=[...PLAN_FEATS.free,'checkin','arriveApprove','paid','dayPaid','freePlay','roles','mvp','fines']; // v245: 지각(arriveApprove)·순위벌칙(fines)도 스탠다드. 듀스(deuce)는 준호님 지시로 요금제에서 뺌(코드는 남겨 둠)
++PLAN_FEATS.pro=[...PLAN_FEATS.standard,'teamMode','flowPlay','raffle','home'];
++PLAN_FEATS.test=[...PLAN_FEATS.pro,'deuce']; // v245: 듀스는 테스트 모임(ADDICTION·WAVE)만 예전 값 그대로
+ const PLAN_LIMIT={free:{courts:2,attend:16,members:20},standard:{courts:6,attend:40,members:30},pro:{courts:Infinity,attend:Infinity,members:Infinity},test:{courts:Infinity,attend:Infinity,members:Infinity}};
+ const PLAN_NAME={free:'무료',standard:'스탠다드',pro:'프로',test:'테스트(무료 개방)'};
+ // 월 요금 (인원과 상관없이 한 가격, 부가세 포함). 운영자 사이트 PLAN_PRICE·결제 서버 functions/plans.js 와 같아야 해요. 12개월은 10개월 값
+@@ -1379,7 +1382,7 @@
+ function memberLogout(){if(!confirm('로그아웃할까요?'))return;secCall('logout',feat('kakao')?{keepKakao:1}:null).catch(()=>{});SEC.role=null;ME=null;try{localStorage.removeItem(MEKEY);localStorage.removeItem(PASSKEY);localStorage.removeItem(ASESSKEY);}catch(e){} /* 카카오 모임은 모임 로그아웃해도 카카오 로그인은 유지(카카오 로그아웃은 메인에서). '카카오 인증 한 번만' */UI.mpass=false;UI.admin=false;UI.view='mlogin';render();}
+ const loggedIn=()=>!!ME||UI.mpass||!feat('memberLogin'); // 회원 로그인 기능이 꺼진 모임은 로그인 없이 바로 보기
+ // 새로고침해도 로그인이 유지되도록 기기에 기억해요 (관리자 권한은 12시간까지)
+-const APP_VER='v244';
++const APP_VER='v245';
+ const VIEWKEY=CLUB.keyPrefix+'view-v1',PASSKEY=CLUB.keyPrefix+'pass-v1',ASESSKEY=CLUB.keyPrefix+'adminsess-v1',ADMIN_TTL=12*3600*1000;
+ function persistLogin(){
+   try{
+@@ -5346,7 +5349,7 @@
+   attendTools:['참석자 도구','이름 옆 게임 수, 급수·성별로 정렬'],
+   mvp:['이달의 MVP','선수단 화면에 이번 달 최다 승·최다 출전·최고 승률 순위'],
+   scoreboard:['점수판','태블릿에서 양쪽을 터치하면 1점씩 올라가요. 되돌리기·코트 바꾸기·듀스'],
+-  fines:['벌금·순위 벌칙','순위에 따라 벌금을 자동 계산'],
++  fines:['순위벌칙','순위에 따라 벌금을 자동 계산'],
+   arriveApprove:['도착 확인·지각 표시','관리자가 도착을 확인하고 도착 시각·지각을 기록'],
+   teamMode:['팀전','A팀과 B팀으로 나눠 팀 점수로 겨루기'],
+   flowPlay:['단체전','3대3·4대4·5대5·6대6 (한 코트에 6~12명)'],
+@@ -5354,11 +5357,12 @@
+   home:['홈 게시판','밴드처럼 글·사진·동영상·투표·댓글'],
+   push:['휴대폰 알림','공지사항 게시판에 새 글이 올라오면 알려 줘요'],
+   femaleAdj:['여성 급수 보정','여자 A조 = 남자 B조로 계산해 균형 맞추기']};
+-if(PAY_SPLIT())FEAT_INFO.paid=['월 회비 입금','달마다 회비 입금을 회원이 표시하고 관리자가 확인 (설정 → 월 회비)']; // v233 입금 나눈 모임
++if(MERGED()){FEAT_INFO.checkin=['도착 + 지각 체크','회원이 "도착했어요"를 누르면 관리자가 확인, 모임 시작 시각보다 늦으면 지각 표시'];FEAT_INFO.paid=['월 회비 + 참석비 입금','달마다 내는 회비와 운동 날 참석비를 회원이 표시하고 관리자가 확인'];} // v245 합친 옵션
++else if(PAY_SPLIT())FEAT_INFO.paid=['월 회비 입금','달마다 회비 입금을 회원이 표시하고 관리자가 확인 (설정 → 월 회비)']; // v233 입금 나눈 모임
+ // 기능 설정 화면 (모임 관리자): 지금 요금제에 든 기능만 켜고 끌 수 있어요. 저장은 서버(secapi feats)가 요금제를 다시 확인한 뒤에만 돼요
+ // 여성 급수 보정은 예전 값(femaleOffset)으로도 켜져 있을 수 있어요 (F_OFFSET 계산과 같게)
+-const featCur=k=>ALWAYS_ON.includes(k)&&basePlan()!=='test'?true:k==='femaleAdj'?!(CLUB.features&&CLUB.features.femaleAdj===false)&&(+CLUB.femaleOffset||0)>0:!!(CLUB.features&&CLUB.features[k]);
+-const featSorted=a=>a.filter(k=>k!=='kakao').slice().sort((x,y)=>{const o=Object.keys(FEAT_INFO),i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
++const featCur=k=>LINKED[k]&&MERGED()?featCur(LINKED[k]):ALWAYS_ON.includes(k)&&basePlan()!=='test'?true:k==='femaleAdj'?!(CLUB.features&&CLUB.features.femaleAdj===false)&&(+CLUB.femaleOffset||0)>0:!!(CLUB.features&&CLUB.features[k]);
++const featSorted=a=>a.filter(k=>k!=='kakao'&&!(LINKED[k]&&MERGED())).slice().sort((x,y)=>{const o=Object.keys(FEAT_INFO),i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
+ // v210 준호님 지시: 기본 기능은 스위치 없이 늘 켜짐(저장할 때 꺼져 있으면 켜요), 듀스·벌금은 모임 관리자 화면에서 숨김(운영자 사이트에서만)
+ const FEAT_BASIC=['memberLogin','push','femaleAdj','attendTools','swap'],FEAT_OPONLY=['deuce','fines'];
+ function featPageHtml(){
+@@ -5380,6 +5384,7 @@
+   if(FEAT_SAVING||!UI.admin)return;
+   const msg=$('featMsg'),btn=$('featSave'),p=clubPlan(),on={};
+   featSorted(PLAN_FEATS[p]||[]).forEach(k=>{if(FEAT_BASIC.includes(k)){if(!featCur(k)&&k!=='femaleAdj')on[k]=true;return;}const el=$('af_'+k);if(!el)return;const v=el.checked;if(v!==featCur(k))on[k]=v;});
++  if(MERGED())Object.keys(LINKED).forEach(k=>{const t=LINKED[k];if(!(PLAN_FEATS[p]||[]).includes(k))return;const v=on[t]!==undefined?on[t]:featCur(t),cur=!!(CLUB.features&&CLUB.features[k]);if(v!==cur)on[k]=v;}); // v245: 합친 옵션은 같이 켜고 꺼요
+   if(!Object.keys(on).length){msg.className='msg';msg.textContent='바뀐 기능이 없어요.';return;}
+   if(on.memberLogin===false&&!confirm('회원 로그인을 끄면 회원이 이름·번호 없이 모임 화면을 보게 돼요.\n그래도 끌까요?'))return;
+   FEAT_SAVING=true;btn.disabled=true;msg.className='msg';msg.textContent='저장하는 중…';
+@@ -5396,7 +5401,7 @@
+ const PLAN_BASE=['자동 추첨 대진 (급수·성별 균형, 휴식 순서)','점수 입력과 순위','게스트 등록, 백업'];
+ function planInfo(k){
+   const old=document.getElementById('planInfo');if(old)old.remove();
+-  const L=PLAN_LIMIT[k],lim=v=>isFinite(v)?v:'제한 없음',feats=(PLAN_FEATS[k]||[]).filter(f=>!FEAT_OPONLY.includes(f)); // v211: 듀스·벌금은 모임 쪽 안내에서 숨김
++  const L=PLAN_LIMIT[k],lim=v=>isFinite(v)?v:'제한 없음',feats=(PLAN_FEATS[k]||[]).filter(f=>!FEAT_OPONLY.includes(f)&&!(LINKED[f]&&MERGED())); // v245: 합친 옵션은 하나로. v211: 듀스·벌금은 모임 쪽 안내에서 숨김
+   const prev=k==='pro'?PLAN_FEATS.standard:PLAN_FEATS.free;
+   const li=(t,d,em)=>`<li style="margin:6px 0">${em?'<b style="color:var(--navy)">NEW</b> ':''}<b>${esc(t)}</b>${d?`<br><small style="color:#555">${esc(d)}</small>`:''}</li>`;
+   const order=f=>{const i=Object.keys(FEAT_INFO).indexOf(f);return i<0?99:i;},srt=a=>a.slice().sort((x,y)=>order(x)-order(y));
+--- a/sw.js
++++ b/sw.js
+@@ -1,5 +1,5 @@
+ // 오프라인 지원: 한 번 열면 인터넷 없이도 실행돼요. 파일을 고치면 VERSION 숫자를 올려 주세요 (index.html의 APP_VER도 같이).
+-const VERSION='ad-badminton-v244';
++const VERSION='ad-badminton-v245';
+ // 미리 받아 두는 건 첫 화면 두 개만 (아이콘·운영자 앱·다른 모임 파일은 쓸 때 저장돼요). 배포 때마다 모든 폰이 2MB씩 다시 받던 것 줄임
+ const FILES=['./start.html','./index.html'];
+ // 파일 하나가 실패해도 새 버전 설치는 끝나게 (아이폰에서 설치 실패로 예전 버전에 머무는 것 방지)
