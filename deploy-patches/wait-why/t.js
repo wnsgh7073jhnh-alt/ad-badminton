@@ -58,7 +58,7 @@ for(const [dn,d] of Object.entries(D).filter(e=>!process.env.DEV||process.env.DE
  s=await st();ok(s.c.cn.join()==='2'&&s.r.length===r5+1,t+' B 비움');if(club==='yonex')await p.screenshot({path:`${OUT}/why_${dn}.png`,fullPage:true});
  ok(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,t+' 이유 표시 가로 넘침');
  const mid=await p.evaluate(()=>JSON.stringify(S));
- await tap('C코트 게임 종료');s=await st();ok(s.c&&s.c.cn.join()==='1'&&s.c.a['김철수']===1&&s.fq.length===1,t+' C 끝나면 대기2→B '+JSON.stringify(s));
+ ok((await txt()).includes('끝나면 대기 2번이 B코트에 들어가요'),t+' 같이 들어갈 게임 표시');dl.length=0;await tap('C코트 게임 종료');ok(dl[0].includes('비어 있던 B코트에 바로 들어가요'),t+' C 확인 창 '+dl[0]);s=await st();ok(s.c&&s.c.cn.join()==='1'&&s.c.a['김철수']===1&&s.fq.length===1,t+' C 끝나면 대기2→B '+JSON.stringify(s));
  await p.evaluate(x=>{S=JSON.parse(x);save();render();},mid);await p.locator('.qcourt .fslot',{hasText:'김철수'}).click();await p.locator('.fwait',{hasText:'이준호'}).first().click();
  await tap('지금 B코트에 넣기');s=await st();ok(s.c.cn.join()==='1,2'&&s.c.a['이준호']===1&&s.fq.length===1,t+' 바꿔 넣기 '+JSON.stringify(s.c));
  await p.evaluate(x=>{S=JSON.parse(x);save();render();},keep);
