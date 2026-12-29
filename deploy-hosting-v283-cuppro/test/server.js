@@ -1,0 +1,4 @@
+// 요금제 자동 판단이 바뀌기 전과 같은지 + 대진표 켜짐. node server.js <전 폴더> <뒤 폴더>
+const p=require('path'),[A,B]=[2,3].map(i=>require(p.resolve(process.argv[i],'functions/clubs.js')));let n=0,bad=0;
+for(const c of ['addiction','wave','yonex','wings','newclub'])for(const pl of [undefined,'free','standard','pro','test'])for(const f of [undefined,{},{checkin:true},{raffle:true},{home:false},{fines:false,teamMode:false,raffle:false,home:false,flowPlay:false}]){const s={name:'x',adminId:'X',...(pl?{plan:pl}:{}),...(f?{features:f}:{})};n++;const a=A.clubPlan(c,s,Date.now()),b=B.clubPlan(c,s,Date.now()),on=B.featOn(c,s,'cup',Date.now()),w=!['addiction','wave'].includes(c)&&['pro','test'].includes(b);if(a!==b||on!==w){bad++;console.log('실패',c,pl,JSON.stringify(f),a,b,on);}}
+console.log('서버 '+n+'개 중 실패 '+bad,'| 설정 없는 wings:',A.clubPlan('wings',{name:'x',adminId:'X',features:{checkin:true}},Date.now()));
