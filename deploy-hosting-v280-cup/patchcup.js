@@ -1,0 +1,23 @@
+// 대회 대진표(토너먼트) 기본 틀 추가 (YONEX만 보임) + 버전 +1. 사용: node patchcup.js <사이트폴더>
+const fs=require('fs'),path=require('path');const D=process.argv[2];if(!D)throw new Error('폴더 경로를 주세요');
+const rd=f=>fs.readFileSync(path.join(D,f),'utf8'),wr=(f,s)=>fs.writeFileSync(path.join(D,f),s),my=f=>fs.readFileSync(path.join(__dirname,f),'utf8').replace(/\r\n/g,'\n').trimEnd();
+const sw=rd('sw.js'),old=+sw.match(/VERSION='ad-badminton-v(\d+)'/)[1],nv=old+1;let ix=rd('index.html');
+if(ix.includes('CUP_ON'))throw new Error('이미 들어 있어요');
+const NL=ix.includes('\r\n')?'\r\n':'\n',nl=s=>s.replace(/\n/g,NL);
+const rep=(a,b,k=1)=>{const n=ix.split(a).length-1;if(n!==k)throw new Error('기준 글자 '+n+'개 ('+a.slice(0,60)+')');ix=ix.split(a).join(b);};
+const before=(a,b)=>rep(a,b+NL+a);
+before('.rf-roll{',nl(my('cup.css')));
+before('function renderPosts(){',nl(my('cup.js')));
+rep("['main','admin','history','posts','raffle'].includes","['main','admin','history','posts','raffle','cup'].includes",2);
+rep("['admin','history','posts','raffle','crew','notice']","['admin','history','posts','raffle','cup','crew','notice']");
+rep("['home','main','posts','raffle','history'].includes(v)","['home','main','posts','raffle','cup','history'].includes(v)");
+rep("else if(UI.view==='raffle')h=renderRaffle();","else if(UI.view==='raffle')h=renderRaffle();"+NL+"  else if(UI.view==='cup')h=renderCup();");
+rep("if(UI.view==='notice'&&!UI.admin)UI.view='main';","if(UI.view==='notice'&&!UI.admin)UI.view='main';"+NL+"  if(UI.view==='cup'&&!CUP_ON())UI.view='main';");
+rep("    +(UI.admin&&NOTICE_TOP()&&UI.view!=='notice'?","    +(CUP_ON()&&UI.view!=='cup'?'<button class=\"small navy\" onclick=\"openCup()\">'+IC.cup+'<span class=\"lbl\">대진표</span></button>':'')"+NL+"    +(UI.admin&&NOTICE_TOP()&&UI.view!=='notice'?");
+rep("  gift:'<svg","  cup:'<svg viewBox=\"0 0 24 24\"><path d=\"M3 5h5v5h5M3 15h5v-5M13 10h4M13 19h4v-9h4\"/></svg>',"+NL+"  gift:'<svg");
+rep('subscribeRaffle();subscribeCheckin()','subscribeRaffle();subscribeCup();subscribeCheckin()');
+const lb=ix.match(/const SAVE_LBL=\[/g)||[];if(lb.length!==1)throw new Error('SAVE_LBL');rep('const SAVE_LBL=[',"const SAVE_LBL=[[/\\/cup\\.json$/,'대진표'],");
+if((ix.match(/const APP_VER='v\d+'; \/\/ /g)||[]).length!==1)throw new Error('APP_VER');
+ix=ix.replace(/const APP_VER='v\d+'; \/\/ /,`const APP_VER='v${nv}'; // v${nv}: 대회 대진표(토너먼트) 기본 틀, YONEX만. `);
+const pages=['coach.html','student.html'].map(f=>{const s=rd(f);if(!/const PAGE_VER='v\d+'/.test(s))throw new Error(f);return [f,s.replace(/const PAGE_VER='v\d+'/,`const PAGE_VER='v${nv}'`)];});
+pages.forEach(([f,s])=>wr(f,s));wr('index.html',ix);wr('sw.js',sw.replace(`VERSION='ad-badminton-v${old}'`,`VERSION='ad-badminton-v${nv}'`));console.log('완료 v'+old+' → v'+nv);
