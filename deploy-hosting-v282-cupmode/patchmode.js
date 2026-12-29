@@ -34,7 +34,7 @@ rep("if(UI.view==='cup'){const a=document.activeElement;","if(UI.view==='main'){
 rep("if(t==='court')h=`<div class=\"main-live\">${liveSection(mainLiveData(),true)}</div>`;","if(t==='court')h=`<div class=\"main-live\">${liveSection(mainLiveData(),true)}</div>${cupLiveHtml()}`;");
 rep("${cols(renderLiveRank(),renderBoard())}</div>`;}","${cols(renderLiveRank(),renderBoard())}</div>${cupLiveHtml()}`;}");
 rep("${renderBoard()}</div>`;\n  if(UI.board)","${renderBoard()}</div>${cupLiveHtml()}`;\n  if(UI.board)");
-rep("/* 대회 대진표(토너먼트) */","/* 대회 대진표(토너먼트) */\n.cup-live{margin-top:20px}.cup-live>h2{margin:0 0 10px}");
+rep("/* 대회 대진표(토너먼트) */","/* 대회 대진표(토너먼트) */\n.cup-live{margin-top:20px}.cup-live>h2{margin:0 0 10px}\n@media(max-width:480px){.play-seg:not(.vsseg)[style=\"--n:4\"]{grid-template-columns:repeat(2,minmax(0,1fr))}} /* 폰에서 게임 모드가 4개면 2개씩 두 줄 (글자가 칸 밖으로 넘치지 않게) */");
 if(/openCup|IC\.cup|==='cup'\)h=/.test(ix))throw new Error('남은 곳 있음');
 if((ix.match(/const APP_VER='v\d+'; \/\/ /g)||[]).length!==1)throw new Error('APP_VER');
 ix=ix.replace(/const APP_VER='v\d+'; \/\/ /,`const APP_VER='v${nv}'; // v${nv}: 대회 대진표를 위쪽 버튼에서 게임 모드로 옮김(YONEX만), 회원은 실시간 코트 탭에서 봄. `);
