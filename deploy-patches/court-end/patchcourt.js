@@ -11,7 +11,7 @@ const sw=rd('sw.js'),old=+sw.match(/VERSION='ad-badminton-v(\d+)'/)[1],nv=old+1;
 rep('/* 자율 게임 대기 코트: 다음 라운드에',`/* v${nv} 자율 게임: 코트마다 따로 끝내고, 대기 게임이 그 코트로 바로 들어가요
    S.current = {assign, scores, rest, cn:[실제 코트 번호…], nc} · 팀 번호 2j+1/2j+2 = cn[j]번 코트
    끝난 경기는 1코트짜리 라운드(at, court)로 저장 · S.fqc[i] = 대기 i번이 기다리는 코트 (null = 먼저 비는 코트) */
-const courtEnd=()=>${ALL?'true':"!['addiction','wave'].includes(CLUB_CODE)"}; // ADDICTION·WAVE는 준호님 허락 뒤
+const courtEnd=()=>${ALL?'true':"!['addiction','wave'].includes(CLUB_CODE)"}; // ${ALL?'모든 모임 (2026-12-29 준호님 결정)':'ADDICTION·WAVE는 준호님 허락 뒤'}
 const isFc=c=>!!(c&&!c.free&&!c.flow&&!c.orig&&S.play==='free'&&courtEnd());
 const byGame=()=>isFlow()||S.rounds.some(r=>r.court!=null&&r.at); // 라운드가 아니라 '경기' 단위로 센 모임
 const fcCn=c=>Array.from({length:teamCount(c)/2},(_,j)=>c.cn&&c.cn[j]!=null?c.cn[j]:j);
