@@ -1,0 +1,21 @@
+<script>/* __V__: 휴대폰·태블릿에서 화면을 아래로 당기면 새로고침 (첫 화면·체험 고르기·운영자 화면 같은 코드). 쓰던 글이 있으면 지우지 않아요 */
+(function(){var D=document,W=window,S=D.createElement('style');
+S.textContent='html,body{overscroll-behavior-y:none}#plr{position:fixed;left:50%;top:env(safe-area-inset-top);z-index:9000;transform:translate(-50%,-64px);opacity:0;display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:20px;background:#fff;color:#1d3577;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}#plr i{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%}#plr.go i{animation:plrs .7s linear infinite}#plr.no i{display:none}@keyframes plrs{to{transform:rotate(360deg)}}';D.head.appendChild(S);
+var el=D.createElement('div');el.id='plr';el.setAttribute('aria-hidden','true');el.innerHTML='<i></i><span></span>';D.body.appendChild(el);
+var tx=el.lastChild,y0=null,x0=0,d=0,on=false,run=false,T=70,ty=[];
+D.addEventListener('input',function(e){if(ty.indexOf(e.target)<0)ty.push(e.target);},true);
+var typed=function(){return ty.some(function(e){return e.isConnected&&e.offsetParent&&e.value&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|search|range|file)$/.test(e.type)&&!/^f_/.test(e.id)&&!/찾기|검색/.test((e.placeholder||'')+(e.getAttribute('aria-label')||''));});};
+var set=function(v,an){el.style.transition=an?'transform .2s,opacity .2s':'none';el.style.transform='translate(-50%,'+(v?Math.min(v,T+30)-52:-64)+'px)';el.style.opacity=v?Math.min(1,v/T):0;};
+var no=function(t){if(run||W.scrollY>0||(W.uiOpen&&W.uiOpen())||(t.closest&&t.closest('#udlg,#asBox,#prLb')))return true;
+ for(var e=t;e&&e!==D.body;e=e.parentElement)if(e.scrollTop>0||e.type==='range'||e===D.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))return true;return false;};
+D.addEventListener('touchstart',function(e){on=false;d=0;y0=null;if(e.touches.length!==1||no(e.target))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;},{passive:true});
+D.addEventListener('touchmove',function(e){if(y0==null)return;var my=e.touches[0].clientY-y0,mx=Math.abs(e.touches[0].clientX-x0);
+ if(!on){if(e.touches.length>1||my<-4||mx>12&&mx>my||W.scrollY>0){y0=null;return;}if(my<8)return;on=true;el.className='';}
+ if(e.cancelable)e.preventDefault();d=Math.max(0,my*.5);tx.textContent=d>=T?'놓으면 새로고침':'당겨서 새로고침';set(d);},{passive:false});
+var up=function(e){if(!on){y0=null;return;}on=false;y0=null;if(d<T||e.type==='touchcancel')return set(0,1);
+ run=true;var end=function(ms){setTimeout(function(){run=false;el.className='';set(0,1);},ms);};
+ if(typed()||D.getElementById('mkBox')||D.getElementById('fdBox')){el.className='no';tx.textContent='쓰던 내용이 있어 그대로 뒀어요';set(T,1);return end(1800);}
+ el.className='go';tx.textContent='새로고침 중…';set(T,1);setTimeout(function(){__GO__},200);};
+D.addEventListener('touchend',up);D.addEventListener('touchcancel',up);})();
+</script>
+</body>
