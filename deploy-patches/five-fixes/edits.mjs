@@ -3,9 +3,9 @@ export default [
 // 1) 기능 설정: 네모 체크 → 밀어서 켜는 스위치, 칸 대신 줄
 [`.feat-row{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid rgba(0,0,0,.12);border-radius:10px;`,`.feat-list{gap:0!important}.feat-row{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;`],
 [`.feat-row input{width:22px;height:22px;flex:none;margin:2px 0 0}`,`.feat-row:last-child{border-bottom:0}
-.feat-row input{-webkit-appearance:none;appearance:none;order:2;flex:none;position:relative;width:48px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:#a7afbd;cursor:inherit;transition:background .15s}
+.feat-row input{-webkit-appearance:none;appearance:none;order:2;flex:none;position:relative;width:48px;height:28px;min-height:0;margin:0;padding:0;border:0!important;border-radius:999px!important;background:#a7afbd!important;cursor:inherit;transition:background .15s}
 .feat-row input::before{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
-.feat-row input:checked{background:var(--navy)}.feat-row input:checked::before{transform:translateX(20px)}.feat-row input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}`],
+.feat-row input:checked{background:var(--navy)!important}.feat-row input:checked::before{transform:translateX(20px)}.feat-row input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}`],
 [`<input type="checkbox" id="af_\${k}"`,`<input type="checkbox" role="switch" id="af_\${k}"`],
 // 2) 순위·개인별 점수를 10명씩
 [`function renderLiveRank(){`,`/* v325: 경기 중 순위표는 10명씩 나눠서 넘겨 봐요 */
@@ -53,7 +53,7 @@ const restCell=(n,sub,attr='')=>`],
 [`restGrid('rest-box','이번 라운드 휴식',rest.map(p=>restCell(p,\`\${restCount(p)+1}번째\${nameTag(p)}\`)))`,`restGrid('rest-box rs','이번 라운드 휴식',rest.map(p=>restMine(p,\` · \${restCount(p)+1}번째\`)))`],
 [`restGrid('rest-box','이 라운드 휴식',r.rest.map(p=>restCell(p)))`,`restGrid('rest-box rs','이 라운드 휴식',r.rest.map(p=>restMine(p)))`],
 [`.fcpg.p2 .fq{margin-top:0}`,`.fcpg.p2 .fq{margin-top:0}
-html .rest-box.rs{background:var(--soft);color:var(--text);border:0;border-radius:12px}html .rest-box.rs .rg-c{background:#fff}.rest-box.rs .swp{cursor:pointer}
+html .stack .rest-box.rs,html.ds .rest-box.rs{background:var(--soft);color:var(--text);border:0;border-radius:12px}html .rest-box.rs .rg-c{background:#fff}.rest-box.rs .swp{cursor:pointer}
 .lh-sub:empty{display:none}
 .pg-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0}.pg-nav button{min-width:44px;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:10px;background:var(--soft);color:var(--sub);font-size:15px;font-weight:800;box-shadow:none}.pg-nav button.on{background:var(--navy);color:#fff}.pg-nav button:disabled{opacity:.35}`],
 // 6) 아래로 당기면 새로고침: 표·입력 칸 위에서 당겨도, 점수판·전광판에서도. 쓰던 글은 그대로 둬요
