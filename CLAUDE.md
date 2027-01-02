@@ -1,79 +1,52 @@
-# ADDICTION CREW 배드민턴 앱 (ad-badminton)
+# 민턴 프로그램 작업 규칙
 
-배드민턴 동호회(ADDICTION CREW)용 대진표·점수판 웹앱. 아이패드 사파리에서 "홈 화면에 추가"해 앱처럼 쓴다.
-빌드 도구 없음. **index.html 한 파일**에 HTML/CSS/JS가 전부 들어 있다.
+2027-01-02에 준호님이 정리한 규칙이에요. GitHub와 PC 배포 폴더의 CLAUDE.md는 내용이 같아야 하니, 하나를 고치면 다른 하나도 고쳐요.
 
-## 절대 규칙
-- **배포(푸시) 전 버전 올리기**: `sw.js`의 `VERSION`과 `index.html`의 `APP_VER`를 항상 같은 번호로 함께 올린다
-  (`node scripts/bump-version.mjs`). 안 올리면 회원 기기에서 옛 버전이 계속 뜬다.
-- **localStorage 키(`badminton-*-v1`)와 저장 데이터 모양을 바꾸지 않는다.** 회원 아이패드에 쌓인 기록·명단이 사라진다.
-  바꿔야 하면 옛 데이터를 읽어 변환하는 코드를 함께 넣는다 (예: index.html 468줄의 `S.exempt` 변환).
-- **`CLOUD_URL`, `ROOM`, Firebase 경로(`rooms/addiction-crew/...`)를 바꾸지 않는다.** 실시간 공유가 끊긴다.
-  `ROOM`과 관리자 아이디는 맨 위 THEMES의 `addiction.room`/`addiction.adminId`에서 온다 → 이 두 값도 바꾸지 않는다.
-- **색·로고·모임 이름은 맨 위 "모임 테마 설정"(THEMES)에서만 바꾼다.** CSS에 색을 새로 박지 말고 `var(--navy)` 같은 테마 변수를 쓴다. 새 모임 만들기: `docs/new-club.md`
-- 외부 라이브러리·빌드 단계를 추가하지 않는다 (폰트 CDN 1개만 사용). 파일 하나로 실행돼야 한다.
-- 화면 문구는 한국어, 회원이 읽는 쉬운 말로 쓴다.
-- 고친 뒤에는 `node scripts/check.mjs`로 점검한다 (편집 후 훅이 자동 실행함).
+## 어디를 고치나
+- 실제 앱의 원본은 준호님 PC의 `C:\자비스\ad-badminton-hosting`이에요. GitHub `ad-badminton`의 앱 코드는 0.47에서 멈춘 옛 사본이라 고쳐도 사이트가 바뀌지 않아요.
+- 실제 사이트에서 받은 html·js와 `_site/`는 압축본이라 원본으로 쓰지 않아요.
 
-## 구조 (index.html)
-```
-index.html
-├─ <script> 0         맨 위       모임 테마 설정 THEMES / THEME_ID → CSS 변수·이름·로고 적용 (?theme=로 미리보기)
-├─ <style>            CSS (색은 테마 변수 var(--bg), var(--navy) …)
-├─ <script> 1         앱 전체 (줄 번호는 `node scripts/map.mjs`로 확인)
-│   ├─ 상태/저장       S(오늘 모임), ROSTER(선수 명단), 기록(HKEY) → localStorage
-│   ├─ 로그인          회원(이름+전화 해시) / 관리자(ADMIN_ID + PIN 해시)
-│   ├─ 실시간 공유      Firebase RTDB REST + EventSource (live, checkin, paid, posts, notice)
-│   ├─ 대진 추첨        rating(), makeBalancedAssignment(), draw()
-│   ├─ 점수·순위·벌금   rounds[].scores, 벌금 면제 등수(exempt) feeLow/feeHigh
-│   └─ 화면 그리기      render*() 함수들이 HTML 문자열을 만들어 innerHTML로 교체
-└─ <script> 2         서비스워커 등록
-sw.js                 오프라인 캐시 (network-first), VERSION
-manifest.json         PWA 설치 정보
-```
-상세 구조/데이터 흐름: `docs/architecture.md` (필요할 때만 읽기)
+## 배포
+- 준호님이 시킨 수정은 시험이 끝나면 묻지 않고 바로, 모든 모임에 배포해요. 배포는 Claude가 PC로 직접 하고, 명령어만 보내지 않아요. gh-pages와 `/release`는 쓰지 않아요.
+- 먼저 여쭤보는 것: 인스타 게시, 데이터 삭제, 결제, 모임의 서버 보안 잠금 켜기, 목표가 바뀌는 큰 변경.
+- WAVE는 실제로 쓰는 모임이에요. 배포할 때 지금까지의 기능이 다 올라갔는지 확인해요.
+- 배포 전에 `scripts/smoke.mjs`, 배포 뒤에 `scripts/live-check.mjs`를 돌려요. 배포할 때 저절로 도는 `demo-check.mjs`는 끄지 않아요.
+- DB 규칙(`--only database`)은 따로 배포해요. 새 폴더를 만들면 `firebase.json`의 배포 제외 목록을 확인해요.
 
-## 사용량 절약 규칙 (중요)
-- index.html(약 18만 글자)은 **통째로 읽지 않는다**. `node scripts/map.mjs <키워드>`로 줄 번호 → Read에 offset/limit(300줄 이하). `LOGO_ADDICTION` 줄(로고 이미지, 약 551줄) 금지. (훅이 막음)
-- 큰 데이터는 스크립트로 처리하고 결과만 본다 (`scripts/stats.mjs`). docs/는 필요할 때만.
-- 작은 일은 직접, 직원(서브에이전트)은 서로 독립적인 큰 일에만. 기본 모델은 Sonnet, 어려운 일만 `/model opus`.
-- 답변은 짧게. 한 세션 한 작업, 끝나면 `/clear`.
+## 버전
+- 화면을 고치면 `index.html`의 `APP_VER`, `sw.js`의 `VERSION`, `coach.html`·`student.html`의 `PAGE_VER`를 같은 번호로 올려요. 올리기 직전에 지금 번호를 다시 읽어요.
+- `admin.html`만 바뀌면 번호를 올리지 않아요. 화면에는 '버전 3.18' 형식으로 보여 줘요.
 
-## 명령
-- 점검: `node scripts/check.mjs`
-- 함수 위치 찾기: `node scripts/map.mjs draw paid`
-- 버전 올리기: `node scripts/bump-version.mjs` (또는 `... v50`)
-- 새 모임으로 바꾸기: `node scripts/new-club.mjs <테마이름>` (목록: 인자 없이 실행)
-- 로컬 실행: `npx serve .` 또는 `python -m http.server` 후 브라우저로 열기
-- 배포: 실제 사이트는 **gh-pages 브랜치**에서 나감 (main만 푸시하면 안 바뀜). `/release` 명령 사용
+## 고치기 전과 뒤
+1. `_backup_vNNN_YYYYMMDD/`에 바꿀 파일을 백업해요. 최근 5개만 폴더로 두고, 오래된 것은 `_backup_archive/`에 압축해요. 압축한 내용이 원본과 같은지 확인한 뒤에만 폴더를 지워요. 압축 파일과 다른 세션이 방금 만든 백업은 건드리지 않아요.
+2. 되돌리기 파일은 바탕화면이 아니라 `C:\자비스\ad-badminton-rollback\되돌리기`에 둬요.
+3. 오류 제보는 서버와 코드에서 원인을 확정한 뒤에 답해요.
+4. 비슷한 오류와 관련된 곳(모임 앱, 요금제 안내, 운영자 사이트, 첫 화면, 서버)을 모두 찾아 같이 고쳐요.
+5. 고친 곳을 다시 읽고, 다른 세션의 변경도 살아 있는지 봐요. html 안의 스크립트와 `functions/*.js`의 문법을 검사하고, 안 쓰는 코드는 지우고, 바꾼 곳에 `vNNN:`과 한 줄 설명을 달아요.
+6. 실제 흐름을 끝까지 시험해요. 예: 회원 등록 → 다른 기기에서 로그인, 운영자 설정 → 앱에 반영.
+7. 함께 바꾼 곳, 일부러 그대로 둔 곳, 확인하지 못한 것을 짧게 알려요. 준호님께 일을 부탁하는 것은 마지막 수단이에요.
 
-## 코딩 컨벤션
-- 기존 스타일 유지: 짧은 함수, 한 줄 화살표 함수, `$()`=getElementById, `esc()`로 HTML 이스케이프 필수.
-- 사용자 입력을 HTML에 넣을 때는 반드시 `esc()`.
-- 상태를 바꾼 뒤 `save()` → `render()` 순서. 실시간 공유가 필요한 값은 `publishSoon()`/해당 PUT 함수 사용.
-- 새 저장 키는 `badminton-<이름>-v1` 형식으로 상단 상수에 추가.
-- 아이패드 사파리 기준으로 확인 (터치 크기, `inputmode`, 가로/세로 모두).
+## 코드
+- 저장 데이터의 모양, `CLOUD_URL`, 방 이름(`room`), 서버 경로를 바꾸지 않아요. 꼭 바꿔야 하면 옛 데이터를 읽어 옮기는 코드를 같이 넣어요.
+- 새 저장 이름은 `CLUB.keyPrefix`로 만들고, 기존 이름과 겹치지 않는지 확인해요.
+- 사용자가 쓴 글을 화면에 넣을 때는 `esc()`를 써요. 저장·업로드 실패는 숨기지 않고 화면에 보여 줘요. 기존 코드 모양을 따라요.
+- 화면에 외부 라이브러리를 넣지 않아요.
+- 새 색은 테마 목록에만 더하고, 화면에서는 `var(--navy)` 같은 테마 변수를 써요.
+- 아이콘과 매니페스트는 `functions/appmeta.js`가 이름을 조합해 써요. 검색에 안 나와도 지우지 않아요.
+- 실제 서버에 테스트 데이터를 쓰지 않아요. 준호님이 시킨 때만 예외예요.
+- 파일 구성이나 배포 방법이 바뀌면 `README.txt`도 고쳐요.
 
-## 도메인 요약
-급수 N(초심)·D·C·B·A·S(자강), 여성은 1단계 보정. 모드: 자동 추첨(점수·순위·벌금) / 자율 게임(관리자가 직접 배정).
-상세 규칙: `docs/domain.md`
+## 화면
+- 글은 쉬운 한국어로, 설명은 최대한 짧게 써요.
+- 갤럭시, 아이폰, 접는 폰, 태블릿, PC에서 가로·세로 비율을 확인해요.
 
-## AI 직원 팀
-팀장(`/team`, 스킬 team-lead)이 일을 나눈다. 개발부: bug-triage 오류 접수(haiku) · developer 수정(sonnet) · ipad-qa-reviewer 점검(sonnet). 공지: update-notice(스킬).
-카톡 상담 → `/kakao` (상담 파일은 `inbox/`, git 제외) → 오류 목록 `docs/bugs.md` → 수정 → 점검 → 공지.
-업무 기록 `docs/team-log.md`, 현황판 `node scripts/team-board.mjs` → `docs/team-board.html`.
+## 체험 화면
+- 체험은 메인과 같은 화면 파일을 써요. 새 서버 요청을 만들면 `demo.js`나 `demo-lesson.js`에도 같은 모양의 답을 넣어요.
+- YONEX에만 켜는 기능은 `IS_YX`로 써요. 새 프로 기능의 예시는 `demo-seed.js`에, 점검은 `demo-check.mjs`의 SHOW에 넣고, 날짜는 `{{T:}}` 표시로 써요.
+- A·B 팀전은 체험에서 꺼 둬요.
 
-## 트리거 키워드
-- "배포", "올려줘", "릴리즈" → `/release` 절차를 따른다 (점검 → 버전 올리기 → 커밋 → 푸시).
-- "기억해" → `docs/decisions.md`에 결정과 이유를 한 줄로 추가.
-
-## 작업 방식
-- 기능 추가는 Plan 모드로 먼저 계획 → 확인 후 구현. 한 세션에 한 기능.
-- 할 일 목록은 `TODO.md`. 끝나면 체크하고 다음 항목으로.
-
-## 참조 (필요할 때만 읽기)
-- `docs/architecture.md` 데이터 흐름·Firebase 경로 다이어그램
-- `docs/domain.md` 동호회 규칙 (급수, 추첨, 벌금, 게스트, 출석·입금)
-- `docs/decisions.md` 지난 결정과 이유 (세컨드 브레인)
-- `docs/new-club.md` 새 모임용 맞춤 테마 만들기 순서
-- `docs/claude-code-guide.md` 이 저장소에 적용한 Claude Code 설정 설명
+## 일하는 방식
+- 답은 한국어로 짧게 해요.
+- `index.html`은 커서 통째로 읽지 않고 필요한 곳만 찾아 읽어요. 로고 그림 줄은 읽지 않아요.
+- 직원(서브에이전트)은 서로 독립된 큰 일에만 써요.
+- 기억할 결정은 프로젝트 메모리에 적어요.
